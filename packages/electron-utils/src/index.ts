@@ -23,6 +23,7 @@ export {
   editMenuTemplate,
   helpMenuTemplate,
   hasSettingsInvoker,
+  setAboutInvoker,
   setSettingsInvoker,
   setUpdateCheckInvoker,
   settingsMenuItem,

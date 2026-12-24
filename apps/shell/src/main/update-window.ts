@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { BrowserWindow, ipcMain } from 'electron'
+import { resolveWindowIcon } from './app-icon'
 import type { UpdateUiState } from '../shared/update-api'
 import { UPDATE_CHANNELS } from '../shared/update-api'
 
@@ -117,13 +118,27 @@ export function holdUpdateWindow(hold: boolean): void {
  * registration point: this module is pulled in statically by updater.ts at
  * main-process start, long before any renderer exists.
  */
+let externalOpenForUpdate: (() => boolean | Promise<boolean>) | null = null
+
+export function setExternalOpenForUpdate(
+  handler: (() => boolean | Promise<boolean>) | null,
+): void {
+  externalOpenForUpdate = handler
+}
+
+export function publishExternalUpdateState(state: UpdateUiState | null): void {
+  currentState = state
+  broadcastState()
+}
+
 function registerSettingsIpc(): void {
   ipcMain.handle(UPDATE_CHANNELS.getState, () => currentState)
   // Settings → About "update to vX": surface the dialog again (it may have
   // been minimized) and, when nothing has started yet, start the download.
   // Returns false while no update is known — the settings button stays
   // hidden in that state, so callers treat it as a no-op.
-  ipcMain.handle(UPDATE_CHANNELS.openForUpdate, (): boolean => {
+  ipcMain.handle(UPDATE_CHANNELS.openForUpdate, async (): Promise<boolean> => {
+    if (externalOpenForUpdate) return Boolean(await externalOpenForUpdate())
     if (!currentState) return false
     if (updateWin && !updateWin.isDestroyed()) {
       showCentered(updateWin)
@@ -198,6 +213,7 @@ export function showUpdateWindow(
 
   const win = new BrowserWindow({
     ...CARD,
+    icon: resolveWindowIcon(),
     ...(parent && !parent.isDestroyed() ? { parent, ...cardPositionOver(parent.getBounds()) } : {}),
     frame: false,
     transparent: true,

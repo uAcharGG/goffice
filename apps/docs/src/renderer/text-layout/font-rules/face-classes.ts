@@ -29,10 +29,10 @@ export const isTimesClassFace = (face: string): boolean =>
 export const SEGOE_SYMBOL_CSS = "'Segoe UI Symbol GO'"
 
 /** the face whose only glyph is the balanced-width space, as a CSS family */
-export const BALANCED_SPACE_CSS = "'GenOffice Balanced Space'"
+export const BALANCED_SPACE_CSS = "'Goffice Balanced Space'"
 
 /** family name of the blank PUA face in fonts.css */
-export const PUA_BLANK_FAMILY = 'GenOffice PUA Blank'
+export const PUA_BLANK_FAMILY = 'Goffice PUA Blank'
 
 /** metrics of the face a declared name resolves to */
 export const declaredFaceMetrics = (font: string) => resolveDeclaredFace(font)?.metrics

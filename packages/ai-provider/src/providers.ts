@@ -15,7 +15,7 @@ export const GENSPARK_LLM_BASE_URLS = {
 } as const
 
 /**
- * Splits GenOffice usage out of the proxy's default "Claw" billing bucket
+ * Splits Goffice usage out of the proxy's default "Claw" billing bucket
  * (the backend attributes gsk-key traffic by X-Agent-Type). Only sent to the
  * Genspark proxy — never to direct vendor APIs.
  */
@@ -49,29 +49,6 @@ export function opencodeSessionHeaders(
 export const DEEPSEEK_V41_FLASH = 'deep-seek-v4.1-flash'
 
 export const AI_PROVIDERS: AiProviderMeta[] = [
-  {
-    id: 'genspark',
-    label: 'Genspark',
-    // must stay within the proxy's served set (GET /api/llm_proxy/v1/models);
-    // bare gpt-5.6 and the gemini family dropped off it (verified 2026-08-31).
-    // DeepSeek goes by the proxy's hyphenated pool id; V4.1 Flash takes images
-    // (live-verified 2026-09-15). gpt-6-astra: chat, tool call and image
-    // input all live-verified through the proxy 2026-09-17; claude-opus-5-5,
-    // gpt-6-sol and gpt-6-luna the same way 2026-09-24. Opus 4.7/4.8 dropped
-    // 2026-10-09: 5.5 is cheaper and supersedes both.
-    models: [
-      'claude-opus-5-5',
-      'claude-sonnet-4-6',
-      'gpt-6-astra',
-      'gpt-6-sol',
-      'gpt-6-luna',
-      'gpt-5.6-terra',
-      'gpt-5.6-luna',
-      DEEPSEEK_V41_FLASH,
-    ],
-    defaultModel: DEEPSEEK_V41_FLASH,
-    keyPlaceholder: 'Not required - sign in to Genspark',
-  },
   {
     id: 'codex',
     label: 'Codex CLI',
@@ -588,45 +565,48 @@ export function defaultAiSettings(
     }
   }
   return {
-    provider: 'genspark',
+    provider: 'openai',
     providers,
-    gskToolsEnabled: true,
+    gskToolsEnabled: false,
     media: defaultAiMediaSettings(),
     search: defaultAiSearchSettings(),
   }
 }
 
-/** false only on an explicit opt-out; absent (pre-toggle settings files) means on */
-export function cloudToolsEnabled(settings: Pick<AiSettings, 'gskToolsEnabled'>): boolean {
-  return settings.gskToolsEnabled !== false
+/** Genspark cloud tools are disabled in Goffice */
+export function cloudToolsEnabled(_settings: Pick<AiSettings, 'gskToolsEnabled'>): boolean {
+  return false
+}
+
+/** Whether a single provider entry has the minimum credentials needed to call its API. */
+export function isProviderConfigured(
+  settings: AiSettings,
+  provider: AiProviderId = settings.provider,
+): boolean {
+  const meta = AI_PROVIDERS.find((m) => m.id === provider)
+  const config = settings.providers?.[provider]
+  if (!meta || !config) return false
+  if (meta.needsCliPath) return true
+  if (!config.model?.trim()) return false
+  if (meta.needsBaseUrl) return !!config.baseUrl?.trim()
+  if (normalizeCustomProfile(config.profile)?.apiKeyEnv) return true
+  return !!config.apiKey?.trim()
 }
 
 /**
- * The stored provider selection is honored only when its config is usable
- * (api-key providers need a key and a model id; custom also needs a base URL).
- * Codex can auto-discover its executable. Anything else — including unknown
- * ids from a hand-edited
- * settings file — falls back to genspark, so a half-filled setup degrades
- * to the signed-in default instead of silently disabling AI.
+ * Resolve the active provider id: honors the stored selection when usable,
+ * falls back to any valid stored id (so unconfigured setups stay on the user's
+ * pick instead of jumping), and migrates removed legacy ids (such as genspark)
+ * to the first configured provider or openai.
  */
 export function activeProvider(settings: AiSettings): AiProviderId {
   const provider = settings.provider
-  if (provider === 'genspark') return 'genspark'
-  const meta = AI_PROVIDERS.find((m) => m.id === provider)
-  const config = settings.providers?.[provider]
-  if (!meta || !config) return 'genspark'
-  if (meta.needsCliPath) return provider
-  // Trim-aware: in-memory settings bypass the trimConfigs applied to
-  // persisted files, and a whitespace-only key/URL/model is a 401, not a config.
-  if (!config.model?.trim()) return 'genspark'
-  if (meta.needsBaseUrl) {
-    // Custom OpenAI-compatible endpoints (Ollama, LM Studio, vLLM) accept
-    // anonymous requests: base URL + model suffice, the key stays optional.
-    if (!config.baseUrl?.trim()) return 'genspark'
-    return provider
-  }
-  if (!config.apiKey?.trim()) return 'genspark'
-  return provider
+  if (isProviderConfigured(settings, provider)) return provider
+  if (AI_PROVIDERS.some((m) => m.id === provider)) return provider
+  const firstConfigured = AI_PROVIDERS.find(
+    (m) => !m.needsCliPath && isProviderConfigured(settings, m.id),
+  )
+  return firstConfigured?.id ?? 'openai'
 }
 
 /**
@@ -651,14 +631,6 @@ const RETIRED_MODELS: Partial<Record<AiProviderId, Record<string, string>>> = {
   // Opus, the provider default of that day, since no gemini id is served at all
   // 5-Turbo left the Z.ai price card late 2026-08; 5.3 Flash is the cheap tier now
   glm: { 'glm-5-turbo': 'glm-5.3-flash' },
-  genspark: {
-    'gpt-5.6': 'gpt-5.6-terra',
-    'gemini-3.1-pro-preview': 'claude-opus-5-5',
-    'gemini-3-flash-preview': 'claude-opus-5-5',
-    'gemini-3.7-flash': 'claude-opus-5-5',
-    'claude-opus-4-7': 'claude-opus-5-5',
-    'claude-opus-4-8': 'claude-opus-5-5',
-  },
 }
 
 /**
@@ -755,8 +727,12 @@ export function resolveAiSettings(stored: unknown, defaults: AiSettings): AiSett
     }
     return resolveCustomEndpoints(defaults)
   }
+  const storedProvider =
+    typeof settings.provider === 'string' && AI_PROVIDERS.some((m) => m.id === settings.provider)
+      ? settings.provider
+      : defaults.provider
   return resolveCustomEndpoints({
-    provider: settings.provider ?? defaults.provider,
+    provider: storedProvider,
     customEndpoints: settings.customEndpoints,
     customEndpoint: settings.customEndpoint,
     // Trim before migrating: a pasted " deepseek-reasoner " must still hit
@@ -764,7 +740,7 @@ export function resolveAiSettings(stored: unknown, defaults: AiSettings): AiSett
     providers: migrateRetiredModels(
       trimConfigs(mergeProviderConfigs(defaults.providers, storedProviders)),
     ),
-    gskToolsEnabled: settings.gskToolsEnabled ?? defaults.gskToolsEnabled ?? true,
+    gskToolsEnabled: false,
     media: resolveAiMediaSettings(settings.media ?? defaults.media),
     search: resolveAiSearchSettings(settings.search ?? defaults.search),
     // clamped on read: a hand-edited settings file with an absurd cap must not be

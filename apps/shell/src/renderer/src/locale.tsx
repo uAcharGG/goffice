@@ -1,12 +1,63 @@
 import { createContext, useContext, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { createI18n, htmlDir, htmlLang, type Lang, type Params } from '@genoffice/i18n'
-import { strings } from './strings'
+import { htmlDir, htmlLang, type Lang, type Params } from '@genoffice/i18n'
+import zh from './strings-locales/zh'
 
-const translate = createI18n(strings)
-
-export type StringKey = keyof typeof strings.zh
+export type StringKey = keyof typeof zh
 export type TFunc = (key: StringKey, params?: Params) => string
+type LocaleDict = Record<StringKey, string>
+
+const loadedLocales: Partial<Record<Lang, LocaleDict>> = { zh }
+
+const LOCALE_LOADERS: Record<Lang, () => Promise<{ default: LocaleDict }>> = {
+  zh: async () => ({ default: zh }),
+  en: () => import('./strings-locales/en'),
+  vi: () => import('./strings-locales/vi'),
+  tr: () => import('./strings-locales/tr'),
+  hu: () => import('./strings-locales/hu'),
+  ja: () => import('./strings-locales/ja'),
+  ko: () => import('./strings-locales/ko'),
+  fr: () => import('./strings-locales/fr'),
+  de: () => import('./strings-locales/de'),
+  es: () => import('./strings-locales/es'),
+  th: () => import('./strings-locales/th'),
+  id: () => import('./strings-locales/id'),
+  ru: () => import('./strings-locales/ru'),
+  ar: () => import('./strings-locales/ar'),
+  pt: () => import('./strings-locales/pt'),
+  it: () => import('./strings-locales/it'),
+  pl: () => import('./strings-locales/pl'),
+  cs: () => import('./strings-locales/cs'),
+  nl: () => import('./strings-locales/nl'),
+  ms: () => import('./strings-locales/ms'),
+  he: () => import('./strings-locales/he'),
+  hi: () => import('./strings-locales/hi'),
+  'zh-TW': () => import('./strings-locales/zh-TW'),
+}
+
+/** Load only the active locale chunk so unused languages never bloat startup parsing. */
+export async function preloadLocale(lang: Lang): Promise<void> {
+  if (loadedLocales[lang]) return
+  const loader = LOCALE_LOADERS[lang]
+  if (!loader) return
+  try {
+    const mod = await loader()
+    loadedLocales[lang] = mod.default
+  } catch (err) {
+    console.warn(`failed to load locale ${lang}`, err)
+  }
+}
+
+function translate(lang: Lang, key: StringKey, params?: Params): string {
+  const dict = loadedLocales[lang] ?? zh
+  let text = dict[key] ?? zh[key] ?? String(key)
+  if (params) {
+    for (const [k, v] of Object.entries(params)) {
+      text = text.replaceAll(`{${k}}`, String(v))
+    }
+  }
+  return text
+}
 
 interface LocaleValue {
   lang: Lang
@@ -21,9 +72,8 @@ export function LocaleProvider({ initial, children }: { initial: Lang; children:
     () => ({
       lang,
       setLang: (next) => {
-        // the main process rejects when app-settings.json is unwritable; a language
-        // committed here first would survive only until the next launch
-        window.aiOffice.setLanguage(next).then(
+        // load the target dictionary before committing so labels never flash fallback text
+        void Promise.all([preloadLocale(next), window.aiOffice.setLanguage(next)]).then(
           () => {
             setLangState(next)
             document.documentElement.lang = htmlLang(next)

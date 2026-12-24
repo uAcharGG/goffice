@@ -226,7 +226,7 @@ import {
   spliceCharColors,
 } from './color-runs'
 import type { CharStyle } from './color-runs'
-import { platformShortcuts } from '@genoffice/i18n'
+import { fileMenuLabels, platformShortcuts } from '@genoffice/i18n'
 import {
   Dropdown,
   IconAiSpark,
@@ -490,6 +490,13 @@ const STALE_RELOAD_MS = 3000
 
 export default function App() {
   const { lang, t } = useI18n()
+  const fm = fileMenuLabels(lang)
+  const [fileOpen, setFileOpen] = useState(false)
+  const fileRef = useRef<HTMLDivElement>(null)
+  useDismissablePopover(fileOpen, () => setFileOpen(false), {
+    inside: () => [fileRef.current],
+    escape: true,
+  })
   const collapse = useRibbonCollapse('genoffice-pdf-ribbon-collapsed', {
     collapse: t('ribbonCollapse'),
     expand: t('ribbonExpand'),
@@ -8964,6 +8971,48 @@ export default function App() {
     <div className="app" inert={redactionCopyInFlight} aria-busy={redactionCopyInFlight}>
       <div className={`ribbon ${collapse.rootClass}`} ref={collapse.rootRef}>
         <div className="ribbon-tabs" onDoubleClick={collapse.onTabsDoubleClick}>
+          <div className="file-tab-wrap" ref={fileRef}>
+            <button
+              type="button"
+              className={`ribbon-tab-file${fileOpen ? ' open' : ''}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setFileOpen((v) => !v)}
+            >
+              {fm.file}
+            </button>
+            {fileOpen && (
+              <div className="file-menu" role="menu">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFileOpen(false)
+                    void window.pdfApi?.openFile?.()
+                  }}
+                >
+                  {fm.open} <span className="file-menu-key">Ctrl+O</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!dirty || saveState === 'saving'}
+                  onClick={() => {
+                    setFileOpen(false)
+                    void save()
+                  }}
+                >
+                  {fm.save} <span className="file-menu-key">Ctrl+S</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFileOpen(false)
+                    print.openPrintDlg()
+                  }}
+                >
+                  {fm.print} <span className="file-menu-key">Ctrl+P</span>
+                </button>
+              </div>
+            )}
+          </div>
           <button
             className="qa-btn"
             data-tip={`${t('save')} (${platformShortcuts('⌘S')})`}
@@ -9053,7 +9102,7 @@ export default function App() {
         <div className="ribbon-body" data-ribbon-body="">
           {ribbonTab === 'home' && (
             <>
-              {/* ---- Genspark AI (first slot: entry + one-click AI actions, docs parity) ---- */}
+              {/* ---- Goffice AI (first slot: entry + one-click AI actions, docs parity) ---- */}
               <div className="ribbon-group">
                 <div className="ribbon-group-items">
                   <button
@@ -9064,7 +9113,7 @@ export default function App() {
                     <span className="rb-big-icon">
                       <GensparkMark size={26} />
                     </span>
-                    <span>Genspark AI</span>
+                    <span>Goffice AI</span>
                   </button>
                   <button
                     className="rb-big ai-entry"
@@ -10030,21 +10079,7 @@ export default function App() {
       <div className="app-main">
         {/* dock wrapper animates the width between panel and rail (docs-style 180ms ease);
               the panel stays mounted while collapsed so the chat history survives */}
-        <div
-          className={`ai-dock${aiCollapsed ? ' collapsed' : ''}${
-            !aiSidebarEnabled && aiCollapsed ? ' ai-dock-off' : ''
-          }`}
-        >
-          {aiCollapsed && aiSidebarEnabled && (
-            <button
-              className="ai-rail"
-              data-tip={t('aiOpenAssistant')}
-              aria-label={t('aiOpenAssistant')}
-              onClick={() => setAiCollapsed(false)}
-            >
-              <GensparkMark size={22} />
-            </button>
-          )}
+        <div className={`ai-dock${aiCollapsed ? ' collapsed ai-dock-off' : ''}`}>
           <AiPanel
             api={aiApi}
             filePath={filePath}

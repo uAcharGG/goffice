@@ -24,7 +24,7 @@ Clair / Sombre / Suivre le système. Suivre le système suit l’apparence de l�
 - **Ouvrir le panneau IA dans les nouveaux documents** — désactivé, un nouveau document démarre avec le panneau replié, à un clic de là.
 - **Enregistrer automatiquement tous les documents** active l'enregistrement automatique par défaut dans tous les éditeurs ; vous pouvez toujours le désactiver pour une fenêtre.
 - **Dossiers exclus** — les fichiers de ces dossiers sont exclus des récents, de la recherche et de la restauration de session.
-- **Emplacement d'enregistrement** avec un bouton **Modifier** et **Application par défaut pour les documents Office** pour attribuer .docx / .xlsx / .pptx à GenOffice.
+- **Emplacement d'enregistrement** avec un bouton **Modifier** et **Application par défaut pour les documents Office** pour attribuer .docx / .xlsx / .pptx à Goffice.
 
 ## Médias IA et recherche
 
@@ -40,22 +40,22 @@ Ce ne sont pas des interrupteurs : chaque capacité choisit le fournisseur qui l
 
 ## Associations d’applications par défaut
 
-Les paramètres peuvent enregistrer GenOffice comme gestionnaire de .docx / .xlsx / .pptx / .pdf et formats similaires (enregistrement d’application par défaut au niveau de la plateforme ; confirmez lorsque l’on vous le demande).
+Les paramètres peuvent enregistrer Goffice comme gestionnaire de .docx / .xlsx / .pptx / .pdf et formats similaires (enregistrement d’application par défaut au niveau de la plateforme ; confirmez lorsque l’on vous le demande).
 
 ## Mentions relatives aux logiciels tiers et mises à jour
 
 - Aide ▸ Mentions relatives aux logiciels tiers : l’inventaire complet des licences open source livré avec l’application.
 - Aide ▸ Vérifier les mises à jour : déclenche une vérification manuelle ; une version plus récente propose l’installation.
 
-## Connexion à Genspark
+## Connexion à Goffice
 
-- Le point de connexion (paramètres ou liste des projets cloud) utilise un flux par **code d’appareil** : GenOffice affiche un code et ouvre la connexion dans le navigateur ; la suite est automatique une fois terminée.
-- La connexion sert uniquement à : la liste des projets cloud et aux modèles hébergés de Genspark. Sans elle, toutes les fonctions locales et les modèles personnalisés continuent de fonctionner.
-- La déconnexion demande d'abord une confirmation, puis déconnecte toutes les fonctions IA liées au compte Genspark (projets cloud et modèles hébergés) ; les fonctions locales continuent de fonctionner.
+- Le point de connexion (paramètres ou liste des projets cloud) utilise un flux par **code d’appareil** : Goffice affiche un code et ouvre la connexion dans le navigateur ; la suite est automatique une fois terminée.
+- La connexion sert uniquement à : la liste des projets cloud et aux modèles hébergés de Goffice. Sans elle, toutes les fonctions locales et les modèles personnalisés continuent de fonctionner.
+- La déconnexion demande d'abord une confirmation, puis déconnecte toutes les fonctions IA liées au compte Goffice (projets cloud et modèles hébergés) ; les fonctions locales continuent de fonctionner.
 
 ## Intégration MCP (pour les utilisateurs avancés / clients IA)
 
-**Intégrations** est le panneau qui relie GenOffice à un agent de codage, et il a son propre article : Connecter un agent de codage. La version courte — choisissez une voie (la ligne de commande, ou MCP), suivez la section correspondante, puis ouvrez une nouvelle conversation et posez votre question.
+**Intégrations** est le panneau qui relie Goffice à un agent de codage, et il a son propre article : Connecter un agent de codage. La version courte — choisissez une voie (la ligne de commande, ou MCP), suivez la section correspondante, puis ouvrez une nouvelle conversation et posez votre question.
 
 ![Paramètres ▸ Intégrations : les trois étapes, puis les lignes de compétences et les options MCP](img/settings-integrations.png)
 

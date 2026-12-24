@@ -293,7 +293,7 @@ export interface HomeApi {
   // ---- knowledge-base ask panel: the reader's starred corpus, askable ----
   /** the starred corpus as the AI's knowledge base */
   kbList(): Promise<KbFileInfo[]>
-  /** the skills the user installed into GenOffice */
+  /** the skills the user installed into Goffice */
   skillsList(): Promise<UserSkillEntry[]>
   /** one installed skill's body, by name */
   skillText(name: string): Promise<string>
@@ -420,6 +420,8 @@ export interface HomeApi {
   getAppVersion(): Promise<string>
   /** live updater state (null until an update was first seen); Settings → About */
   getUpdateState(): Promise<UpdateUiState | null>
+  /** trigger a manual check for updates against GitHub Releases */
+  checkForUpdates?(): Promise<void>
   /** re-open the (minimized) update dialog; a not-yet-started download also starts */
   openUpdateDialog(): Promise<boolean>
   onUpdateStateChanged(handler: (state: UpdateUiState) => void): () => void
@@ -740,6 +742,7 @@ export const HOME_CHANNELS = {
   accountLoginOpenUrl: 'home:account-login-open-url',
   accountLogout: 'home:account-logout',
   getAppVersion: 'home:get-app-version',
+  checkForUpdates: 'home:check-for-updates',
   onboardingSeen: 'home:onboarding-seen',
   setOnboardingSeen: 'home:set-onboarding-seen',
   setOnboardingOnScreen: 'home:set-onboarding-on-screen',

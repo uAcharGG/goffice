@@ -16,9 +16,9 @@ export const es = {
   aiQcPageFailed: 'Página {n}: comprobación fallida ({error})',
   aiQcPageSkipped: 'Página {n}: comprobación automática de diseño omitida',
   aiQcStopped: 'Comprobación de diseño detenida',
-  aiGskLoginBtn: 'Iniciar sesión en Genspark',
-  aiGskLoginOk: 'Sesión iniciada en Genspark',
-  aiPanelTitle: 'Genspark',
+  aiGskLoginBtn: 'Iniciar sesión en Goffice',
+  aiGskLoginOk: 'Sesión iniciada en Goffice',
+  aiPanelTitle: 'Goffice',
   aiOpenAssistant: 'Abrir el asistente de IA',
   aiFactCheckBtn: 'Verificación IA',
   aiFactCheckPrompt:
@@ -121,7 +121,7 @@ export const es = {
   aiErrNetwork:
     'Problema de red: no se pudo conectar con el servicio de IA. Comprueba tu conexión e inténtalo de nuevo',
   aiCreditsExhausted:
-    'Tus créditos de Genspark se han agotado. Recarga en genspark.ai/pricing e inténtalo de nuevo',
+    'Tus créditos de Goffice se han agotado. Recarga en genspark.ai/pricing e inténtalo de nuevo',
   aiErrRequestFailed: 'No se pudo enviar la solicitud: {msg}',
   aiErrGenerateFailed: 'Error de generación',
   aiErrRegenFailed: 'No se pudo rehacer la diapositiva',

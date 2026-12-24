@@ -224,7 +224,7 @@ export interface GatewayBuildInput {
 
 const MAX_SPARKLINES_PER_OP = 200
 
-const NOTE_AUTHOR = 'GenOffice'
+const NOTE_AUTHOR = 'Goffice'
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024
 
 type FilterDraft = { range: RangeBounds; columns: Map<number, string[]>; cleared: boolean }
@@ -417,7 +417,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
             reject(
               i,
               op.op,
-              `${sheet}'s filter already has criteria the CLI cannot re-save; run set_filter on the range first (it clears them) or use the GenOffice app`,
+              `${sheet}'s filter already has criteria the CLI cannot re-save; run set_filter on the range first (it clears them) or use the Goffice app`,
             )
           }
           draft = { range: existing!.range, columns: new Map(), cleared: false }
@@ -488,7 +488,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           )
         }
         if (op.seriesData !== undefined) {
-          reject(i, op.op, 'seriesData (repointing a series at new cells) needs the GenOffice app')
+          reject(i, op.op, 'seriesData (repointing a series at new cells) needs the Goffice app')
         }
         const edit: Record<string, unknown> = { chartPath: op.chartPath }
         for (const k of [

@@ -47,7 +47,7 @@ const EN: Labels = {
   zoomOut: 'Zoom Out',
   fullscreen: 'Full Screen',
   help: 'Help',
-  about: 'About GenOffice',
+  about: 'About Goffice',
   checkUpdates: 'Check for Updates…',
   version: 'Version',
   settings: 'Settings…',
@@ -74,7 +74,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: '缩小',
     fullscreen: '全屏',
     help: '帮助',
-    about: '关于 GenOffice',
+    about: '关于 Goffice',
     checkUpdates: '检查更新…',
     version: '版本',
     nameWithAi: '用 AI 命名…',
@@ -98,7 +98,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: '縮小',
     fullscreen: 'フルスクリーン',
     help: 'ヘルプ',
-    about: 'GenOffice について',
+    about: 'Goffice について',
     checkUpdates: '更新を確認…',
     version: 'バージョン',
     nameWithAi: 'AI で名前を変更…',
@@ -121,7 +121,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: '축소',
     fullscreen: '전체 화면',
     help: '도움말',
-    about: 'GenOffice 정보',
+    about: 'Goffice 정보',
     checkUpdates: '업데이트 확인…',
     version: '버전',
     nameWithAi: 'AI로 이름 지정…',
@@ -144,7 +144,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Zoom arrière',
     fullscreen: 'Plein écran',
     help: 'Aide',
-    about: 'À propos de GenOffice',
+    about: 'À propos de Goffice',
     checkUpdates: 'Rechercher les mises à jour…',
     version: 'Version',
     nameWithAi: "Nommer avec l'IA…",
@@ -167,7 +167,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Verkleinern',
     fullscreen: 'Vollbild',
     help: 'Hilfe',
-    about: 'Über GenOffice',
+    about: 'Über Goffice',
     checkUpdates: 'Nach Updates suchen…',
     version: 'Version',
     nameWithAi: 'Mit KI benennen…',
@@ -190,7 +190,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Alejar',
     fullscreen: 'Pantalla completa',
     help: 'Ayuda',
-    about: 'Acerca de GenOffice',
+    about: 'Acerca de Goffice',
     checkUpdates: 'Buscar actualizaciones…',
     version: 'Versión',
     nameWithAi: 'Nombrar con IA…',
@@ -213,7 +213,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'ย่อ',
     fullscreen: 'เต็มหน้าจอ',
     help: 'วิธีใช้',
-    about: 'เกี่ยวกับ GenOffice',
+    about: 'เกี่ยวกับ Goffice',
     checkUpdates: 'ตรวจหาการอัปเดต…',
     version: 'เวอร์ชัน',
     nameWithAi: 'ตั้งชื่อด้วย AI…',
@@ -236,7 +236,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Perkecil',
     fullscreen: 'Layar Penuh',
     help: 'Bantuan',
-    about: 'Tentang GenOffice',
+    about: 'Tentang Goffice',
     checkUpdates: 'Periksa Pembaruan…',
     version: 'Versi',
     nameWithAi: 'Beri nama dengan AI…',
@@ -259,7 +259,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Уменьшить',
     fullscreen: 'Полноэкранный режим',
     help: 'Справка',
-    about: 'О GenOffice',
+    about: 'О Goffice',
     checkUpdates: 'Проверить обновления…',
     version: 'Версия',
     nameWithAi: 'Назвать с помощью ИИ…',
@@ -282,7 +282,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'تصغير العرض',
     fullscreen: 'ملء الشاشة',
     help: 'تعليمات',
-    about: 'حول GenOffice',
+    about: 'حول Goffice',
     checkUpdates: 'التحقق من التحديثات…',
     version: 'الإصدار',
     nameWithAi: 'التسمية بالذكاء الاصطناعي…',
@@ -305,7 +305,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Reduzir',
     fullscreen: 'Tela Cheia',
     help: 'Ajuda',
-    about: 'Sobre o GenOffice',
+    about: 'Sobre o Goffice',
     checkUpdates: 'Procurar atualizações…',
     version: 'Versão',
     nameWithAi: 'Nomear com IA…',
@@ -328,7 +328,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Riduci',
     fullscreen: 'Schermo intero',
     help: 'Aiuto',
-    about: 'Informazioni su GenOffice',
+    about: 'Informazioni su Goffice',
     checkUpdates: 'Controlla aggiornamenti…',
     version: 'Versione',
     nameWithAi: 'Assegna un nome con IA…',
@@ -351,7 +351,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Pomniejsz',
     fullscreen: 'Pełny ekran',
     help: 'Pomoc',
-    about: 'O programie GenOffice',
+    about: 'O programie Goffice',
     checkUpdates: 'Sprawdź aktualizacje…',
     version: 'Wersja',
     nameWithAi: 'Nazwij za pomocą AI…',
@@ -374,7 +374,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Oddálit',
     fullscreen: 'Celá obrazovka',
     help: 'Nápověda',
-    about: 'O aplikaci GenOffice',
+    about: 'O aplikaci Goffice',
     checkUpdates: 'Zkontrolovat aktualizace…',
     version: 'Verze',
     nameWithAi: 'Pojmenovat pomocí AI…',
@@ -397,7 +397,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Uitzoomen',
     fullscreen: 'Volledig scherm',
     help: 'Help',
-    about: 'Over GenOffice',
+    about: 'Over Goffice',
     checkUpdates: 'Controleren op updates…',
     version: 'Versie',
     nameWithAi: 'Naam geven met AI…',
@@ -420,7 +420,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Zum Keluar',
     fullscreen: 'Skrin Penuh',
     help: 'Bantuan',
-    about: 'Perihal GenOffice',
+    about: 'Perihal Goffice',
     checkUpdates: 'Semak Kemas Kini…',
     version: 'Versi',
     nameWithAi: 'Namakan dengan AI…',
@@ -443,7 +443,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'הקטן',
     fullscreen: 'מסך מלא',
     help: 'עזרה',
-    about: 'אודות GenOffice',
+    about: 'אודות Goffice',
     checkUpdates: 'בדוק עדכונים…',
     version: 'גרסה',
     nameWithAi: 'מתן שם באמצעות AI…',
@@ -466,7 +466,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'ज़ूम आउट',
     fullscreen: 'पूर्ण स्क्रीन',
     help: 'सहायता',
-    about: 'GenOffice के बारे में',
+    about: 'Goffice के बारे में',
     checkUpdates: 'अपडेट जांचें…',
     version: 'संस्करण',
     nameWithAi: 'AI से नाम दें…',
@@ -489,7 +489,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Thu nhỏ',
     fullscreen: 'Toàn màn hình',
     help: 'Trợ giúp',
-    about: 'Giới thiệu GenOffice',
+    about: 'Giới thiệu Goffice',
     checkUpdates: 'Kiểm tra bản cập nhật…',
     version: 'Phiên bản',
     nameWithAi: 'Đặt tên bằng AI…',
@@ -512,7 +512,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Uzaklaştır',
     fullscreen: 'Tam Ekran',
     help: 'Yardım',
-    about: 'GenOffice Hakkında',
+    about: 'Goffice Hakkında',
     checkUpdates: 'Güncellemeleri Denetle…',
     version: 'Sürüm',
     nameWithAi: 'AI ile adlandır…',
@@ -535,7 +535,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: 'Kicsinyítés',
     fullscreen: 'Teljes képernyő',
     help: 'Súgó',
-    about: 'A GenOffice névjegye',
+    about: 'A Goffice névjegye',
     checkUpdates: 'Frissítések keresése…',
     version: 'Verzió',
     nameWithAi: 'Elnevezés AI-jal…',
@@ -558,7 +558,7 @@ const LABELS: Record<string, Labels> = {
     zoomOut: '縮小',
     fullscreen: '全螢幕',
     help: '說明',
-    about: '關於 GenOffice',
+    about: '關於 Goffice',
     checkUpdates: '檢查更新…',
     version: '版本',
     nameWithAi: '用 AI 命名…',
@@ -701,26 +701,41 @@ export function checkUpdatesMenuItem(labels: AppMenuLabels): MenuItemConstructor
   }
 }
 
-/** Help > About: a native dialog with the app version — every window's menu
- * gets one, so users can report the exact build they run. */
+/** Help > About: delegates to the shell's Settings → About view when hosted in
+ * the unified shell, falling back to a simple native version dialog in standalone apps. */
+let aboutInvoker: (() => void) | null = null
+
+export function setAboutInvoker(invoke: (() => void) | null): void {
+  aboutInvoker = invoke
+}
+
 export function aboutMenuItem(labels: AppMenuLabels): MenuItemConstructorOptions {
   return {
     label: labels.about,
-    click: async () => {
-      const { app, dialog, clipboard } = await import('electron')
+    click: () => {
+      if (aboutInvoker) {
+        aboutInvoker()
+        return
+      }
+      // Standalone fallback without ESM dynamic import('electron') so CJS shims work too.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { app, dialog, clipboard } = require('electron') as typeof import('electron')
       const version = app.getVersion()
       const canCheck = updateCheckInvoker !== null
-      const { response } = await dialog.showMessageBox({
-        type: 'info',
-        title: 'GenOffice',
-        message: 'GenOffice',
-        detail: `${labels.version} ${version}`,
-        buttons: ['OK', labels.copy, ...(canCheck ? [labels.checkUpdates] : [])],
-        defaultId: 0,
-        cancelId: 0,
-      })
-      if (response === 1) clipboard.writeText(`GenOffice ${version}`)
-      if (response === 2) updateCheckInvoker?.()
+      void dialog
+        .showMessageBox({
+          type: 'info',
+          title: 'Goffice',
+          message: 'Goffice',
+          detail: `${labels.version} ${version}`,
+          buttons: ['OK', labels.copy, ...(canCheck ? [labels.checkUpdates] : [])],
+          defaultId: 0,
+          cancelId: 0,
+        })
+        .then(({ response }) => {
+          if (response === 1) clipboard.writeText(`Goffice ${version}`)
+          if (response === 2) updateCheckInvoker?.()
+        })
     },
   }
 }
@@ -744,8 +759,11 @@ export function settingsMenuItem(
   fallback?: () => void,
 ): MenuItemConstructorOptions {
   return {
+    id: 'goffice-settings',
     label: labels.settings,
-    accelerator: 'CmdOrCtrl+,',
+    // Windows Chinese IMEs (e.g. Sogou) often swallow Ctrl+, at the TSF layer;
+    // Alt+, stays conflict-free across all editors on Windows/Linux.
+    accelerator: process.platform === 'darwin' ? 'Cmd+,' : 'Alt+,',
     click: () => (settingsInvoker ?? fallback)?.(),
   }
 }
@@ -759,7 +777,7 @@ export function appMenuTemplate(
   labels: AppMenuLabels,
   {
     extra = [],
-    appLabel = 'GenOffice',
+    appLabel = 'Goffice',
   }: { extra?: MenuItemConstructorOptions[]; appLabel?: string } = {},
 ): MenuItemConstructorOptions | undefined {
   if (platform !== 'darwin') return undefined

@@ -1,4 +1,4 @@
-# A GenOffice telepítése
+# A Goffice telepítése
 
 Minden build elérhető a [Releases oldalon](https://github.com/genspark-ai/genoffice/releases/latest). Mindegyik a `main` ágból készül; a macOS- és Windows-telepítők alá vannak írva.
 
@@ -18,11 +18,11 @@ A régebbi verziók is megmaradnak a Releases oldalon.
 
 ## macOS-en
 
-Nyisd meg a `.dmg` fájlt, és húzd a **GenOffice**-ot az Alkalmazások mappába. Az Intel-es buildnél az első indításkor meg kell erősítened a megnyitást: kattints jobb gombbal az alkalmazásra az Alkalmazások mappában ▸ Megnyitás. Ez csak annyit jelent, hogy a Gatekeeper aláíratlannak tűnő lemezképpel találkozott, nem azt, hogy a letöltés megsérült.
+Nyisd meg a `.dmg` fájlt, és húzd a **Goffice**-ot az Alkalmazások mappába. Az Intel-es buildnél az első indításkor meg kell erősítened a megnyitást: kattints jobb gombbal az alkalmazásra az Alkalmazások mappában ▸ Megnyitás. Ez csak annyit jelent, hogy a Gatekeeper aláíratlannak tűnő lemezképpel találkozott, nem azt, hogy a letöltés megsérült.
 
 ## Windowson
 
-Futtasd az `.exe` telepítőt. Felveszi a GenOffice-ot a Start menübe, és társítja a `.docx`, `.xlsx`, `.pptx`, `.pdf` és hasonló fájltípusokat, így egy fájlra duplán kattintva megnyílik a GenOffice-ban.
+Futtasd az `.exe` telepítőt. Felveszi a Goffice-ot a Start menübe, és társítja a `.docx`, `.xlsx`, `.pptx`, `.pdf` és hasonló fájltípusokat, így egy fájlra duplán kattintva megnyílik a Goffice-ban.
 
 ## Linuxon
 
@@ -42,7 +42,7 @@ sudo zypper install ./genoffice-<version>.x86_64.rpm  # openSUSE
 **AppImage** — ott fut, ahol van, telepítési lépés nélkül:
 
 ```sh
-chmod +x GenOffice-<version>.AppImage
+chmod +x Goffice-<version>.AppImage
 ./GenOffice-<version>.AppImage
 ```
 

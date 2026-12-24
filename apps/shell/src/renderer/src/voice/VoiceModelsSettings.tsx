@@ -114,7 +114,7 @@ export function VoiceModelsSettings({ api }: { api: VoiceShellApi }) {
   const setCustom = (block: VoiceModelBlock, field: keyof VoiceEndpoint | 'voice', value: string) =>
     change({
       ...draft,
-      // filling in an endpoint is choosing it: it must not lapse to Genspark at the next sign-in
+      // filling in an endpoint is choosing it: it must not lapse to Goffice at the next sign-in
       [block]: {
         ...draft[block],
         provider: draft[block].provider ?? choice[block],
@@ -191,8 +191,8 @@ export function VoiceModelsSettings({ api }: { api: VoiceShellApi }) {
     const provider = choice[block]
     const options = (
       block === 'fast'
-        ? (['genspark', 'main', 'custom'] as const)
-        : (['genspark', 'custom'] as const)
+        ? (['main', 'custom'] as const)
+        : (['custom'] as const)
     ).map((value) => ({ value, label: s[value] }))
     return (
       <section key={block} data-voice-block={block}>
@@ -214,9 +214,6 @@ export function VoiceModelsSettings({ api }: { api: VoiceShellApi }) {
             }
           />
         </Row>
-        {provider === 'genspark' && (
-          <div className="set-field-desc set-ai-note">{s[`${block}Genspark`]}</div>
-        )}
         {provider === 'main' && (
           <div className="set-field-desc set-ai-note">
             {state.mainModel
@@ -255,7 +252,6 @@ export function VoiceModelsSettings({ api }: { api: VoiceShellApi }) {
           {t('setAiSave')}
         </button>
       </div>
-      {!state.signedIn && <div className="set-field-desc set-ai-note">{s.signedOut}</div>}
       {BLOCKS.map(section)}
     </div>
   )

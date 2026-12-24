@@ -1,4 +1,4 @@
-# GenOffice इंस्टॉल करना
+# Goffice इंस्टॉल करना
 
 हर बिल्ड [Releases पेज](https://github.com/genspark-ai/genoffice/releases/latest) पर प्रकाशित होता है। सभी `main` से बनी होती हैं; और macOS तथा Windows के इंस्टॉलर हस्ताक्षरित होते हैं।
 
@@ -18,11 +18,11 @@
 
 ## macOS पर
 
-`.dmg` खोलें और **GenOffice** को Applications में खींचें। Intel बिल्ड में पहली बार चलाने पर यह खोलने की पुष्टि माँगता है: Applications में ऐप पर राइट-क्लिक करके ▸ खोलें चुनें। यह बिना हस्ताक्षर वाली डिस्क इमेज के सामने Gatekeeper है, क्षतिग्रस्त डाउनलोड नहीं।
+`.dmg` खोलें और **Goffice** को Applications में खींचें। Intel बिल्ड में पहली बार चलाने पर यह खोलने की पुष्टि माँगता है: Applications में ऐप पर राइट-क्लिक करके ▸ खोलें चुनें। यह बिना हस्ताक्षर वाली डिस्क इमेज के सामने Gatekeeper है, क्षतिग्रस्त डाउनलोड नहीं।
 
 ## Windows पर
 
-`.exe` इंस्टॉलर चलाएँ। यह GenOffice को Start मेन्यू में रखता है और `.docx`, `.xlsx`, `.pptx`, `.pdf` तथा इन्हीं जैसे प्रकार पंजीकृत कर देता है, ताकि किसी फ़ाइल पर डबल-क्लिक उसे खोल दे।
+`.exe` इंस्टॉलर चलाएँ। यह Goffice को Start मेन्यू में रखता है और `.docx`, `.xlsx`, `.pptx`, `.pdf` तथा इन्हीं जैसे प्रकार पंजीकृत कर देता है, ताकि किसी फ़ाइल पर डबल-क्लिक उसे खोल दे।
 
 ## Linux पर
 
@@ -42,7 +42,7 @@ sudo zypper install ./genoffice-<version>.x86_64.rpm  # openSUSE
 **AppImage** — बिना किसी इंस्टॉल चरण के, जहाँ है वहीं चलता है:
 
 ```sh
-chmod +x GenOffice-<version>.AppImage
+chmod +x Goffice-<version>.AppImage
 ./GenOffice-<version>.AppImage
 ```
 

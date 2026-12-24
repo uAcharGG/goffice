@@ -1,6 +1,6 @@
 {
-  "name": "genoffice",
-  "version": "0.1.0",
+  "name": "goffice",
+  "version": "1.0.0",
   "private": true,
   "description": "AI-native office suite (docs, sheets, slides, pdf, markdown, html)",
   "license": "Apache-2.0",
@@ -10,7 +10,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/genspark-ai/genoffice.git"
+    "url": "git+https://github.com/uAcharGG/goffice.git"
   },
   "workspaces": [
     "apps/*",
@@ -41,7 +41,11 @@
     "dev:docs": "npm run dev -w @genoffice/docs",
     "build": "npm run build -w @genoffice/docs",
     "build:all": "npm run build -w @genoffice/docs && npm run build -w @genoffice/sheets && npm run build -w @genoffice/slides && npm run build -w @genoffice/pdf && npm run build -w @genoffice/markdown && npm run build -w @genoffice/html && npm run build -w @genoffice/whiteboard && npm run build -w @genoffice/cli && npm run build -w @genoffice/shell",
-    "shell": "npm run build:all && electron apps/shell",
+    "build:tauri": "cargo build --release --manifest-path apps/shell-tauri/src-tauri/Cargo.toml",
+    "release:win": "node tools/build-windows-release.mjs",
+    "start": "node apps/shell-tauri/launch.mjs",
+    "shell": "npm run build:all && node apps/shell-tauri/launch.mjs",
+    "shell:electron": "npm run build:all && electron apps/shell",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
     "notices": "node tools/gen-third-party-notices.mjs",
     "licenses": "node tools/check-licenses.mjs",

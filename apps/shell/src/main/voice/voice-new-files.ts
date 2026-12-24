@@ -117,7 +117,7 @@ const age = (ms: number): string =>
 
 export function describeNewFiles(found: NewFiles, now = Date.now(), expectedAfter = 0): string {
   const closed = found.denied.length
-    ? `\n(GenOffice is not allowed to read ${found.denied.join(', ')}: the user allows it under Privacy & Security > Files and Folders)`
+    ? `\n(Goffice is not allowed to read ${found.denied.join(', ')}: the user allows it under Privacy & Security > Files and Folders)`
     : ''
   if (!found.files.length) return `No new file was found.${closed}`
   const fresh = (file: NewFile): boolean => expectedAfter > 0 && file.at >= expectedAfter

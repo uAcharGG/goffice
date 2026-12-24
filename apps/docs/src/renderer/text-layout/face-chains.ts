@@ -18,55 +18,55 @@ import {
 
 export const CJK_SERIF = 'Noto Serif CJK SC'
 export const CJK_SANS = 'Noto Sans CJK SC'
-export const BOX = 'GenOffice Box Drawing'
+export const BOX = 'Goffice Box Drawing'
 // KR tail: hangul a Japanese face cannot draw is Word's per-glyph fallback, Malgun
 // Gothic or Batang at 1em (probes 2026-09-30, 2026-11-03); without it Chromium's
 // system fallback packs the syllables at 0.865em
 export const JA_SANS = [
   'Yu Gothic',
-  'GenOffice Hiragino Sans',
+  'Goffice Hiragino Sans',
   'Meiryo',
   'Noto Sans JP',
-  'GenOffice Sans KR',
+  'Goffice Sans KR',
 ]
 export const JA_SERIF = [
   'Yu Mincho',
-  'GenOffice Hiragino Mincho',
-  'GenOffice MS Mincho',
+  'Goffice Hiragino Mincho',
+  'Goffice MS Mincho',
   'Noto Serif JP',
-  'GenOffice Batang',
-  'GenOffice Serif KR',
+  'Goffice Batang',
+  'Goffice Serif KR',
 ]
 // Han after the hangul face: Word draws a Korean face's Hanja at 1em (Gulim, Malgun),
 // Apple SD Gothic Neo at 0.865em packs a Hanja-heavy line tighter than Word
 export const KO_SANS = [
   'Malgun Gothic',
-  'GenOffice Sans KR',
+  'Goffice Sans KR',
   'Noto Sans CJK GO',
   'PingFang TC',
   'Apple SD Gothic Neo',
   'Noto Sans KR',
 ]
 export const KO_SERIF = [
-  'GenOffice Batang',
-  'GenOffice Serif KR',
-  'GenOffice Myungjo',
+  'Goffice Batang',
+  'Goffice Serif KR',
+  'Goffice Myungjo',
   'Noto Serif KR',
 ]
-// 'GenOffice *' entries are CJK-only local() aliases (fonts.css): the underlying
+// 'Goffice *' entries are CJK-only local() aliases (fonts.css): the underlying
 // system faces draw Cyrillic/Greek fullwidth, so those scripts must pass through
-const TC_SANS = ['Microsoft JhengHei', 'PingFang TC', 'GenOffice Heiti TC', 'Noto Sans TC']
-// 'GenOffice Fullwidth TC' (fonts.css): fullwidth U+FF0D/FF0F/FF3C/FF3F/FF5E whose Songti TC glyphs look half-width
-// 'GenOffice Songti TC' (fonts.css): weight-normal alias so bold synthesizes like Word's faux-bold PMingLiU
+const TC_SANS = ['Microsoft JhengHei', 'PingFang TC', 'Goffice Heiti TC', 'Noto Sans TC']
+// 'Goffice Fullwidth TC' (fonts.css): fullwidth U+FF0D/FF0F/FF3C/FF3F/FF5E whose Songti TC glyphs look half-width
+// 'Goffice Songti TC' (fonts.css): weight-normal alias so bold synthesizes like Word's faux-bold PMingLiU
 const TC_SERIF = [
-  'GenOffice MingLiU',
-  'GenOffice Fullwidth TC',
-  'GenOffice Songti TC',
+  'Goffice MingLiU',
+  'Goffice Fullwidth TC',
+  'Goffice Songti TC',
   'Songti TC',
   'Noto Serif TC',
 ]
 const SC_SANS = ['PingFang SC', 'Microsoft YaHei', CJK_SANS]
-const SC_SERIF = ['GenOffice Songti SC', 'STSong', 'SimSun', CJK_SERIF]
+const SC_SERIF = ['Goffice Songti SC', 'STSong', 'SimSun', CJK_SERIF]
 
 const ARABIC_CAPABLE_ALT_RE =
   /arial|calibri|tahoma|segoe ui|times new roman|courier new|microsoft sans serif|arabic|sakkal|dubai/i
@@ -113,7 +113,7 @@ export const FACE_CHAIN_RULES: ChainRule[] = [
   },
   // Aptos (M365 cloud face, never installed locally): line metrics equal Calibri's
   // (Word probe 2026-08-22) but its advances do not, so the size-adjusted Carlito
-  // aliases in fonts.css stand in (probe 2026-09-03); 'GenOffice PUA Blank' keeps
+  // aliases in fonts.css stand in (probe 2026-09-03); 'Goffice PUA Blank' keeps
   // AI-residue PUA tokens invisible like Word. Body, Display and Narrow cuts have
   // fitted aliases; Mono/Serif are unprobed
   {
@@ -127,7 +127,7 @@ export const FACE_CHAIN_RULES: ChainRule[] = [
           : f.includes('narrow')
             ? 'Aptos Narrow GO'
             : 'Aptos GO'
-      return [[alias, 'GenOffice PUA Blank', CJK_SANS], 'sans-serif']
+      return [[alias, 'Goffice PUA Blank', CJK_SANS], 'sans-serif']
     },
   },
   // Cambria Math text runs lay out with Cambria's advances in Word (fonts.css alias); only the symbols need a math face
@@ -184,13 +184,13 @@ export const FACE_CHAIN_RULES: ChainRule[] = [
   {
     id: 'segoe-ui',
     when: (f) => SEGOE_UI_TEXT_RE.test(f),
-    chain: () => [['Segoe UI GO', 'Noto Sans CJK GO', 'GenOffice PUA Blank'], 'sans-serif'],
+    chain: () => [['Segoe UI GO', 'Noto Sans CJK GO', 'Goffice PUA Blank'], 'sans-serif'],
   },
   // Segoe UI Emoji's Latin glyphs carry Segoe UI's advances (cloud files, hmtx equal over Basic Latin)
   {
     id: 'segoe-ui-emoji',
     when: (f) => f === 'segoe ui emoji',
-    chain: () => [['Segoe UI GO', 'Noto Sans CJK GO', 'GenOffice PUA Blank'], 'sans-serif'],
+    chain: () => [['Segoe UI GO', 'Noto Sans CJK GO', 'Goffice PUA Blank'], 'sans-serif'],
   },
   {
     id: 'mono',
@@ -207,20 +207,20 @@ export const FACE_CHAIN_RULES: ChainRule[] = [
   {
     id: 'poppins',
     when: (f) => f.includes('poppins'),
-    chain: () => [['GenOffice Poppins', CJK_SANS], 'sans-serif'],
+    chain: () => [['Goffice Poppins', CJK_SANS], 'sans-serif'],
   },
   // DM Sans renders real in Word when installed; the bundled Latin subset carries its true advances (corpus 2026-09-30)
   {
     id: 'dm-sans',
     when: (f) => f.includes('dm sans'),
-    chain: () => [['GenOffice DM Sans', CJK_SANS], 'sans-serif'],
+    chain: () => [['Goffice DM Sans', CJK_SANS], 'sans-serif'],
   },
   // Barlow is an M365 cloud font Word renders real; the bundled Latin subset carries its true advances (corpus 2026-11-19).
   // Barlow Condensed keeps its own stand-in
   {
     id: 'barlow',
     when: (f) => f === 'barlow',
-    chain: () => [['GenOffice Barlow', CJK_SANS], 'sans-serif'],
+    chain: () => [['Goffice Barlow', CJK_SANS], 'sans-serif'],
   },
   // Montserrat is an M365 cloud font Word renders real, ignoring its fontTable altName; only the
   // cloud family names qualify: a PostScript-style "Montserrat-Bold" is unknown to Word and keeps the altName
@@ -241,14 +241,14 @@ export const FACE_CHAIN_RULES: ChainRule[] = [
     when: (f) => f.includes('\u4e2d\u5b8b') || f.includes('zhongsong'),
     chain: () => [['STZhongsong', 'Songti SC', 'STSong', 'SimSun', CJK_SERIF], 'serif'],
   },
-  // 'GenOffice Songti SC' (fonts.css local() alias of Songti SC): macOS Chromium refuses synthetic
+  // 'Goffice Songti SC' (fonts.css local() alias of Songti SC): macOS Chromium refuses synthetic
   // bold for 'Songti SC' by name; the alias lets Blink synthesize. SimSun's ASCII is half-width
   // fixed pitch (0.5em); the Songti stand-in is proportional, so the Latin alias leads
   {
     id: 'simsun',
     when: (f) => /simsun|\u5b8b\u4f53|nsimsun/.test(f),
     chain: () => [
-      ['GenOffice SimSun Latin', 'GenOffice Songti SC', 'STSong', 'SimSun', CJK_SERIF],
+      ['Goffice SimSun Latin', 'Goffice Songti SC', 'STSong', 'SimSun', CJK_SERIF],
       'serif',
     ],
   },
@@ -442,7 +442,7 @@ export const FACE_CHAIN_RULES: ChainRule[] = [
         const cheSerif = cheGungsuh || /batang|바탕/i.test(nfkc)
         return [
           [
-            'GenOffice Che Latin KR',
+            'Goffice Che Latin KR',
             ...(cheGungsuh ? ['GungSeo'] : []),
             ...(cheSerif ? KO_SERIF : KO_SANS),
           ],
@@ -464,7 +464,7 @@ export const FACE_CHAIN_RULES: ChainRule[] = [
     id: 'dfkai',
     when: (f) => /\u6a19\u6977|dfkai/.test(f),
     chain: () => [
-      ['Microsoft YaHei', 'GenOffice YaHei Latin', 'PingFang SC', CJK_SANS],
+      ['Microsoft YaHei', 'Goffice YaHei Latin', 'PingFang SC', CJK_SANS],
       'sans-serif',
     ],
   },
@@ -485,19 +485,19 @@ export const FACE_CHAIN_RULES: ChainRule[] = [
   {
     id: 'ethiopic',
     when: (_f, _h, nfkc) => /nyala|ebrima|abyssinica|ethiopic/i.test(nfkc),
-    chain: () => [['GenOffice Ethiopic'], 'sans-serif'],
+    chain: () => [['Goffice Ethiopic'], 'sans-serif'],
   },
   // Bengali: Nirmala UI is an M365 cloud face Word renders real; macOS has no twin and Chromium's Kohinoor Bangla shapes ~8% narrower, so the bundled Nirmala-metric face leads
   {
     id: 'nirmala',
     when: (_f, _h, nfkc) => /nirmala/i.test(nfkc),
-    chain: () => [['GenOffice Bengali', 'Kohinoor Bangla', 'Bangla Sangam MN'], 'sans-serif'],
+    chain: () => [['Goffice Bengali', 'Kohinoor Bangla', 'Bangla Sangam MN'], 'sans-serif'],
   },
   // Tamil: Latha renders through the bundled Latha-metric face; Vijaya and missing Tamil names lay out as Vijaya on Word for Mac (probe 2026-09-30), whose advances InaiMathi matches within 1 %
   {
     id: 'latha',
     when: (_f, _h, nfkc) => /latha/i.test(nfkc),
-    chain: () => [['GenOffice Tamil', 'InaiMathi', 'Tamil MN', 'Tamil Sangam MN'], 'sans-serif'],
+    chain: () => [['Goffice Tamil', 'InaiMathi', 'Tamil MN', 'Tamil Sangam MN'], 'sans-serif'],
   },
   {
     id: 'tamil',

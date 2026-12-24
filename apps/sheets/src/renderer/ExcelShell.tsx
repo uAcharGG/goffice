@@ -1,6 +1,6 @@
 import type { IFunctionInfo } from '@univerjs/engine-formula'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { platformShortcuts } from '@genoffice/i18n'
+import { fileMenuLabels, platformShortcuts } from '@genoffice/i18n'
 import {
   Dropdown,
   SHAPE_GALLERY_GROUPS,
@@ -27,7 +27,6 @@ import {
   GensparkMark,
   RIBBON_GLYPH_ICONS,
   RedoIcon,
-  SaveAsIcon,
   SaveIcon,
   UndoIcon,
 } from './ribbon-icons'
@@ -618,7 +617,14 @@ export function ExcelShell({
   onFillSeries,
   onGetFillSeriesContext,
 }: ExcelShellProps): React.JSX.Element {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
+  const fm = fileMenuLabels(lang)
+  const [fileOpen, setFileOpen] = useState(false)
+  const fileRef = useRef<HTMLDivElement>(null)
+  useDismissablePopover(fileOpen, () => setFileOpen(false), {
+    inside: () => [fileRef.current],
+    escape: true,
+  })
   const [activeTab, setActiveTab] = useState<RibbonTab>('Home')
   const collapse = useRibbonCollapse('ai-sheets-ribbon-collapsed', {
     collapse: t('appRibbonCollapse'),
@@ -947,13 +953,10 @@ export function ExcelShell({
     ...(selectedVisualKind === 'shape' ? (['Shape Format'] as const) : []),
     ...(selectedVisualKind === 'image' ? (['Picture Format'] as const) : []),
   ]
-  const saveAsTitle = `${t('appSaveAs')} (${platformShortcuts('⇧⌘S')})`
 
   return (
     <main
-      className={`app-shell ${isCopilotOpen ? '' : 'copilot-collapsed'}${
-        !isCopilotOpen && !aiSidebarEnabled ? ' copilot-off' : ''
-      }`}
+      className={`app-shell ${isCopilotOpen ? '' : 'copilot-collapsed copilot-off'}`}
       inert={openingWorkbook}
       aria-busy={openingWorkbook}
     >
@@ -963,6 +966,49 @@ export function ExcelShell({
           aria-label={t('appScopeWorkbook')}
           onDoubleClick={collapse.onTabsDoubleClick}
         >
+          <div className="file-tab-wrap" ref={fileRef}>
+            <button
+              type="button"
+              className={`ribbon-tab-file${fileOpen ? ' open' : ''}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setFileOpen((v) => !v)}
+            >
+              {fm.file}
+            </button>
+            {fileOpen && (
+              <div className="file-menu" role="menu">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFileOpen(false)
+                    onOpenWorkbook()
+                  }}
+                >
+                  {fm.open} <span className="file-menu-key">Ctrl+O</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!canSave}
+                  onClick={() => {
+                    setFileOpen(false)
+                    onSave()
+                  }}
+                >
+                  {fm.save} <span className="file-menu-key">Ctrl+S</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!canSaveAs}
+                  onClick={() => {
+                    setFileOpen(false)
+                    onSaveAs()
+                  }}
+                >
+                  {fm.saveAs} <span className="file-menu-key">Ctrl+Shift+S</span>
+                </button>
+              </div>
+            )}
+          </div>
           <button
             type="button"
             className="qa-btn"
@@ -972,26 +1018,6 @@ export function ExcelShell({
             onClick={onSave}
           >
             <SaveIcon />
-          </button>
-          <button
-            type="button"
-            className="qa-btn"
-            data-tip={saveAsTitle}
-            aria-label={saveAsTitle}
-            disabled={!canSaveAs}
-            onClick={onSaveAs}
-          >
-            <SaveAsIcon />
-          </button>
-          <button
-            type="button"
-            className="qa-btn qa-name-with-ai"
-            data-tip={t('aiNameFile')}
-            aria-label={t('aiNameFile')}
-            disabled={!canSaveAs}
-            onClick={onNameWithAi}
-          >
-            <GensparkMark />
           </button>
           <button
             type="button"
@@ -1095,7 +1121,7 @@ export function ExcelShell({
       <div className="sheet-body">
         <AiChatPanel
           isOpen={isCopilotOpen}
-          hideRail={!aiSidebarEnabled}
+          hideRail={true}
           hasContent={sheetHasContent}
           chat={chat}
           {...(historicChat !== undefined ? { historicChat } : {})}
@@ -3662,7 +3688,7 @@ function Ribbon({
     : [...fontSizes, echoSize].sort((a, b) => a - b)
   return (
     <div className="ribbon" data-ribbon-body={activeTab}>
-      {/* GenOffice's AI leads the Home band as its signature feature; Check
+      {/* Goffice's AI leads the Home band as its signature feature; Check
           and Analyze sit as two slim rows beside the entry. */}
       <RibbonGroup id="appGroupAiAssistant" label={t('appGroupAiAssistant')} icon="✦">
         <button
@@ -3674,7 +3700,7 @@ function Ribbon({
             <GensparkMark size={26} />
           </span>
           <span>
-            <strong>Genspark AI</strong>
+            <strong>Goffice AI</strong>
           </span>
         </button>
         {/* the one-click AI actions as two slim rows beside the entry,

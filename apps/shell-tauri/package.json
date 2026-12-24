@@ -1,0 +1,13 @@
+{
+  "name": "@genoffice/shell-tauri",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Goffice Windows Tauri v2 (WebView2) lightweight shell PoC backed by Core Sidecar and @genoffice/host-bridge",
+  "scripts": {
+    "build": "cargo build --release --manifest-path src-tauri/Cargo.toml",
+    "dev": "cargo run --manifest-path src-tauri/Cargo.toml",
+    "typecheck": "node -e \"console.log('shell-tauri ok')\"",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml"
+  }
+}

@@ -1438,7 +1438,7 @@ export const cs = {
   ribbonPasteFormatHtml: 'Formát HTML',
   ribbonPasteFormatText: 'Neformátovaný text Unicode',
   ribbonPasteFormatPicture: 'Obrázek (PNG)',
-  ribbonPasteFormatObject: 'Objekt GenOffice Slides',
+  ribbonPasteFormatObject: 'Objekt Goffice Slides',
   ribbonAnimPainter: 'Kopírovat animaci',
   ribbonAnimTrigger: 'Aktivační událost',
   ribbonAnimTriggerOnClickOf: 'Při kliknutí na',

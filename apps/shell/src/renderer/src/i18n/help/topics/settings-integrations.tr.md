@@ -24,7 +24,7 @@ Açık / Koyu / Sistem. Sistem, işletim sisteminin görünümünü izler ve dü
 - **Yeni belgelerde AI panelini aç** — kapalıyken yeni bir belge, panel daraltılmış ve tek tık uzakta olarak başlar.
 - **Tüm belgeleri otomatik kaydet** her düzenleyicide Otomatik Kaydet'i varsayılan olarak açar; tek bir pencere için yine de kapatabilirsiniz.
 - **Hariç tutulan klasörler** — bu klasörlerdeki dosyalar son kullanılanlar, arama ve oturum geri yükleme dışında tutulur.
-- **Değiştir** düğmesiyle **Kayıt Konumu** ve .docx / .xlsx / .pptx dosyalarını GenOffice'e atamak için **Office belgeleri için varsayılan uygulama**.
+- **Değiştir** düğmesiyle **Kayıt Konumu** ve .docx / .xlsx / .pptx dosyalarını Goffice'e atamak için **Office belgeleri için varsayılan uygulama**.
 
 ## AI Medya ve Arama
 
@@ -40,22 +40,22 @@ Anahtar değil — her yetenek ona hizmet eden satıcıyı seçer ve bir satıc�
 
 ## Varsayılan uygulama bağlamaları
 
-Ayarlar, GenOffice'i .docx / .xlsx / .pptx / .pdf ve benzerleri için işleyici olarak kaydedebilir (platform düzeyinde varsayılan uygulama kaydı; istendiğinde onaylayın).
+Ayarlar, Goffice'i .docx / .xlsx / .pptx / .pdf ve benzerleri için işleyici olarak kaydedebilir (platform düzeyinde varsayılan uygulama kaydı; istendiğinde onaylayın).
 
 ## Üçüncü taraf bildirimleri ve güncellemeler
 
 - Yardım ▸ Üçüncü taraf bildirimleri: uygulamayla gönderilen tam açık kaynak lisans envanteri.
 - Yardım ▸ Güncellemeleri denetle: elle denetimi tetikler; daha yeni bir sürüm yükleme ister.
 
-## Genspark oturum açma
+## Goffice oturum açma
 
-- Oturum açma girişi (ayarlar veya bulut proje listesi) bir **cihaz kodu** akışı kullanır: GenOffice bir kod gösterir ve tarayıcıda oturum açma sayfasını açar; tamamlandığında otomatik olarak devam eder.
-- Oturum açma yalnızca şunlar için kullanılır: bulut proje listesi ve Genspark'ın barındırılan modelleri. Onsuz her yerel özellik ve özel modeller çalışmaya devam eder.
-- Oturumu kapatma önce onay ister, ardından Genspark hesabına bağlı tüm AI özelliklerinden (bulut projeleri ve barındırılan modeller) çıkış yapar; yerel özellikler çalışmaya devam eder.
+- Oturum açma girişi (ayarlar veya bulut proje listesi) bir **cihaz kodu** akışı kullanır: Goffice bir kod gösterir ve tarayıcıda oturum açma sayfasını açar; tamamlandığında otomatik olarak devam eder.
+- Oturum açma yalnızca şunlar için kullanılır: bulut proje listesi ve Goffice'ın barındırılan modelleri. Onsuz her yerel özellik ve özel modeller çalışmaya devam eder.
+- Oturumu kapatma önce onay ister, ardından Goffice hesabına bağlı tüm AI özelliklerinden (bulut projeleri ve barındırılan modeller) çıkış yapar; yerel özellikler çalışmaya devam eder.
 
 ## MCP tümleştirmesi (ileri düzey kullanıcılar / AI istemcileri için)
 
-**Tümleştirmeler**, GenOffice'i bir kodlama aracısına bağlayan bölmedir ve kendi makalesi vardır: Bir kodlama aracısını bağlama. Kısa sürüm — bir yol seçin (komut satırı veya MCP), o bölümü izleyin, sonra yeni bir sohbet başlatıp sorun.
+**Tümleştirmeler**, Goffice'i bir kodlama aracısına bağlayan bölmedir ve kendi makalesi vardır: Bir kodlama aracısını bağlama. Kısa sürüm — bir yol seçin (komut satırı veya MCP), o bölümü izleyin, sonra yeni bir sohbet başlatıp sorun.
 
 ![Ayarlar ▸ Tümleştirmeler: üç adım, ardından beceri satırları ve MCP seçenekleri](img/settings-integrations.png)
 

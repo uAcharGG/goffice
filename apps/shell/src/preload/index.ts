@@ -411,6 +411,9 @@ const homeApi: HomeApi = {
     const result: unknown = await ipcRenderer.invoke(HOME_CHANNELS.getAppVersion)
     return typeof result === 'string' ? result : ''
   },
+  async checkForUpdates() {
+    await ipcRenderer.invoke(HOME_CHANNELS.checkForUpdates)
+  },
   async getUpdateState() {
     const result: unknown = await ipcRenderer.invoke('update:get-state')
     return (result as UpdateUiState | null) ?? null
@@ -701,8 +704,8 @@ const homeApi: HomeApi = {
   getAiProviders() {
     return AI_PROVIDERS.map((meta) => {
       let defaultBaseUrl = ''
-      // genspark routes by model and custom has no default — both stay ''
-      if (meta.id !== 'genspark' && !meta.needsBaseUrl && !meta.needsCliPath) {
+      // custom has no default — stays ''
+      if (!meta.needsBaseUrl && !meta.needsCliPath) {
         defaultBaseUrl = getProviderAdapter(meta.id).resolveEndpoint({
           apiKey: '',
           model: meta.defaultModel,

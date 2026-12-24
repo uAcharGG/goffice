@@ -6,6 +6,7 @@ import {
   useDismissablePopover,
   useRibbonCollapse,
 } from '@genoffice/ui'
+import { fileMenuLabels } from '@genoffice/i18n'
 import { useI18n } from '../i18n/locale'
 import type { StringKey } from '../i18n/locale'
 import { GensparkMark } from '../ai/AiPanel'
@@ -135,7 +136,14 @@ const TABLE_PICKER_COLS = 10
 const ICON = 20
 
 export const Ribbon = memo(function Ribbon(p: Props) {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
+  const fm = fileMenuLabels(lang)
+  const [fileOpen, setFileOpen] = useState(false)
+  const fileRef = useRef<HTMLDivElement>(null)
+  useDismissablePopover(fileOpen, () => setFileOpen(false), {
+    inside: () => [fileRef.current],
+    escape: true,
+  })
   const collapse = useRibbonCollapse('htmlapp.ribbonCollapsed', {
     collapse: t('ribbonCollapse'),
     expand: t('ribbonExpand'),
@@ -188,6 +196,49 @@ export const Ribbon = memo(function Ribbon(p: Props) {
   return (
     <div className={`ribbon ${collapse.rootClass}`} ref={collapse.rootRef}>
       <div className="ribbon-tabs">
+        <div className="file-tab-wrap" ref={fileRef}>
+          <button
+            type="button"
+            className={`ribbon-tab ribbon-tab-file${fileOpen ? ' open' : ''}`}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setFileOpen((v) => !v)}
+          >
+            {fm.file}
+          </button>
+          {fileOpen && (
+            <div className="file-menu" role="menu">
+              <button
+                type="button"
+                onClick={() => {
+                  setFileOpen(false)
+                  void window.htmlApi?.openFile?.()
+                }}
+              >
+                {fm.open} <span className="file-menu-key">Ctrl+O</span>
+              </button>
+              <button
+                type="button"
+                disabled={off || !p.dirty}
+                onClick={() => {
+                  setFileOpen(false)
+                  p.onSave()
+                }}
+              >
+                {fm.save} <span className="file-menu-key">Ctrl+S</span>
+              </button>
+              <button
+                type="button"
+                disabled={off}
+                onClick={() => {
+                  setFileOpen(false)
+                  p.onSaveAs()
+                }}
+              >
+                {fm.saveAs} <span className="file-menu-key">Ctrl+Shift+S</span>
+              </button>
+            </div>
+          )}
+        </div>
         <button
           type="button"
           className="qa-btn"
@@ -198,28 +249,6 @@ export const Ribbon = memo(function Ribbon(p: Props) {
           onClick={p.onSave}
         >
           <IconSave size={16} />
-        </button>
-        <button
-          type="button"
-          className="qa-btn qa-save-as"
-          data-tip={t('saveAs')}
-          aria-label={t('saveAs')}
-          disabled={off}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={p.onSaveAs}
-        >
-          {t('saveAs')}
-        </button>
-        <button
-          type="button"
-          className="qa-btn qa-name-with-ai"
-          data-tip={t('aiNameFile')}
-          aria-label={t('aiNameFile')}
-          disabled={off}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={p.onNameWithAi}
-        >
-          {t('aiNameFile')}
         </button>
         <button
           type="button"
@@ -243,6 +272,16 @@ export const Ribbon = memo(function Ribbon(p: Props) {
         >
           <IconRedo size={16} />
         </button>
+        <label className={`autosave-toggle${p.autoSave ? ' on' : ''}`} data-tip={t('autoSaveTip')}>
+          <span className="autosave-knob" />
+          <span className="autosave-text">{t('autoSave')}</span>
+          <input
+            type="checkbox"
+            checked={p.autoSave}
+            onChange={(e) => p.onToggleAutoSave(e.target.checked)}
+          />
+        </label>
+        <span className="qa-sep" aria-hidden="true" />
         <button
           type="button"
           className="qa-btn"
@@ -254,15 +293,6 @@ export const Ribbon = memo(function Ribbon(p: Props) {
         >
           <IconSearch size={16} />
         </button>
-        <label className={`autosave-toggle${p.autoSave ? ' on' : ''}`} data-tip={t('autoSaveTip')}>
-          <span className="autosave-knob" />
-          <span className="autosave-text">{t('autoSave')}</span>
-          <input
-            type="checkbox"
-            checked={p.autoSave}
-            onChange={(e) => p.onToggleAutoSave(e.target.checked)}
-          />
-        </label>
         <RibbonExpandButton state={collapse} label={t('ribbonExpand')} />
       </div>
 
@@ -281,7 +311,7 @@ export const Ribbon = memo(function Ribbon(p: Props) {
               <span className="rb-big-icon">
                 <GensparkMark size={26} />
               </span>
-              <span>Genspark AI</span>
+              <span>Goffice AI</span>
             </button>
             <button
               type="button"

@@ -1,6 +1,7 @@
 import { basename } from 'node:path'
 import { BrowserWindow, screen } from 'electron'
 import type { Rectangle, WebContents, WebContentsView } from 'electron'
+import { resolveWindowIcon } from './app-icon'
 
 import {
   docsQueryDirty,
@@ -501,6 +502,7 @@ export function createDetachedEditorWindow(options: {
     minWidth: 720,
     minHeight: 550,
     title,
+    icon: resolveWindowIcon(),
     show: !tearOffAt,
     // native frame: the editor view fills the window, so the OS title bar is
     // the only drag surface / window-controls host

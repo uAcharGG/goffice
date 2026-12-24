@@ -593,7 +593,7 @@ function sheetSpec(queries: { page: number; title: string; q: PageQuery }[]): st
 /**
  * Writes one contact sheet per query with candidates (`p03-q1.png`) through
  * the same build and render a deck goes through, and names it on the query.
- * Needs the GenOffice app; without it the candidates are still on disk.
+ * Needs the Goffice app; without it the candidates are still on disk.
  */
 export async function writeContactSheets(
   pages: { page: number; title: string; queries: PageQuery[] }[],

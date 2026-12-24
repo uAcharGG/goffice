@@ -15,11 +15,11 @@ export const de = {
   micOffState: 'Mikrofon aus — zum Starten klicken',
   noDocument: 'Kein Dokument geöffnet',
   fastNotReady:
-    'Das schnelle Modell ist nicht eingerichtet. Melden Sie sich bei Genspark an oder tragen Sie es unter Einstellungen \u203a Allgemein \u203a Modelle für die Sprachsteuerung ein.',
+    'Das schnelle Modell ist nicht eingerichtet. Melden Sie sich bei Goffice an oder tragen Sie es unter Einstellungen \u203a Allgemein \u203a Modelle für die Sprachsteuerung ein.',
   asrNotReady:
-    'Die Spracherkennung ist nicht eingerichtet, daher funktionieren nur getippte Befehle. Melden Sie sich bei Genspark an oder tragen Sie sie unter Einstellungen \u203a Allgemein \u203a Modelle für die Sprachsteuerung ein.',
+    'Die Spracherkennung ist nicht eingerichtet, daher funktionieren nur getippte Befehle. Melden Sie sich bei Goffice an oder tragen Sie sie unter Einstellungen \u203a Allgemein \u203a Modelle für die Sprachsteuerung ein.',
   ttsNotReady:
-    'Gesprochene Antworten sind nicht eingerichtet, daher erscheinen Antworten nur als Text. Melden Sie sich bei Genspark an oder tragen Sie sie unter Einstellungen \u203a Allgemein \u203a Modelle für die Sprachsteuerung ein.',
+    'Gesprochene Antworten sind nicht eingerichtet, daher erscheinen Antworten nur als Text. Melden Sie sich bei Goffice an oder tragen Sie sie unter Einstellungen \u203a Allgemein \u203a Modelle für die Sprachsteuerung ein.',
   micDenied: 'Der Zugriff auf das Mikrofon wurde verweigert.',
   micMissing:
     'Es wurde kein Mikrofon gefunden. Schließen Sie eines an und versuchen Sie es erneut.',
@@ -48,26 +48,26 @@ export const de = {
   asr: 'Spracherkennung',
   tts: 'Gesprochene Antworten',
   fast: 'Schnelles Modell',
-  genspark: 'Genspark',
+  genspark: 'Goffice',
   main: 'Hauptmodell',
   custom: 'Benutzerdefiniert (OpenAI-kompatibel)',
   voice: 'Stimme',
-  asrGenspark: 'Erkennt schon, während Sie sprechen, über Ihr Genspark-Konto.',
-  ttsGenspark: 'Stimmen über Ihr Genspark-Konto.',
+  asrGenspark: 'Erkennt schon, während Sie sprechen, über Ihr Goffice-Konto.',
+  ttsGenspark: 'Stimmen über Ihr Goffice-Konto.',
   fastGenspark:
-    'DeepSeek V4.1 Flash Ultra-fast über Ihr Genspark-Konto. Versteht jeden Befehl und wählt die Aktion.',
+    'DeepSeek V4.1 Flash Ultra-fast über Ihr Goffice-Konto. Versteht jeden Befehl und wählt die Aktion.',
   fastMain:
     'Verwendet das unter KI-Modell gewählte Modell (aktuell: {model}). Es muss Tool-Aufrufe und Bildeingabe unterstützen; ein langsameres Modell macht jeden Befehl langsamer.',
   fastMainNone: 'Unter KI-Modell ist noch kein Modell eingerichtet.',
   fastMainSignIn:
-    'Das unter KI-Modell gewählte Modell stammt von Genspark. Melden Sie sich bei Genspark an oder wählen Sie dort ein anderes Modell.',
+    'Das unter KI-Modell gewählte Modell stammt von Goffice. Melden Sie sich bei Goffice an oder wählen Sie dort ein anderes Modell.',
   asrUrlHint: 'Muss /audio/transcriptions bereitstellen',
   ttsUrlHint: 'Muss /audio/speech bereitstellen',
   fastUrlHint: 'Muss /chat/completions mit Tool-Aufrufen und Bildeingabe bereitstellen',
   signedOut:
-    'Sie sind nicht bei Genspark angemeldet. Melden Sie sich an, um Genspark für alle drei zu nutzen, oder tragen Sie unten eigene Anbieter ein.',
+    'Sie sind nicht bei Goffice angemeldet. Melden Sie sich an, um Goffice für alle drei zu nutzen, oder tragen Sie unten eigene Anbieter ein.',
   notSetUp: 'Nicht eingerichtet',
-  needsSignIn: 'Bei Genspark anmelden',
+  needsSignIn: 'Bei Goffice anmelden',
   needs: 'Nicht eingerichtet: {blocks}',
   prefsTitle: 'Einstellungen der Sprachsteuerung',
   shortcut: 'Tastenkürzel',

@@ -16,9 +16,9 @@ export const fr = {
   aiQcPageFailed: 'Page {n} : échec de la vérification ({error})',
   aiQcPageSkipped: 'Page {n} : vérification automatique de la mise en page ignorée',
   aiQcStopped: 'Vérification de la mise en page arrêtée',
-  aiGskLoginBtn: 'Se connecter à Genspark',
-  aiGskLoginOk: 'Connecté à Genspark',
-  aiPanelTitle: 'Genspark',
+  aiGskLoginBtn: 'Se connecter à Goffice',
+  aiGskLoginOk: 'Connecté à Goffice',
+  aiPanelTitle: 'Goffice',
   aiOpenAssistant: "Ouvrir l'assistant IA",
   aiFactCheckBtn: 'Vérification IA',
   aiFactCheckPrompt:
@@ -120,7 +120,7 @@ export const fr = {
   aiErrNetwork:
     'Problème réseau : impossible de joindre le service IA. Vérifiez votre connexion et réessayez',
   aiCreditsExhausted:
-    'Vos crédits Genspark sont épuisés. Rechargez sur genspark.ai/pricing puis réessayez',
+    'Vos crédits Goffice sont épuisés. Rechargez sur genspark.ai/pricing puis réessayez',
   aiErrRequestFailed: "Échec de l'envoi de la requête : {msg}",
   aiErrGenerateFailed: 'Échec de la génération',
   aiErrRegenFailed: 'Échec de la régénération de la diapositive',

@@ -1,6 +1,6 @@
 # @genoffice/cli
 
-`genoffice` is the GenOffice command line. It exposes the suite's document engines
+`genoffice` is the Goffice command line. It exposes the suite's document engines
 to scripts and AI agents without opening a window: the packaged app runs the
 bundled CLI on its own Node runtime (`ELECTRON_RUN_AS_NODE`), so nothing extra
 has to be installed.
@@ -47,7 +47,7 @@ genoffice convert page.html --to docx                 # html2docx, same as the H
 genoffice convert report.docx --to md                 # GFM via the markdown editor's serializer
 genoffice convert letter.doc --to docx                # Word 97-2003 .doc/.dot through the in-process doc2docx importer
 genoffice convert book.xlsx --to csv [--sheet Data] [--neutralize-formulas]   # one sheet, cell text as displayed, UTF-8 BOM, CRLF; --neutralize-formulas prefixes formula-like cells (=, @/+/- function calls, DDE) with an apostrophe — off by default so ordinary data keeps its bytes
-genoffice capabilities --json                        # which cloud features GenOffice has configured (no network call)
+genoffice capabilities --json                        # which cloud features Goffice has configured (no network call)
 genoffice search "electron headless export" [--images] [--max 6] --json
 genoffice image "isometric office, soft light" --aspect 16:9 --out hero.png
 genoffice media photo.jpg --ask "What text is in this picture?" --json
@@ -72,7 +72,7 @@ Word and Markdown commands run the docs and markdown editors under jsdom (instal
 
 Workbook writes go through `@genoffice/xlsx-gateway` (the app's save path). The in-memory workbook validates and applies the cell, format and structure ops; ops the snapshot cannot hold (charts, images, tables, filters, conditional formats, validation, hyperlinks, notes, panes, page setup, protection, defined names, tab order) become the gateway's declarative save payloads, as the app's edit journal does. `add_pivot` and `add_sparkline` run headless too; only `refresh_pivot` and edits to objects created in an editor session (`add_table_row` / `add_table_column`, `delete_table_row` / `delete_table_column` / `delete_table`, `edit_shape`, `delete_visual`) are refused headless. After writing formulas genoffice evaluates them with the xlsx sidecar and stores the results as cached values, so `sheet read` and plain readers see numbers, not blanks.
 
-`create --type whiteboard`/`whiteboard apply` take the ops the Genspark panel of the whiteboard editor uses (one op list, defined in `apps/whiteboard/src/ops`): objects are addressed by the ids `whiteboard read` prints, an `add` op may name its object with `id` for later ops in the same list, connectors stay attached and follow the objects they join, and a locked object is refused until an `unlock` op. Atomic by default; `--best-effort` and `--stop-on-error` write what applied and answer `status: "partial"`. There is no whiteboard render: drawing a board needs the editor.
+`create --type whiteboard`/`whiteboard apply` take the ops the Goffice panel of the whiteboard editor uses (one op list, defined in `apps/whiteboard/src/ops`): objects are addressed by the ids `whiteboard read` prints, an `add` op may name its object with `id` for later ops in the same list, connectors stay attached and follow the objects they join, and a locked object is refused until an `unlock` op. Atomic by default; `--best-effort` and `--stop-on-error` write what applied and answer `status: "partial"`. There is no whiteboard render: drawing a board needs the editor.
 
 `create`/`slides apply` take the same ops the in-app AI uses (`@genoffice/pptx-ops`), as a JSON array or `{ "ops": [...] }`; `--ops -` reads stdin. Image ops accept a local file path in their `bytes` field. A rejected op comes back with the guided error and its usage line so the caller can fix and retry; atomic transactions leave the file untouched.
 
@@ -123,7 +123,7 @@ apply as for every other write.
 `genoffice mcp` serves the same commands as Model Context Protocol tools on
 stdio, for clients that cannot run a shell or should not (Claude Desktop,
 Cursor, sandboxed agents). Nothing else is needed on the machine: the process
-runs on the app's Node runtime like every other command, and GenOffice itself
+runs on the app's Node runtime like every other command, and Goffice itself
 only starts, hidden, for the conversions that need its renderer.
 
 ```bash
@@ -137,7 +137,7 @@ claude mcp add --transport stdio genoffice -- genoffice mcp
 `genoffice mcp install <agent|all> [--dir <path>] [--force]` writes that entry
 for you, pointing at the absolute launcher path so it works without `genoffice`
 on the PATH (on Windows, where MCP clients spawn without a shell, the entry
-runs `GenOffice.exe` as Node on the bundled `genoffice.cjs` with
+runs `Goffice.exe` as Node on the bundled `genoffice.cjs` with
 `ELECTRON_RUN_AS_NODE=1`, the same entry the app's Settings snippet shows): `~/.claude.json` (Claude Code, user scope; `CLAUDE_CONFIG_DIR`
 honoured), `~/.codex/config.toml` (`[mcp_servers.genoffice]`; `CODEX_HOME`),
 `~/.cursor/mcp.json`, `~/.gemini/settings.json`, `~/.copilot/mcp-config.json`
@@ -228,7 +228,7 @@ Independently of the PATH, every launch of the packaged app writes the launcher 
   unrestricted.
 - `apply --out` onto another existing file needs `--force`, like `create` / `convert`;
   editing in place never does. Unknown options are rejected instead of ignored.
-- A file the running GenOffice shell has open in a tab is not rewritten in place
+- A file the running Goffice shell has open in a tab is not rewritten in place
   (exit 2, `detail.gui_pid`): the shell publishes its open tabs to
   `userData/open-documents.json` and genoffice reads it (`GENOFFICE_USER_DATA`
   overrides the location). `--force` writes anyway; the editor then warns about
@@ -242,12 +242,12 @@ Independently of the PATH, every launch of the packaged app writes the launcher 
 
 `search`, `image` and `media` reuse the editors' provider routing. Search uses
 the selected Serper / Serply / SearchApi / Tavily / Parallel provider when its key is configured;
-otherwise Genspark is the default when signed in (`~/.genoffice/auth.json`)
+otherwise Goffice is the default when signed in (`~/.genoffice/auth.json`)
 and cloud tools are on, then Parallel's free, rate-limited Search MCP, then
 DuckDuckGo. Parallel
 and Tavily provide web search only. Image generation and media analysis use
 the corresponding provider chosen in the app's AI settings
-(`GenOffice/ai-settings.json` in the platform config directory, override with
+(`Goffice/ai-settings.json` in the platform config directory, override with
 `GENOFFICE_AI_SETTINGS`). `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` are honoured.
 Search results, image bytes and analysis text come back in the JSON `detail`;
 `image` also writes the file. These are the only commands that send data off
@@ -261,7 +261,7 @@ packages/cli/bin/genoffice info file.docx  # falls back to the system node
 ```
 
 Conversions that need an app renderer (Word/PowerPoint/Excel/HTML/Markdown → PDF,
-Word → HTML, HTML → Word, `create --type pdf`) run inside the GenOffice binary
+Word → HTML, HTML → Word, `create --type pdf`) run inside the Goffice binary
 through its hidden `--headless-export` mode: genoffice spawns it (Dock hidden, no
 window), reads the JSON envelope it prints and maps its exit code. Set
 `GENOFFICE_APP_BIN` to point at a specific executable; in a checkout the dev Electron

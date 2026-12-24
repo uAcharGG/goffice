@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { BrowserWindow, ipcMain } from 'electron'
+import { resolveWindowIcon } from './app-icon'
 import type { PdfPasswordUiState } from '../shared/pdf-password-api'
 import { PDF_PASSWORD_CHANNELS } from '../shared/pdf-password-api'
 
@@ -82,6 +83,7 @@ export function promptPdfPassword(
   const win = new BrowserWindow({
     width: 440,
     height: 312,
+    icon: resolveWindowIcon(),
     ...(parent && !parent.isDestroyed() ? { parent, modal: true } : {}),
     frame: false,
     transparent: true,

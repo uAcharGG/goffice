@@ -136,7 +136,7 @@ Adds a typeset equation (PowerPoint's own math format) as a centered paragraph
 at the `position` (`"end"`, default, or `"start"`) of a text or shape element,
 or in a new text box at `box` (EMU, unit suffixes allowed; the box PowerPoint
 makes for an equation: no wrap, no insets, sized to its content). PowerPoint
-2010+ and GenOffice draw the formula; older readers show its one-line reading
+2010+ and Goffice draw the formula; older readers show its one-line reading
 (`E=mc^2`). LaTeX subset: `\frac`, `\sqrt[n]`, `^`, `_`,
 `\sum`/`\int`/`\prod` with limits, `\left(` `\right)`, matrices, Greek
 letters, accents, `\text{}`.

@@ -113,6 +113,7 @@ import {
   USER_TOOK_OVER,
 } from './voice-yield'
 import { shellWindowBackground } from '../window-background'
+import { resolveWindowIcon } from '../app-icon'
 import { describeNewFiles, newFiles, type NewFile } from './voice-new-files'
 import { VIEW_KINDS, viewTools, type ViewFront } from './voice-view'
 import { askTab } from '../control-handlers'
@@ -190,7 +191,7 @@ export interface VoiceControlDeps {
   /** the tab in front, whatever its kind */
   activeTab: () => { id: string; kind: string; title: string } | null
   showTab: (id: string) => void
-  /** raises the GenOffice window over whatever application is in front */
+  /** raises the Goffice window over whatever application is in front */
   showWindow: () => void
   /** opens a blank file of a kind that has no MCP session, in a new tab in front */
   newTab: (kind: TabOnlyKind) => void | Promise<void>
@@ -234,7 +235,7 @@ const FAMILY_BY_KIND: Record<string, VoiceFamily> = {
 const PANEL_KINDS = new Set(['docs', 'sheets', 'slides', 'pdf', 'markdown', 'html', 'whiteboard'])
 // the ultra-fast tier answered a round in 1.1 s against 1.6 s on the no-thinking fast one (2026-12-18)
 const GENSPARK_FAST_MODEL = 'deep-seek-v4.1-flash-ultrafast'
-// same billing bucket as the rest of GenOffice's proxy traffic
+// same billing bucket as the rest of Goffice's proxy traffic
 const GENSPARK_HEADERS = { 'X-Agent-Type': 'genoffice' }
 const SETTINGS_PLACE = 'Settings \u203a General \u203a Voice control models'
 const LLM_TIMEOUT_MS = 60_000
@@ -506,7 +507,7 @@ function newDocumentTool(): VoiceTool {
   return {
     name: 'new_document',
     description:
-      'Open a new file in a new GenOffice tab: a document (docs), spreadsheet (sheets), presentation (slides), ' +
+      'Open a new file in a new Goffice tab: a document (docs), spreadsheet (sheets), presentation (slides), ' +
       'PDF, Markdown file, HTML page or whiteboard. ' +
       'With request, its assistant panel starts on that request at once; with source, the named open document goes along as the material.',
     parameters: {
@@ -577,7 +578,7 @@ const OUTSIDE_ACTS = new Set([
 /** the same result twice shows nothing changed only when the result is the window as it is afterwards */
 const sameWindow = (before: string, after: string): boolean =>
   before === after && /(^|\n)Window "/.test(after)
-/** the picture the model saw last is the whole screen, so its points are not points of the GenOffice window */
+/** the picture the model saw last is the whole screen, so its points are not points of the Goffice window */
 let sawDisplay = false
 /** whether this command has read a window of another application: only then is that window's display known */
 let readNow = false
@@ -701,7 +702,7 @@ function awaitingYes(): string {
 let outsideNow = false
 let outsideBefore = false
 
-/** the other application whose window lies on top of GenOffice's; null when GenOffice is on top */
+/** the other application whose window lies on top of Goffice's; null when Goffice is on top */
 const appInFront = (windows: DeskApp[]): string | null =>
   appOnTop(windows, process.pid, (window) => isWindow(window, win))
 
@@ -716,7 +717,7 @@ function otherApps(windows: DeskApp[]): string {
   return (
     `\nOther applications with a window open, front first: ${apps.join(', ')}. Name one of these as app when the user means it.` +
     (onTop
-      ? ` A window of ${onTop} is in front of GenOffice now: it is what the user is looking at.`
+      ? ` A window of ${onTop} is in front of Goffice now: it is what the user is looking at.`
       : there
         ? ` The command before this one worked in ${there}.`
         : '') +
@@ -872,7 +873,7 @@ function offering(answer: string, action: (button: string) => string): string {
   return answer
 }
 
-/** Outside GenOffice: opening, reading and operating other applications through the desktop sidecar. */
+/** Outside Goffice: opening, reading and operating other applications through the desktop sidecar. */
 function isWindow(under: DeskApp, window: BrowserWindow | null | undefined): boolean {
   if (!window || window.isDestroyed()) return false
   if (process.platform === 'win32') {
@@ -891,7 +892,7 @@ function isWindow(under: DeskApp, window: BrowserWindow | null | undefined): boo
   )
 }
 
-/** Which window of GenOffice a point of the whole-screen picture is in: one of ours, the voice window, or a system dialog (null). */
+/** Which window of Goffice a point of the whole-screen picture is in: one of ours, the voice window, or a system dialog (null). */
 function ownWindowAt(under: DeskApp): BrowserWindow | 'voice' | null {
   if (isWindow(under, win)) return 'voice'
   const page = ownPages().find((window) => isWindow(under, window))
@@ -1405,7 +1406,7 @@ function outsideTools(): VoiceTool[] {
               if (ours) {
                 if (way !== 'left' || held)
                   throw new Error(
-                    'That point is in a window of GenOffice, where only a plain click is made: use click_screen and the menu commands there.',
+                    'That point is in a window of Goffice, where only a plain click is made: use click_screen and the menu commands there.',
                   )
                 // a point of the whole screen that is in a window of ours is clicked the way click_screen clicks it
                 const origin = ours.getContentBounds()
@@ -1431,8 +1432,8 @@ function outsideTools(): VoiceTool[] {
                   ownFocus?.sendInputEvent({ type: 'keyUp', keyCode: 'Enter' })
                 }
                 return (
-                  (on ? `Clicked in GenOffice, on ${on}.` : 'Clicked in GenOffice.') +
-                  " The next picture is GenOffice's window."
+                  (on ? `Clicked in Goffice, on ${on}.` : 'Clicked in Goffice.') +
+                  " The next picture is Goffice's window."
                 )
               }
               if (under && isTerminal(under)) {
@@ -1448,7 +1449,7 @@ function outsideTools(): VoiceTool[] {
               const enter = args.enter === true
               takeover.hold()
               outsideNow = true
-              // a point of GenOffice that is in none of its pages is in a system dialog of its own
+              // a point of Goffice that is in none of its pages is in a system dialog of its own
               if (
                 under?.pid === process.pid
                   ? riskyDialogButton(what)
@@ -1534,7 +1535,7 @@ function outsideTools(): VoiceTool[] {
               const grabbed = await appAt(from.x, from.y)
               if (grabbed?.pid === process.pid && ownWindowAt(grabbed)) {
                 throw new Error(
-                  'That point is in a window of GenOffice: nothing is dragged there from here.',
+                  'That point is in a window of Goffice: nothing is dragged there from here.',
                 )
               }
               // where it is let go may be over any window: only a terminal takes what is dropped as input
@@ -1681,11 +1682,11 @@ function outsideTools(): VoiceTool[] {
         ) {
           if (await screenAllowedNow()) {
             throw new Error(
-              'GenOffice was allowed to see the screen after it started, which counts from its next start: the user restarts GenOffice.',
+              'Goffice was allowed to see the screen after it started, which counts from its next start: the user restarts Goffice.',
             )
           }
           const again = await askedBefore('ScreenCapture')
-          // the first attempt is what lists GenOffice under Screen Recording; then the pane to allow it in
+          // the first attempt is what lists Goffice under Screen Recording; then the pane to allow it in
           await desktopCapturer
             .getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } })
             .catch(() => [])
@@ -1696,8 +1697,8 @@ function outsideTools(): VoiceTool[] {
             .catch(() => undefined)
           throw new Error(
             again
-              ? 'GenOffice is still not allowed to see the screen after it was asked for before. System Settings is open at Screen Recording: if GenOffice is off there, the user turns it on; if it is already on, the user removes GenOffice from the list with the minus button and adds it again. Then the user restarts GenOffice.'
-              : 'GenOffice is not allowed to see the screen yet. System Settings is open at Screen Recording: the user turns GenOffice on there and restarts GenOffice.',
+              ? 'Goffice is still not allowed to see the screen after it was asked for before. System Settings is open at Screen Recording: if Goffice is off there, the user turns it on; if it is already on, the user removes Goffice from the list with the minus button and adds it again. Then the user restarts Goffice.'
+              : 'Goffice is not allowed to see the screen yet. System Settings is open at Screen Recording: the user turns Goffice on there and restarts Goffice.',
           )
         }
         // a page or an application opened a moment ago is still loading
@@ -1769,8 +1770,8 @@ async function notAllowed(error: unknown): Promise<never> {
   await requestAccessibility()
   throw new Error(
     again
-      ? 'GenOffice is still not allowed to read other applications after it was asked for before. Under Privacy & Security > Accessibility: if GenOffice is off, the user turns it on; if it is already on, the user removes GenOffice from the list with the minus button and adds it again. Then the user restarts GenOffice. look_screen may still work.'
-      : 'GenOffice is not allowed to read other applications yet: the user turns GenOffice on under Privacy & Security > Accessibility and restarts GenOffice. look_screen may still work.',
+      ? 'Goffice is still not allowed to read other applications after it was asked for before. Under Privacy & Security > Accessibility: if Goffice is off, the user turns it on; if it is already on, the user removes Goffice from the list with the minus button and adds it again. Then the user restarts Goffice. look_screen may still work.'
+      : 'Goffice is not allowed to read other applications yet: the user turns Goffice on under Privacy & Security > Accessibility and restarts Goffice. look_screen may still work.',
     { cause: error },
   )
 }
@@ -1893,7 +1894,7 @@ function showDocumentTool(): VoiceTool {
   return {
     name: 'show_document',
     description:
-      'Bring GenOffice to the front. With a title from "Other open documents" that document is shown; without one the tab in front stays.',
+      'Bring Goffice to the front. With a title from "Other open documents" that document is shown; without one the tab in front stays.',
     parameters: {
       type: 'object',
       properties: { title: { type: 'string', description: 'its title, as listed' } },
@@ -1907,7 +1908,7 @@ function showDocumentTool(): VoiceTool {
       // the application's own name is not a document's
       if (!wanted || wanted === 'genoffice' || front?.title.toLowerCase() === wanted) {
         deps!.showWindow()
-        return JSON.stringify({ summary: `Showing ${front?.title || 'GenOffice'}` })
+        return JSON.stringify({ summary: `Showing ${front?.title || 'Goffice'}` })
       }
       const tabs = await deps!.documents()
       const tab =
@@ -2252,7 +2253,7 @@ function viewFront(): ViewFront | null {
   return { kind: tab.kind, ask: (request) => askTab(contents, request, VIEW_READY_MS) }
 }
 
-/** One window of GenOffice as the model is shown it: a window of ours, or a system dialog only the real pointer reaches. */
+/** One window of Goffice as the model is shown it: a window of ours, or a system dialog only the real pointer reaches. */
 type OwnSurface = { kind: 'page'; window: BrowserWindow } | { kind: 'native'; bounds: Rectangle }
 
 interface OwnShot {
@@ -2263,7 +2264,7 @@ interface OwnShot {
   points: number
   views: Array<{ contents: WebContents; bounds: Rectangle }>
 }
-/** the last picture of GenOffice the model saw: a click's coordinates are in it and in no other */
+/** the last picture of Goffice the model saw: a click's coordinates are in it and in no other */
 let ownShot: OwnShot | null = null
 let ownFocus: WebContents | null = null
 let ownNote = ''
@@ -2278,7 +2279,7 @@ function ownPages(): BrowserWindow[] {
   )
 }
 
-/** GenOffice's window on top now, the voice window aside: looked up for every picture, since a command opens dialogs and other windows as it goes. */
+/** Goffice's window on top now, the voice window aside: looked up for every picture, since a command opens dialogs and other windows as it goes. */
 async function topSurface(): Promise<OwnSurface | null> {
   const pages = ownPages()
   const main = deps!.parentWindow()
@@ -2316,7 +2317,7 @@ const PAGE_DIALOG = `document.querySelectorAll('[role="dialog"]:not([aria-busy="
 const sameSurface = (a: OwnSurface | null, b: OwnSurface | null): boolean =>
   a?.kind === b?.kind && (a?.kind !== 'page' || b?.kind !== 'page' || a.window === b.window)
 
-/** Waits for a dialog or another window of GenOffice to come to the top; gives up quietly, since a command may open a panel in the page instead. */
+/** Waits for a dialog or another window of Goffice to come to the top; gives up quietly, since a command may open a panel in the page instead. */
 async function pageDialogs(pages: WebContents[], count = PAGE_DIALOG): Promise<number> {
   const counts = await Promise.all(
     pages.map((page) => (page.isDestroyed() ? 0 : page.executeJavaScript(count).catch(() => 0))),
@@ -2463,7 +2464,7 @@ async function ownSurfaceNote(): Promise<string> {
     const listed =
       process.platform === 'darwin' ? await appDialog('', process.pid).catch(() => '') : ''
     return (
-      ' A system dialog of GenOffice is open in front of this window, but GenOffice is not allowed to see the screen, so the screenshot shows only the window behind it: nothing asked for in that dialog is done yet.' +
+      ' A system dialog of Goffice is open in front of this window, but Goffice is not allowed to see the screen, so the screenshot shows only the window behind it: nothing asked for in that dialog is done yet.' +
       (listed && listed !== 'No dialog is open.'
         ? ` Read through accessibility, the dialog holds:\n${listed}\nPress one of these buttons with click_screen's button, by its name.`
         : ' Tell the user the dialog is open and is theirs to answer.')
@@ -2474,7 +2475,7 @@ async function ownSurfaceNote(): Promise<string> {
     const listed =
       process.platform === 'darwin' ? await appDialog('', process.pid).catch(() => '') : ''
     return (
-      ' It shows a system dialog GenOffice has open, in front of its window: nothing it is about has happened until it is answered. Work it with click_screen (say what you click), type_text and press_key.' +
+      ' It shows a system dialog Goffice has open, in front of its window: nothing it is about has happened until it is answered. Work it with click_screen (say what you click), type_text and press_key.' +
       (listed && listed !== 'No dialog is open.'
         ? ` Read through accessibility, the dialog holds:\n${listed}\nPress one of these buttons with click_screen's button, by its name.`
         : '')
@@ -2484,10 +2485,10 @@ async function ownSurfaceNote(): Promise<string> {
   const onTop = appInFront(await windowOrder())
   return (
     (ownShot?.surface.kind === 'page' && ownShot.surface.window !== main
-      ? ` It shows GenOffice's window "${ownShot.surface.window.getTitle()}", which is in front of its main window.`
+      ? ` It shows Goffice's window "${ownShot.surface.window.getTitle()}", which is in front of its main window.`
       : '') +
-    // the picture is still GenOffice's: what the user sees is read there, not answered from here
-    (onTop ? ` It shows GenOffice, which is behind a window of ${onTop} now.` : '')
+    // the picture is still Goffice's: what the user sees is read there, not answered from here
+    (onTop ? ` It shows Goffice, which is behind a window of ${onTop} now.` : '')
   )
 }
 
@@ -2599,17 +2600,17 @@ function lastOwnShot(): OwnShot {
     throw new Error(
       'Not done: the last picture is the whole screen, and its points are clicked with click_point.',
     )
-  if (!ownShot) throw new Error('There is no screenshot of GenOffice to work in.')
+  if (!ownShot) throw new Error('There is no screenshot of Goffice to work in.')
   return ownShot
 }
 
-/** The last resort: the mouse and keyboard on what the screenshot shows, whichever window of GenOffice that is. */
+/** The last resort: the mouse and keyboard on what the screenshot shows, whichever window of Goffice that is. */
 function screenTools(): VoiceTool[] {
   return [
     {
       name: 'click_screen',
       description:
-        'Clicks a point of the latest screenshot of GenOffice, whatever it shows: a document, the home page, the settings, a dialog, another window of GenOffice. x and y are pixels in that screenshot; what names the thing clicked. Only for a control no edit tool or menu command reaches; closing a tab is left to the user.',
+        'Clicks a point of the latest screenshot of Goffice, whatever it shows: a document, the home page, the settings, a dialog, another window of Goffice. x and y are pixels in that screenshot; what names the thing clicked. Only for a control no edit tool or menu command reaches; closing a tab is left to the user.',
       parameters: {
         type: 'object',
         properties: {
@@ -2668,7 +2669,7 @@ function screenTools(): VoiceTool[] {
     {
       name: 'type_text',
       description:
-        'Types text where the keyboard focus of the GenOffice window or dialog in the screenshot is, after a click_screen put it there.',
+        'Types text where the keyboard focus of the Goffice window or dialog in the screenshot is, after a click_screen put it there.',
       parameters: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
       mutates: true,
       look: true,
@@ -2698,7 +2699,7 @@ function screenTools(): VoiceTool[] {
     {
       name: 'press_key',
       description:
-        'Presses one key in the GenOffice window or dialog in the screenshot, with modifiers joined by +: "Enter", "Escape", "Tab", "Backspace", "Down", "cmd+a".',
+        'Presses one key in the Goffice window or dialog in the screenshot, with modifiers joined by +: "Enter", "Escape", "Tab", "Backspace", "Down", "cmd+a".',
       parameters: { type: 'object', properties: { key: { type: 'string' } }, required: ['key'] },
       mutates: true,
       look: true,
@@ -3239,15 +3240,12 @@ function mainModel() {
 }
 
 function modelAccount(): VoiceModelAccount {
-  const signedIn = Boolean(gskApiKey())
   const target = mainModel()
   return {
-    signedIn,
-    speechSignedIn: cloudAsrAvailable(),
+    signedIn: false,
+    speechSignedIn: false,
     mainModel: target ? target.config.model || target.provider : '',
-    mainNeedsSignIn:
-      !signedIn &&
-      activeProvider(resolveAiSettings(aiSettingsFile(), defaultAiSettings())) === 'genspark',
+    mainNeedsSignIn: false,
   }
 }
 
@@ -3382,7 +3380,7 @@ async function runCommand(text: string, asrMs: number, files: VoiceFile[]): Prom
           const stamp = yielding.stamp()
           const result = await tool.run(args)
           if (readsTheScreen(tool.name, args)) yielding.read(stamp)
-          // after either, the picture of GenOffice says nothing about where the command is
+          // after either, the picture of Goffice says nothing about where the command is
           outsideActed = OUTSIDE_ACTS.has(tool.name) || tool.name === 'point_out'
           if (tool.mutates)
             current.did!.push(
@@ -3430,7 +3428,7 @@ async function runCommand(text: string, asrMs: number, files: VoiceFile[]): Prom
                     : '') +
                   'the menu commands and the screen are there too.'
                 : ownPage
-                  ? "No document is in front: the window shows one of GenOffice's own pages (its home page, its settings), and the screenshot shows which. Whatever is on it (a recent file, a template, a setting, a button) is worked with click_screen, type_text and press_key."
+                  ? "No document is in front: the window shows one of Goffice's own pages (its home page, its settings), and the screenshot shows which. Whatever is on it (a recent file, a template, a setting, a button) is worked with click_screen, type_text and press_key."
                   : 'No document is open.',
               sheet: '',
             },
@@ -3507,7 +3505,7 @@ async function runCommand(text: string, asrMs: number, files: VoiceFile[]): Prom
             return whole
           }
           sawDisplay = false
-          // another application answers with its window as text: a picture of GenOffice says nothing about it
+          // another application answers with its window as text: a picture of Goffice says nothing about it
           if (outsideActed) {
             outsideActed = false
             return null
@@ -4172,6 +4170,7 @@ function openWindow(focused = false): void {
   win = new BrowserWindow({
     width,
     height,
+    icon: resolveWindowIcon(),
     x: area.x + area.width - width - 24,
     y: area.y + area.height - height - 24,
     alwaysOnTop: true,

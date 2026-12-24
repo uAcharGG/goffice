@@ -26,7 +26,7 @@ export const RIBBON_SCALING: Readonly<
     ['appGroupAlignment', 'fold'],
     ['appGroupFont', 'fold'],
     ['appGroupClipboard', 'fold'],
-    // GenOffice's own lead group stays whole the longest
+    // Goffice's own lead group stays whole the longest
     ['appGroupAiAssistant', 'fold'],
   ],
   Insert: [

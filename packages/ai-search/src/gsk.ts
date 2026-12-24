@@ -42,23 +42,9 @@ const MAX_BUFFER = 32 * 1024 * 1024
 
 let cachedEntry: string | null | undefined
 
-/** JS entry of @genspark/cli (null if not found). Can be overridden via GSK_CLI_PATH. */
+/** Genspark CLI is removed in Goffice. */
 export function resolveGskEntry(): string | null {
-  if (process.env.GSK_CLI_PATH) return process.env.GSK_CLI_PATH
-  if (cachedEntry !== undefined) return cachedEntry
-  try {
-    const require = createRequire(import.meta.url)
-    cachedEntry = require.resolve('@genspark/cli/dist/index.js')
-  } catch {
-    // The packaged app has no node_modules; electron-builder extraResources
-    // copies the CLI into Resources/gsk/
-    const resourcesPath = (process as { resourcesPath?: string }).resourcesPath
-    const packed = resourcesPath
-      ? join(resourcesPath, 'gsk', 'node_modules', '@genspark', 'cli', 'dist', 'index.js')
-      : null
-    cachedEntry = packed && existsSync(packed) ? packed : null
-  }
-  return cachedEntry
+  return null
 }
 
 let compatPath: string | null | undefined
@@ -87,23 +73,20 @@ function electronCompatArgs(): string[] {
 
 /**
  * API key for Genspark LLM proxy / tool_cli auth; '' when not logged in.
- * Priority: explicit GSK_API_KEY env → GenOffice's own login.
+ * Priority: explicit GSK_API_KEY env → Goffice's own login.
  * Never borrow the shared CLI login: it can belong to another app or account,
- * and must not silently undo GenOffice sign-out.
+ * and must not silently undo Goffice sign-out.
  */
 export function gskApiKey(): string {
-  const env = process.env.GSK_API_KEY
-  if (env && !rejectedKeys.has(env)) return env
-  const own = genofficeApiKey()
-  return own && !rejectedKeys.has(own) ? own : ''
+  return ''
 }
 
 // ── Rejected keys (401) ─────────────────────────────────────────────
 
 /**
- * Keys the server answered 401 for (expired / revoked). GenOffice's own key
+ * Keys the server answered 401 for (expired / revoked). Goffice's own key
  * is also deleted from disk; env keys are only skipped for the rest of this
- * process because GenOffice does not own their source.
+ * process because Goffice does not own their source.
  */
 const rejectedKeys = new Set<string>()
 
@@ -174,7 +157,7 @@ export function resetGskRejectedKeys(): void {
 }
 
 /**
- * Fires when the effective gsk key changes on disk — another GenOffice-family
+ * Fires when the effective gsk key changes on disk — another Goffice-family
  * app re-logging in mints a new key and revokes the one this process holds.
  * Polls by path (watchFile): auth.json is replaced whole, and fs.watch misses
  * events for a moment after it is armed.
@@ -200,8 +183,7 @@ export function watchGskApiKey(onChange: (key: string) => void, intervalMs = 200
  * Set AI_SEARCH_DISABLE_GSK=1 to force-disable (test isolation / force Serper).
  */
 export function hasGskAuth(): boolean {
-  if (process.env.AI_SEARCH_DISABLE_GSK === '1') return false
-  return !!gskApiKey() && resolveGskEntry() !== null
+  return false
 }
 
 // ── Child-process proxy plumbing ────────────────────────────────────
@@ -383,7 +365,7 @@ function runGskOnce(
   signal?: AbortSignal,
 ): Promise<unknown> {
   // With no injected key the CLI would independently load its shared login.
-  if (!key) return Promise.reject(new GskAuthError('Sign in to GenOffice to use Genspark'))
+  if (!key) return Promise.reject(new GskAuthError('Sign in to Goffice to use Genspark'))
   // inject the resolved key so the CLI bills the same identity as our direct HTTP calls
   return new Promise((resolve, reject) => {
     execFile(
@@ -734,18 +716,5 @@ export interface GskLoginInfo {
 
 /** Current login info; null when not logged in */
 export async function gskLoginInfo(): Promise<GskLoginInfo | null> {
-  try {
-    const raw = await runGsk(['login-info'], SEARCH_TIMEOUT_MS, undefined, true)
-    const d = asRecord(asRecord(raw).data ?? raw)
-    if (!d.email) return null
-    const info: GskLoginInfo = {
-      email: String(d.email),
-      plan: String(d.plan ?? d.personal_plan ?? ''),
-    }
-    const balance = Number(d.credit_balance)
-    if (Number.isFinite(balance)) info.creditBalance = balance
-    return info
-  } catch {
-    return null
-  }
+  return null
 }

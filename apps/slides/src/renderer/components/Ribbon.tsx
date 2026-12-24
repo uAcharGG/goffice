@@ -2400,15 +2400,6 @@ export function Ribbon({
                   disabled={!hasDoc}
                   onClick={() => {
                     setFileOpen(false)
-                    onNameWithAi()
-                  }}
-                >
-                  {t('aiNameFile')}
-                </button>
-                <button
-                  disabled={!hasDoc}
-                  onClick={() => {
-                    setFileOpen(false)
                     onExportPdf()
                   }}
                 >

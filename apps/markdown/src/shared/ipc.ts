@@ -360,6 +360,7 @@ export interface MarkdownApi {
    * answers why when nothing opened: no such file, or one this view may not open
    */
   openSourcePath(path: string, opts?: { page?: number }): Promise<'missing' | 'refused' | undefined>
+  openFile(): Promise<void>
   /**
    * Resolve every `[[target]]` in this document to a file. One walk for the
    * whole batch: a fifty-link document would otherwise pay fifty root
@@ -523,7 +524,7 @@ export interface MarkdownApi {
   openAiModelSettings(): Promise<void>
   /** shell only: switch to Home and open Settings › Integrations (the skills list) */
   openSkillsSettings(): Promise<void>
-  /** the skills the user installed into GenOffice (userData/skills) */
+  /** the skills the user installed into Goffice (userData/skills) */
   skillsList(): Promise<UserSkillEntry[]>
   /** the body of one installed skill, by name — the main process resolves the path */
   skillText(name: string): Promise<string>

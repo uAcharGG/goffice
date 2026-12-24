@@ -9,7 +9,6 @@
 
 import {
   activeSearchProvider,
-  cloudToolsEnabled,
   type AiSearchProviderId,
   type AiSettings,
 } from '@genoffice/ai-provider'
@@ -18,8 +17,7 @@ import { readAiSettingsFile } from './media-tools'
 
 export function searchOptionsFromSettings(settings: AiSettings): SearchOptions {
   const provider = activeSearchProvider(settings)
-  if (provider === 'genspark') return { useGsk: cloudToolsEnabled(settings) }
-  const key = settings.search!.providers?.[provider]?.apiKey?.trim() ?? ''
+  const key = settings.search?.providers?.[provider]?.apiKey?.trim() ?? ''
   if (provider === 'parallel') return { useGsk: false, parallelKey: key, prefer: 'parallel' }
   if (provider === 'serply') return { useGsk: false, serplyKey: key, prefer: 'serply' }
   if (provider === 'searchapi') return { useGsk: false, searchapiKey: key, prefer: 'searchapi' }
@@ -44,7 +42,6 @@ export async function testSearchProvider(
   provider: AiSearchProviderId,
   apiKey: string,
 ): Promise<{ ok: boolean; error?: string }> {
-  if (provider === 'genspark') return { ok: true }
   apiKey = apiKey.trim()
   if (!apiKey && provider !== 'parallel' && provider !== 'keenable')
     return { ok: false, error: 'API key is empty' }
@@ -60,7 +57,7 @@ export async function testSearchProvider(
     keenableKey: provider === 'keenable' ? apiKey : '',
     prefer: provider,
   }
-  const r = await webSearch('GenOffice', 1, options)
+  const r = await webSearch('Goffice', 1, options)
   if (r.method === provider) return { ok: true }
   return {
     ok: false,

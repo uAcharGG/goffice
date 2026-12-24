@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Goffice</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #141416;
+      color: #f4f4f6;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .boot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: fade .18s ease-out;
+    }
+    .name {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      opacity: 0.9;
+    }
+    .err {
+      font-size: 12px;
+      color: #f87171;
+      max-width: 480px;
+      text-align: center;
+    }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body>
+  <div class="boot">
+    <svg width="44" height="44" viewBox="0 0 240 240" fill="none">
+      <rect width="240" height="240" rx="54" fill="#ffffff"/>
+      <path d="M120 45A75 75 0 1 0 195 120H159A39 39 0 1 1 120 81Z" fill="#141416"/>
+      <path d="M120 81H146V94H159V120H120Z" fill="#141416"/>
+      <path d="M148.2 81L159 91.8H148.2Z" fill="#141416"/>
+    </svg>
+    <div class="name">Goffice</div>
+    <div id="err" class="err"></div>
+  </div>
+</body>
+</html>

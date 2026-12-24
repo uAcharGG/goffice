@@ -16,7 +16,7 @@ export const zoteroStrings = defineStrings({
     zoteroConnectionError: '无法连接 Zotero。请先启动 Zotero，并保持桌面程序运行。',
     zoteroOperationError: 'Zotero 操作失败。',
     zoteroNoteFieldsUnsupported:
-      '此文档的脚注或尾注中含有 Zotero 引文，GenOffice 目前还不能更新它们。为保持参考文献表完整，已停用此文档的 Zotero 命令。',
+      '此文档的脚注或尾注中含有 Zotero 引文，Goffice 目前还不能更新它们。为保持参考文献表完整，已停用此文档的 Zotero 命令。',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: '快速引用',
     zoteroQuickCiteTip: '在 Zotero 文库中搜索，不离开文档即可插入引文',
@@ -36,7 +36,7 @@ export const zoteroStrings = defineStrings({
       '请在 Zotero 设置 ▸ 高级 中开启“允许此计算机上的其他应用程序与 Zotero 通信”，然后重试。',
     zoteroCannotInsert: '此处无法插入引文。',
     zoteroNoteStyleUnsupported:
-      '此文档使用脚注或尾注引文样式，GenOffice 目前还不能在注释中插入 Zotero 引文。',
+      '此文档使用脚注或尾注引文样式，Goffice 目前还不能在注释中插入 Zotero 引文。',
   },
   en: {
     zoteroCitation: 'Add/Edit Citation',
@@ -53,7 +53,7 @@ export const zoteroStrings = defineStrings({
     zoteroConnectionError: 'Unable to connect to Zotero. Start Zotero and keep it running.',
     zoteroOperationError: 'The Zotero operation failed.',
     zoteroNoteFieldsUnsupported:
-      'This document has Zotero citations in footnotes or endnotes, which GenOffice cannot update yet. Zotero commands are turned off here so the bibliography stays intact.',
+      'This document has Zotero citations in footnotes or endnotes, which Goffice cannot update yet. Zotero commands are turned off here so the bibliography stays intact.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Quick Cite',
     zoteroQuickCiteTip: 'Search your Zotero library and cite without leaving the document',
@@ -73,7 +73,7 @@ export const zoteroStrings = defineStrings({
       'Turn on "Allow other applications on this computer to communicate with Zotero" in Zotero Settings ▸ Advanced, then try again.',
     zoteroCannotInsert: 'A citation cannot be inserted here.',
     zoteroNoteStyleUnsupported:
-      'This document uses a footnote or endnote citation style. GenOffice cannot put Zotero citations in notes yet.',
+      'This document uses a footnote or endnote citation style. Goffice cannot put Zotero citations in notes yet.',
   },
   ja: {
     zoteroCitation: '引用を追加/編集',
@@ -90,7 +90,7 @@ export const zoteroStrings = defineStrings({
     zoteroConnectionError: 'Zotero に接続できません。Zotero を起動したままにしてください。',
     zoteroOperationError: 'Zotero の操作に失敗しました。',
     zoteroNoteFieldsUnsupported:
-      'この文書の脚注または文末脚注に Zotero の引用が含まれていますが、GenOffice はまだ更新できません。参考文献一覧を保つため、この文書では Zotero コマンドを無効にしています。',
+      'この文書の脚注または文末脚注に Zotero の引用が含まれていますが、Goffice はまだ更新できません。参考文献一覧を保つため、この文書では Zotero コマンドを無効にしています。',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'クイック引用',
     zoteroQuickCiteTip: 'ドキュメントを離れずに Zotero ライブラリを検索して引用を挿入します',
@@ -111,7 +111,7 @@ export const zoteroStrings = defineStrings({
       'Zotero の設定 ▸ 詳細 で「このコンピュータ上の他のアプリケーションが Zotero と通信することを許可」をオンにして、もう一度お試しください。',
     zoteroCannotInsert: 'ここには引用を挿入できません。',
     zoteroNoteStyleUnsupported:
-      'このドキュメントは脚注または文末脚注の引用スタイルを使っています。GenOffice はまだ注に Zotero の引用を挿入できません。',
+      'このドキュメントは脚注または文末脚注の引用スタイルを使っています。Goffice はまだ注に Zotero の引用を挿入できません。',
   },
   ko: {
     zoteroCitation: '인용 추가/편집',
@@ -128,7 +128,7 @@ export const zoteroStrings = defineStrings({
     zoteroConnectionError: 'Zotero에 연결할 수 없습니다. Zotero를 실행한 상태로 유지하세요.',
     zoteroOperationError: 'Zotero 작업에 실패했습니다.',
     zoteroNoteFieldsUnsupported:
-      '이 문서의 각주 또는 미주에 Zotero 인용이 있으며 GenOffice는 아직 이를 업데이트할 수 없습니다. 참고문헌을 그대로 유지하기 위해 이 문서에서는 Zotero 명령이 비활성화되었습니다.',
+      '이 문서의 각주 또는 미주에 Zotero 인용이 있으며 Goffice는 아직 이를 업데이트할 수 없습니다. 참고문헌을 그대로 유지하기 위해 이 문서에서는 Zotero 명령이 비활성화되었습니다.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: '빠른 인용',
     zoteroQuickCiteTip: '문서를 떠나지 않고 Zotero 라이브러리를 검색해 인용을 삽입합니다',
@@ -148,7 +148,7 @@ export const zoteroStrings = defineStrings({
       'Zotero 설정 ▸ 고급에서 "이 컴퓨터의 다른 응용 프로그램이 Zotero와 통신하도록 허용"을 켠 다음 다시 시도하세요.',
     zoteroCannotInsert: '여기에는 인용을 삽입할 수 없습니다.',
     zoteroNoteStyleUnsupported:
-      '이 문서는 각주 또는 미주 인용 스타일을 사용합니다. GenOffice는 아직 주석에 Zotero 인용을 넣을 수 없습니다.',
+      '이 문서는 각주 또는 미주 인용 스타일을 사용합니다. Goffice는 아직 주석에 Zotero 인용을 넣을 수 없습니다.',
   },
   fr: {
     zoteroCitation: 'Ajouter/Modifier une citation',
@@ -167,7 +167,7 @@ export const zoteroStrings = defineStrings({
       'Impossible de se connecter à Zotero. Démarrez Zotero et laissez-le ouvert.',
     zoteroOperationError: "L'opération Zotero a échoué.",
     zoteroNoteFieldsUnsupported:
-      'Ce document contient des citations Zotero dans les notes de bas de page ou de fin, que GenOffice ne peut pas encore mettre à jour. Les commandes Zotero sont désactivées ici afin de préserver la bibliographie.',
+      'Ce document contient des citations Zotero dans les notes de bas de page ou de fin, que Goffice ne peut pas encore mettre à jour. Les commandes Zotero sont désactivées ici afin de préserver la bibliographie.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Citation rapide',
     zoteroQuickCiteTip:
@@ -190,7 +190,7 @@ export const zoteroStrings = defineStrings({
       'Activez « Autoriser les autres applications de cet ordinateur à communiquer avec Zotero » dans Zotero, Paramètres ▸ Avancés, puis réessayez.',
     zoteroCannotInsert: "Impossible d'insérer une citation ici.",
     zoteroNoteStyleUnsupported:
-      'Ce document utilise un style de citation en notes de bas de page ou de fin. GenOffice ne peut pas encore placer de citations Zotero dans les notes.',
+      'Ce document utilise un style de citation en notes de bas de page ou de fin. Goffice ne peut pas encore placer de citations Zotero dans les notes.',
   },
   de: {
     zoteroCitation: 'Zitat hinzufügen/bearbeiten',
@@ -208,7 +208,7 @@ export const zoteroStrings = defineStrings({
       'Verbindung mit Zotero nicht möglich. Starten Sie Zotero und lassen Sie es geöffnet.',
     zoteroOperationError: 'Der Zotero-Vorgang ist fehlgeschlagen.',
     zoteroNoteFieldsUnsupported:
-      'Dieses Dokument enthält Zotero-Zitate in Fuß- oder Endnoten, die GenOffice noch nicht aktualisieren kann. Die Zotero-Befehle sind hier deaktiviert, damit das Literaturverzeichnis intakt bleibt.',
+      'Dieses Dokument enthält Zotero-Zitate in Fuß- oder Endnoten, die Goffice noch nicht aktualisieren kann. Die Zotero-Befehle sind hier deaktiviert, damit das Literaturverzeichnis intakt bleibt.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Schnell zitieren',
     zoteroQuickCiteTip:
@@ -230,7 +230,7 @@ export const zoteroStrings = defineStrings({
       'Aktivieren Sie in Zotero unter Einstellungen ▸ Erweitert „Anderen Anwendungen auf diesem Computer erlauben, mit Zotero zu kommunizieren“ und versuchen Sie es erneut.',
     zoteroCannotInsert: 'Hier kann keine Zitation eingefügt werden.',
     zoteroNoteStyleUnsupported:
-      'Dieses Dokument verwendet einen Zitierstil mit Fuß- oder Endnoten. GenOffice kann Zotero-Zitationen noch nicht in Notizen einfügen.',
+      'Dieses Dokument verwendet einen Zitierstil mit Fuß- oder Endnoten. Goffice kann Zotero-Zitationen noch nicht in Notizen einfügen.',
   },
   es: {
     zoteroCitation: 'Añadir/Editar cita',
@@ -247,7 +247,7 @@ export const zoteroStrings = defineStrings({
     zoteroConnectionError: 'No se puede conectar con Zotero. Inicie Zotero y manténgalo abierto.',
     zoteroOperationError: 'La operación de Zotero ha fallado.',
     zoteroNoteFieldsUnsupported:
-      'Este documento tiene citas de Zotero en notas al pie o al final que GenOffice aún no puede actualizar. Los comandos de Zotero están desactivados aquí para mantener intacta la bibliografía.',
+      'Este documento tiene citas de Zotero en notas al pie o al final que Goffice aún no puede actualizar. Los comandos de Zotero están desactivados aquí para mantener intacta la bibliografía.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Cita rápida',
     zoteroQuickCiteTip: 'Busca en tu biblioteca de Zotero y cita sin salir del documento',
@@ -268,7 +268,7 @@ export const zoteroStrings = defineStrings({
       'Activa «Permitir que otras aplicaciones de este equipo se comuniquen con Zotero» en Zotero, Configuración ▸ Avanzado, y vuelve a intentarlo.',
     zoteroCannotInsert: 'No se puede insertar una cita aquí.',
     zoteroNoteStyleUnsupported:
-      'Este documento usa un estilo de cita con notas al pie o al final. GenOffice aún no puede poner citas de Zotero en notas.',
+      'Este documento usa un estilo de cita con notas al pie o al final. Goffice aún no puede poner citas de Zotero en notas.',
   },
   th: {
     zoteroCitation: 'เพิ่ม/แก้ไขการอ้างอิง',
@@ -285,7 +285,7 @@ export const zoteroStrings = defineStrings({
     zoteroConnectionError: 'ไม่สามารถเชื่อมต่อกับ Zotero ได้ โปรดเปิด Zotero ทิ้งไว้',
     zoteroOperationError: 'การดำเนินการ Zotero ล้มเหลว',
     zoteroNoteFieldsUnsupported:
-      'เอกสารนี้มีการอ้างอิง Zotero ในเชิงอรรถหรืออ้างอิงท้ายเรื่อง ซึ่ง GenOffice ยังอัปเดตไม่ได้ คำสั่ง Zotero จึงถูกปิดไว้เพื่อรักษาบรรณานุกรมให้ครบถ้วน',
+      'เอกสารนี้มีการอ้างอิง Zotero ในเชิงอรรถหรืออ้างอิงท้ายเรื่อง ซึ่ง Goffice ยังอัปเดตไม่ได้ คำสั่ง Zotero จึงถูกปิดไว้เพื่อรักษาบรรณานุกรมให้ครบถ้วน',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'อ้างอิงด่วน',
     zoteroQuickCiteTip: 'ค้นหาในคลัง Zotero และแทรกการอ้างอิงโดยไม่ต้องออกจากเอกสาร',
@@ -305,7 +305,7 @@ export const zoteroStrings = defineStrings({
       'เปิด "อนุญาตให้แอปพลิเคชันอื่นในคอมพิวเตอร์นี้สื่อสารกับ Zotero" ใน Zotero การตั้งค่า ▸ ขั้นสูง แล้วลองอีกครั้ง',
     zoteroCannotInsert: 'ไม่สามารถแทรกการอ้างอิงที่นี่ได้',
     zoteroNoteStyleUnsupported:
-      'เอกสารนี้ใช้รูปแบบการอ้างอิงแบบเชิงอรรถหรือไว้ท้ายเรื่อง GenOffice ยังไม่สามารถใส่การอ้างอิง Zotero ในหมายเหตุได้',
+      'เอกสารนี้ใช้รูปแบบการอ้างอิงแบบเชิงอรรถหรือไว้ท้ายเรื่อง Goffice ยังไม่สามารถใส่การอ้างอิง Zotero ในหมายเหตุได้',
   },
   id: {
     zoteroCitation: 'Tambah/Edit Kutipan',
@@ -324,7 +324,7 @@ export const zoteroStrings = defineStrings({
       'Tidak dapat terhubung ke Zotero. Jalankan Zotero dan biarkan tetap terbuka.',
     zoteroOperationError: 'Operasi Zotero gagal.',
     zoteroNoteFieldsUnsupported:
-      'Dokumen ini memiliki sitasi Zotero di catatan kaki atau catatan akhir yang belum dapat diperbarui GenOffice. Perintah Zotero dinonaktifkan di sini agar daftar pustaka tetap utuh.',
+      'Dokumen ini memiliki sitasi Zotero di catatan kaki atau catatan akhir yang belum dapat diperbarui Goffice. Perintah Zotero dinonaktifkan di sini agar daftar pustaka tetap utuh.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Kutip Cepat',
     zoteroQuickCiteTip: 'Cari di pustaka Zotero dan sisipkan sitasi tanpa meninggalkan dokumen',
@@ -344,7 +344,7 @@ export const zoteroStrings = defineStrings({
       'Aktifkan "Izinkan aplikasi lain di komputer ini berkomunikasi dengan Zotero" di Zotero, Pengaturan ▸ Lanjutan, lalu coba lagi.',
     zoteroCannotInsert: 'Sitasi tidak dapat disisipkan di sini.',
     zoteroNoteStyleUnsupported:
-      'Dokumen ini memakai gaya sitasi catatan kaki atau catatan akhir. GenOffice belum dapat menaruh sitasi Zotero di catatan.',
+      'Dokumen ini memakai gaya sitasi catatan kaki atau catatan akhir. Goffice belum dapat menaruh sitasi Zotero di catatan.',
   },
   ru: {
     zoteroCitation: 'Добавить/изменить цитату',
@@ -362,7 +362,7 @@ export const zoteroStrings = defineStrings({
       'Не удалось подключиться к Zotero. Запустите Zotero и оставьте его открытым.',
     zoteroOperationError: 'Операция Zotero завершилась с ошибкой.',
     zoteroNoteFieldsUnsupported:
-      'В сносках или концевых сносках этого документа есть цитаты Zotero, которые GenOffice пока не может обновлять. Команды Zotero здесь отключены, чтобы библиография осталась целой.',
+      'В сносках или концевых сносках этого документа есть цитаты Zotero, которые Goffice пока не может обновлять. Команды Zotero здесь отключены, чтобы библиография осталась целой.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Быстрая цитата',
     zoteroQuickCiteTip: 'Поиск в библиотеке Zotero и вставка цитаты, не покидая документ',
@@ -383,7 +383,7 @@ export const zoteroStrings = defineStrings({
       'Включите «Разрешить другим приложениям на этом компьютере взаимодействовать с Zotero» в Zotero, Настройки ▸ Дополнительно, и повторите попытку.',
     zoteroCannotInsert: 'Здесь нельзя вставить цитату.',
     zoteroNoteStyleUnsupported:
-      'В этом документе используется стиль цитирования со сносками или концевыми сносками. GenOffice пока не умеет вставлять цитаты Zotero в сноски.',
+      'В этом документе используется стиль цитирования со сносками или концевыми сносками. Goffice пока не умеет вставлять цитаты Zotero в сноски.',
   },
   ar: {
     zoteroCitation: 'إضافة/تحرير اقتباس',
@@ -399,7 +399,7 @@ export const zoteroStrings = defineStrings({
     zoteroConnectionError: 'تعذر الاتصال بـ Zotero. شغّل Zotero واتركه مفتوحًا.',
     zoteroOperationError: 'فشلت عملية Zotero.',
     zoteroNoteFieldsUnsupported:
-      'يحتوي هذا المستند على استشهادات Zotero في الحواشي السفلية أو الختامية، ولا يستطيع GenOffice تحديثها بعد. تم تعطيل أوامر Zotero هنا للحفاظ على قائمة المراجع سليمة.',
+      'يحتوي هذا المستند على استشهادات Zotero في الحواشي السفلية أو الختامية، ولا يستطيع Goffice تحديثها بعد. تم تعطيل أوامر Zotero هنا للحفاظ على قائمة المراجع سليمة.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'اقتباس سريع',
     zoteroQuickCiteTip: 'ابحث في مكتبة Zotero وأدرج اقتباسًا دون مغادرة المستند',
@@ -419,7 +419,7 @@ export const zoteroStrings = defineStrings({
       'شغّل «السماح للتطبيقات الأخرى على هذا الكمبيوتر بالتواصل مع Zotero» في Zotero، الإعدادات ▸ متقدم، ثم حاول مرة أخرى.',
     zoteroCannotInsert: 'لا يمكن إدراج اقتباس هنا.',
     zoteroNoteStyleUnsupported:
-      'يستخدم هذا المستند نمط اقتباس بالحواشي السفلية أو الختامية. لا يستطيع GenOffice بعد وضع اقتباسات Zotero في الحواشي.',
+      'يستخدم هذا المستند نمط اقتباس بالحواشي السفلية أو الختامية. لا يستطيع Goffice بعد وضع اقتباسات Zotero في الحواشي.',
   },
   pt: {
     zoteroCitation: 'Adicionar/Editar citação',
@@ -437,7 +437,7 @@ export const zoteroStrings = defineStrings({
       'Não foi possível conectar ao Zotero. Inicie o Zotero e mantenha-o aberto.',
     zoteroOperationError: 'A operação do Zotero falhou.',
     zoteroNoteFieldsUnsupported:
-      'Este documento tem citações do Zotero em notas de rodapé ou de fim que o GenOffice ainda não consegue atualizar. Os comandos do Zotero estão desativados aqui para manter a bibliografia intacta.',
+      'Este documento tem citações do Zotero em notas de rodapé ou de fim que o Goffice ainda não consegue atualizar. Os comandos do Zotero estão desativados aqui para manter a bibliografia intacta.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Citação rápida',
     zoteroQuickCiteTip: 'Pesquise na sua biblioteca do Zotero e cite sem sair do documento',
@@ -458,7 +458,7 @@ export const zoteroStrings = defineStrings({
       'Ative "Permitir que outros aplicativos neste computador se comuniquem com o Zotero" no Zotero, Configurações ▸ Avançado, e tente novamente.',
     zoteroCannotInsert: 'Não é possível inserir uma citação aqui.',
     zoteroNoteStyleUnsupported:
-      'Este documento usa um estilo de citação em notas de rodapé ou de fim. O GenOffice ainda não pode colocar citações do Zotero em notas.',
+      'Este documento usa um estilo de citação em notas de rodapé ou de fim. O Goffice ainda não pode colocar citações do Zotero em notas.',
   },
   it: {
     zoteroCitation: 'Aggiungi/Modifica citazione',
@@ -476,7 +476,7 @@ export const zoteroStrings = defineStrings({
     zoteroConnectionError: 'Impossibile connettersi a Zotero. Avvia Zotero e lascialo aperto.',
     zoteroOperationError: "L'operazione Zotero non è riuscita.",
     zoteroNoteFieldsUnsupported:
-      'Questo documento contiene citazioni Zotero nelle note a piè di pagina o di chiusura, che GenOffice non può ancora aggiornare. I comandi Zotero sono disattivati qui per mantenere intatta la bibliografia.',
+      'Questo documento contiene citazioni Zotero nelle note a piè di pagina o di chiusura, che Goffice non può ancora aggiornare. I comandi Zotero sono disattivati qui per mantenere intatta la bibliografia.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Citazione rapida',
     zoteroQuickCiteTip: 'Cerca nella libreria Zotero e cita senza lasciare il documento',
@@ -497,7 +497,7 @@ export const zoteroStrings = defineStrings({
       'Attiva "Consenti ad altre applicazioni su questo computer di comunicare con Zotero" in Zotero, Impostazioni ▸ Avanzate, e riprova.',
     zoteroCannotInsert: 'Qui non è possibile inserire una citazione.',
     zoteroNoteStyleUnsupported:
-      'Questo documento usa uno stile di citazione con note a piè di pagina o di chiusura. GenOffice non può ancora inserire citazioni Zotero nelle note.',
+      'Questo documento usa uno stile di citazione con note a piè di pagina o di chiusura. Goffice non può ancora inserire citazioni Zotero nelle note.',
   },
   pl: {
     zoteroCitation: 'Dodaj/edytuj cytowanie',
@@ -514,7 +514,7 @@ export const zoteroStrings = defineStrings({
     zoteroConnectionError: 'Nie można połączyć się z Zotero. Uruchom Zotero i pozostaw je otwarte.',
     zoteroOperationError: 'Operacja Zotero nie powiodła się.',
     zoteroNoteFieldsUnsupported:
-      'Ten dokument zawiera cytowania Zotero w przypisach dolnych lub końcowych, których GenOffice nie potrafi jeszcze aktualizować. Polecenia Zotero są tu wyłączone, aby bibliografia pozostała nienaruszona.',
+      'Ten dokument zawiera cytowania Zotero w przypisach dolnych lub końcowych, których Goffice nie potrafi jeszcze aktualizować. Polecenia Zotero są tu wyłączone, aby bibliografia pozostała nienaruszona.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Szybkie cytowanie',
     zoteroQuickCiteTip: 'Przeszukaj bibliotekę Zotero i wstaw cytowanie bez opuszczania dokumentu',
@@ -534,7 +534,7 @@ export const zoteroStrings = defineStrings({
       'Włącz „Zezwalaj innym aplikacjom na tym komputerze na komunikację z Zotero” w Zotero, Ustawienia ▸ Zaawansowane, i spróbuj ponownie.',
     zoteroCannotInsert: 'Nie można tu wstawić cytowania.',
     zoteroNoteStyleUnsupported:
-      'Ten dokument używa stylu cytowania z przypisami dolnymi lub końcowymi. GenOffice nie potrafi jeszcze wstawiać cytowań Zotero do przypisów.',
+      'Ten dokument używa stylu cytowania z przypisami dolnymi lub końcowymi. Goffice nie potrafi jeszcze wstawiać cytowań Zotero do przypisów.',
   },
   cs: {
     zoteroCitation: 'Přidat/upravit citaci',
@@ -551,7 +551,7 @@ export const zoteroStrings = defineStrings({
     zoteroConnectionError: 'K Zoteru se nelze připojit. Spusťte Zotero a nechte je otevřené.',
     zoteroOperationError: 'Operace Zotero se nezdařila.',
     zoteroNoteFieldsUnsupported:
-      'Tento dokument obsahuje citace Zotero v poznámkách pod čarou nebo vysvětlivkách, které GenOffice zatím neumí aktualizovat. Příkazy Zotero jsou zde vypnuté, aby bibliografie zůstala nedotčená.',
+      'Tento dokument obsahuje citace Zotero v poznámkách pod čarou nebo vysvětlivkách, které Goffice zatím neumí aktualizovat. Příkazy Zotero jsou zde vypnuté, aby bibliografie zůstala nedotčená.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Rychlá citace',
     zoteroQuickCiteTip: 'Vyhledejte v knihovně Zotero a citujte, aniž byste opustili dokument',
@@ -571,7 +571,7 @@ export const zoteroStrings = defineStrings({
       'Zapněte „Povolit ostatním aplikacím v tomto počítači komunikovat se Zotero“ v Zotero, Nastavení ▸ Pokročilé, a zkuste to znovu.',
     zoteroCannotInsert: 'Sem nelze vložit citaci.',
     zoteroNoteStyleUnsupported:
-      'Tento dokument používá citační styl s poznámkami pod čarou nebo vysvětlivkami. GenOffice zatím neumí vkládat citace Zotero do poznámek.',
+      'Tento dokument používá citační styl s poznámkami pod čarou nebo vysvětlivkami. Goffice zatím neumí vkládat citace Zotero do poznámek.',
   },
   nl: {
     zoteroCitation: 'Citatie toevoegen/bewerken',
@@ -590,7 +590,7 @@ export const zoteroStrings = defineStrings({
       'Kan geen verbinding maken met Zotero. Start Zotero en laat het geopend.',
     zoteroOperationError: 'De Zotero-bewerking is mislukt.',
     zoteroNoteFieldsUnsupported:
-      'Dit document bevat Zotero-citaties in voet- of eindnoten die GenOffice nog niet kan bijwerken. Zotero-opdrachten zijn hier uitgeschakeld zodat de bibliografie intact blijft.',
+      'Dit document bevat Zotero-citaties in voet- of eindnoten die Goffice nog niet kan bijwerken. Zotero-opdrachten zijn hier uitgeschakeld zodat de bibliografie intact blijft.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Snel citeren',
     zoteroQuickCiteTip: 'Zoek in je Zotero-bibliotheek en citeer zonder het document te verlaten',
@@ -611,7 +611,7 @@ export const zoteroStrings = defineStrings({
       'Zet "Andere programma\'s op deze computer toestaan met Zotero te communiceren" aan in Zotero, Instellingen ▸ Geavanceerd, en probeer het opnieuw.',
     zoteroCannotInsert: 'Hier kan geen citatie worden ingevoegd.',
     zoteroNoteStyleUnsupported:
-      'Dit document gebruikt een citeerstijl met voet- of eindnoten. GenOffice kan nog geen Zotero-citaties in notities plaatsen.',
+      'Dit document gebruikt een citeerstijl met voet- of eindnoten. Goffice kan nog geen Zotero-citaties in notities plaatsen.',
   },
   ms: {
     zoteroCitation: 'Tambah/Edit Petikan',
@@ -630,7 +630,7 @@ export const zoteroStrings = defineStrings({
       'Tidak dapat menyambung ke Zotero. Mulakan Zotero dan biarkannya terbuka.',
     zoteroOperationError: 'Operasi Zotero gagal.',
     zoteroNoteFieldsUnsupported:
-      'Dokumen ini mempunyai petikan Zotero dalam nota kaki atau nota hujung yang belum boleh dikemas kini oleh GenOffice. Perintah Zotero dimatikan di sini supaya bibliografi kekal utuh.',
+      'Dokumen ini mempunyai petikan Zotero dalam nota kaki atau nota hujung yang belum boleh dikemas kini oleh Goffice. Perintah Zotero dimatikan di sini supaya bibliografi kekal utuh.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Petik Pantas',
     zoteroQuickCiteTip: 'Cari dalam pustaka Zotero dan petik tanpa meninggalkan dokumen',
@@ -650,7 +650,7 @@ export const zoteroStrings = defineStrings({
       'Hidupkan "Benarkan aplikasi lain pada komputer ini berkomunikasi dengan Zotero" dalam Zotero, Tetapan ▸ Lanjutan, kemudian cuba lagi.',
     zoteroCannotInsert: 'Petikan tidak boleh disisipkan di sini.',
     zoteroNoteStyleUnsupported:
-      'Dokumen ini menggunakan gaya petikan nota kaki atau nota akhir. GenOffice belum boleh meletakkan petikan Zotero dalam nota.',
+      'Dokumen ini menggunakan gaya petikan nota kaki atau nota akhir. Goffice belum boleh meletakkan petikan Zotero dalam nota.',
   },
   he: {
     zoteroCitation: 'הוספה/עריכה של ציטוט',
@@ -687,7 +687,7 @@ export const zoteroStrings = defineStrings({
       'הפעילו את "אפשר ליישומים אחרים במחשב זה לתקשר עם Zotero" ב-Zotero, הגדרות ▸ מתקדם, ונסו שוב.',
     zoteroCannotInsert: 'לא ניתן להוסיף כאן ציטוט.',
     zoteroNoteStyleUnsupported:
-      'מסמך זה משתמש בסגנון ציטוט של הערות שוליים או הערות סיום. GenOffice עדיין לא יכול להוסיף ציטוטי Zotero להערות.',
+      'מסמך זה משתמש בסגנון ציטוט של הערות שוליים או הערות סיום. Goffice עדיין לא יכול להוסיף ציטוטי Zotero להערות.',
   },
   hi: {
     zoteroCitation: 'उद्धरण जोड़ें/संपादित करें',
@@ -704,7 +704,7 @@ export const zoteroStrings = defineStrings({
     zoteroConnectionError: 'Zotero से कनेक्ट नहीं हो सका। Zotero शुरू करें और उसे खुला रखें।',
     zoteroOperationError: 'Zotero कार्रवाई विफल रही।',
     zoteroNoteFieldsUnsupported:
-      'इस दस्तावेज़ के फ़ुटनोट या एंडनोट में Zotero उद्धरण हैं, जिन्हें GenOffice अभी अपडेट नहीं कर सकता। ग्रंथसूची को सुरक्षित रखने के लिए यहाँ Zotero कमांड बंद हैं।',
+      'इस दस्तावेज़ के फ़ुटनोट या एंडनोट में Zotero उद्धरण हैं, जिन्हें Goffice अभी अपडेट नहीं कर सकता। ग्रंथसूची को सुरक्षित रखने के लिए यहाँ Zotero कमांड बंद हैं।',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'त्वरित उद्धरण',
     zoteroQuickCiteTip: 'दस्तावेज़ छोड़े बिना Zotero लाइब्रेरी में खोजें और उद्धरण डालें',
@@ -725,7 +725,7 @@ export const zoteroStrings = defineStrings({
       'Zotero की सेटिंग्स ▸ उन्नत में "इस कंप्यूटर के अन्य ऐप्लिकेशन को Zotero से संवाद करने दें" चालू करें, फिर दोबारा कोशिश करें।',
     zoteroCannotInsert: 'यहाँ उद्धरण नहीं डाला जा सकता।',
     zoteroNoteStyleUnsupported:
-      'यह दस्तावेज़ फ़ुटनोट या एंडनोट उद्धरण शैली का उपयोग करता है। GenOffice अभी नोट्स में Zotero उद्धरण नहीं डाल सकता।',
+      'यह दस्तावेज़ फ़ुटनोट या एंडनोट उद्धरण शैली का उपयोग करता है। Goffice अभी नोट्स में Zotero उद्धरण नहीं डाल सकता।',
   },
   'zh-TW': {
     zoteroCitation: '新增/編輯引文',
@@ -741,7 +741,7 @@ export const zoteroStrings = defineStrings({
     zoteroConnectionError: '無法連線至 Zotero。請先啟動 Zotero，並保持桌面程式執行。',
     zoteroOperationError: 'Zotero 操作失敗。',
     zoteroNoteFieldsUnsupported:
-      '此文件的註腳或章節附註中含有 Zotero 引文，GenOffice 目前還無法更新它們。為保持參考文獻完整，已停用此文件的 Zotero 命令。',
+      '此文件的註腳或章節附註中含有 Zotero 引文，Goffice 目前還無法更新它們。為保持參考文獻完整，已停用此文件的 Zotero 命令。',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: '快速引用',
     zoteroQuickCiteTip: '在 Zotero 文獻庫中搜尋，不離開文件即可插入引文',
@@ -761,7 +761,7 @@ export const zoteroStrings = defineStrings({
       '請在 Zotero 設定 ▸ 進階 中開啟「允許此電腦上的其他應用程式與 Zotero 通訊」，然後再試一次。',
     zoteroCannotInsert: '此處無法插入引文。',
     zoteroNoteStyleUnsupported:
-      '此文件使用註腳或章節附註引文樣式，GenOffice 目前還無法在附註中插入 Zotero 引文。',
+      '此文件使用註腳或章節附註引文樣式，Goffice 目前還無法在附註中插入 Zotero 引文。',
   },
   vi: {
     zoteroCitation: 'Thêm/Sửa trích dẫn',
@@ -779,7 +779,7 @@ export const zoteroStrings = defineStrings({
       'Không thể kết nối với Zotero. Hãy khởi động Zotero và giữ ứng dụng luôn chạy.',
     zoteroOperationError: 'Thao tác Zotero thất bại.',
     zoteroNoteFieldsUnsupported:
-      'Tài liệu này có chứa trích dẫn Zotero trong chú thích cuối trang hoặc chú thích cuối tài liệu mà GenOffice hiện chưa thể cập nhật. Các lệnh Zotero đã bị tắt tại đây để giữ nguyên danh mục tài liệu tham khảo.',
+      'Tài liệu này có chứa trích dẫn Zotero trong chú thích cuối trang hoặc chú thích cuối tài liệu mà Goffice hiện chưa thể cập nhật. Các lệnh Zotero đã bị tắt tại đây để giữ nguyên danh mục tài liệu tham khảo.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Trích dẫn nhanh',
     zoteroQuickCiteTip: 'Tìm trong thư viện Zotero và chèn trích dẫn mà không rời tài liệu',
@@ -799,7 +799,7 @@ export const zoteroStrings = defineStrings({
       'Bật "Cho phép các ứng dụng khác trên máy tính này giao tiếp với Zotero" trong Zotero, Cài đặt ▸ Nâng cao, rồi thử lại.',
     zoteroCannotInsert: 'Không thể chèn trích dẫn tại đây.',
     zoteroNoteStyleUnsupported:
-      'Tài liệu này dùng kiểu trích dẫn chú thích cuối trang hoặc cuối tài liệu. GenOffice chưa thể đặt trích dẫn Zotero vào chú thích.',
+      'Tài liệu này dùng kiểu trích dẫn chú thích cuối trang hoặc cuối tài liệu. Goffice chưa thể đặt trích dẫn Zotero vào chú thích.',
   },
   tr: {
     zoteroCitation: 'Alıntı Ekle/Düzenle',
@@ -818,7 +818,7 @@ export const zoteroStrings = defineStrings({
       'Zotero ile bağlantı kurulamadı. Zotero uygulamasını başlatın ve açık tutun.',
     zoteroOperationError: 'Zotero işlemi başarısız oldu.',
     zoteroNoteFieldsUnsupported:
-      'Bu belgenin dipnotlarında veya son notlarında GenOffice tarafından henüz güncellenemeyen Zotero alıntıları var. Kaynakçanın bozulmaması için Zotero komutları burada kapatıldı.',
+      'Bu belgenin dipnotlarında veya son notlarında Goffice tarafından henüz güncellenemeyen Zotero alıntıları var. Kaynakçanın bozulmaması için Zotero komutları burada kapatıldı.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Hızlı Alıntı',
     zoteroQuickCiteTip: 'Belgeden ayrılmadan Zotero kitaplığınızda arayın ve alıntı ekleyin',
@@ -839,7 +839,7 @@ export const zoteroStrings = defineStrings({
       'Zotero Ayarlar ▸ Gelişmiş bölümünde "Bu bilgisayardaki diğer uygulamaların Zotero ile iletişim kurmasına izin ver" seçeneğini açın ve yeniden deneyin.',
     zoteroCannotInsert: 'Buraya alıntı eklenemez.',
     zoteroNoteStyleUnsupported:
-      'Bu belge dipnot veya son not alıntı stili kullanıyor. GenOffice henüz notlara Zotero alıntısı ekleyemiyor.',
+      'Bu belge dipnot veya son not alıntı stili kullanıyor. Goffice henüz notlara Zotero alıntısı ekleyemiyor.',
   },
   hu: {
     zoteroCitation: 'Hivatkozás hozzáadása/szerkesztése',
@@ -858,7 +858,7 @@ export const zoteroStrings = defineStrings({
       'Nem sikerült csatlakozni a Zoterohoz. Indítsd el a Zoterót, és hagyd futni.',
     zoteroOperationError: 'A Zotero-művelet nem sikerült.',
     zoteroNoteFieldsUnsupported:
-      'Ez a dokumentum lábjegyzetekben vagy végjegyzetekben tartalmaz Zotero-hivatkozásokat, amelyeket a GenOffice egyelőre nem tud frissíteni. A Zotero-parancsok itt le vannak tiltva, hogy az irodalomjegyzék érintetlen maradjon.',
+      'Ez a dokumentum lábjegyzetekben vagy végjegyzetekben tartalmaz Zotero-hivatkozásokat, amelyeket a Goffice egyelőre nem tud frissíteni. A Zotero-parancsok itt le vannak tiltva, hogy az irodalomjegyzék érintetlen maradjon.',
     zoteroGroup: 'Zotero',
     zoteroQuickCite: 'Gyors hivatkozás',
     zoteroQuickCiteTip:
@@ -880,6 +880,6 @@ export const zoteroStrings = defineStrings({
       'Kapcsolja be „A számítógép más alkalmazásai kommunikálhatnak a Zoteróval” beállítást a Zotero Beállítások ▸ Speciális lapján, majd próbálja újra.',
     zoteroCannotInsert: 'Ide nem szúrható be hivatkozás.',
     zoteroNoteStyleUnsupported:
-      'Ez a dokumentum láb- vagy végjegyzetes hivatkozási stílust használ. A GenOffice egyelőre nem tud Zotero-hivatkozást jegyzetbe tenni.',
+      'Ez a dokumentum láb- vagy végjegyzetes hivatkozási stílust használ. A Goffice egyelőre nem tud Zotero-hivatkozást jegyzetbe tenni.',
   },
 })

@@ -57,7 +57,7 @@ export function IconAiSpark({ size = '0.8em' }: { size?: number | string }) {
   )
 }
 
-/** Filled return arrow (↵) on the composer's send button: the Genspark glyph, drawn on a 24 canvas. */
+/** Filled return arrow (↵) on the composer's send button: the Goffice glyph, drawn on a 24 canvas. */
 export function IconComposerEnter({ size = 24 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>

@@ -1457,7 +1457,7 @@ export const it = {
   ribbonPasteFormatHtml: 'Formato HTML',
   ribbonPasteFormatText: 'Testo Unicode non formattato',
   ribbonPasteFormatPicture: 'Immagine (PNG)',
-  ribbonPasteFormatObject: 'Oggetto GenOffice Slides',
+  ribbonPasteFormatObject: 'Oggetto Goffice Slides',
   ribbonAnimPainter: 'Copia animazione',
   ribbonAnimTrigger: 'Trigger',
   ribbonAnimTriggerOnClickOf: 'Al clic su',

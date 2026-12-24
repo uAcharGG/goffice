@@ -1424,7 +1424,7 @@ export const th = {
   ribbonPasteFormatHtml: 'รูปแบบ HTML',
   ribbonPasteFormatText: 'ข้อความ Unicode ที่ไม่มีการจัดรูปแบบ',
   ribbonPasteFormatPicture: 'รูปภาพ (PNG)',
-  ribbonPasteFormatObject: 'วัตถุ GenOffice Slides',
+  ribbonPasteFormatObject: 'วัตถุ Goffice Slides',
   ribbonAnimPainter: 'ตัวคัดวางภาพเคลื่อนไหว',
   ribbonAnimTrigger: 'ทริกเกอร์',
   ribbonAnimTriggerOnClickOf: 'เมื่อคลิก',

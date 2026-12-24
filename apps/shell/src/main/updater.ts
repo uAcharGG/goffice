@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, unlinkSync } from 'node:fs'
 import path from 'node:path'
 import { app, dialog, shell } from 'electron'
 import type { BrowserWindow } from 'electron'
@@ -16,7 +17,9 @@ import {
   clearUpdateState,
   closeUpdateWindow,
   isUpdateWindowOpen,
+  publishExternalUpdateState,
   pushUpdateState,
+  setExternalOpenForUpdate,
   setUpdateParentWindow,
   showUpdateWindow,
 } from './update-window'
@@ -448,7 +451,90 @@ const MANUAL_FALLBACK_AFTER = 2
 // and signing track, so a stable/legacy-track user could land on the wrong
 // build. Preferred is the CDN installer derived from the user's own update
 // feed (see manualDownloadUrlFor), which matches channel, track, and arch.
-const DOWNLOAD_PAGE_URL = 'https://github.com/genspark-ai/genoffice/releases/latest'
+const GITHUB_REPO = 'uAcharGG/goffice'
+const GITHUB_RELEASES_API = `https://api.github.com/repos/${GITHUB_REPO}/releases`
+const DOWNLOAD_PAGE_URL = `https://github.com/${GITHUB_REPO}/releases/latest`
+
+interface GithubReleaseAsset {
+  name: string
+  browser_download_url: string
+  size?: number
+}
+
+interface GithubReleaseInfo {
+  tag_name?: string
+  html_url?: string
+  draft?: boolean
+  prerelease?: boolean
+  body?: string
+  assets?: GithubReleaseAsset[]
+}
+
+function parseSemver(raw: string): { major: number; minor: number; patch: number; pre: string } {
+  const cleaned = raw.trim().replace(/^v/i, '')
+  const [core, ...preParts] = cleaned.split('-')
+  const [maj = 0, min = 0, pat = 0] = core.split('.').map((n) => Number.parseInt(n, 10) || 0)
+  return { major: maj, minor: min, patch: pat, pre: preParts.join('-') }
+}
+
+function isNewerSemver(remote: string, current: string): boolean {
+  const r = parseSemver(remote)
+  const c = parseSemver(current)
+  if (r.major !== c.major) return r.major > c.major
+  if (r.minor !== c.minor) return r.minor > c.minor
+  if (r.patch !== c.patch) return r.patch > c.patch
+  if (c.pre && !r.pre) return true
+  if (!c.pre && r.pre) return false
+  if (c.pre && r.pre) return r.pre.localeCompare(c.pre, undefined, { numeric: true }) > 0
+  return false
+}
+
+function pickWindowsReleaseAsset(assets: GithubReleaseAsset[] | undefined): GithubReleaseAsset | null {
+  if (!Array.isArray(assets) || assets.length === 0) return null
+  const arch = process.arch === 'ia32' ? 'x86' : 'x64'
+  const lower = (a: GithubReleaseAsset) => a.name.toLowerCase()
+  return (
+    assets.find((a) => lower(a).endsWith('.exe') && lower(a).includes(arch) && lower(a).includes('setup')) ??
+    assets.find((a) => lower(a).endsWith('.exe') && lower(a).includes(arch)) ??
+    assets.find((a) => lower(a).endsWith('.exe')) ??
+    assets.find((a) => lower(a).endsWith('.zip') && lower(a).includes(arch)) ??
+    null
+  )
+}
+
+async function fetchLatestGithubRelease(channel: UpdateChannel): Promise<GithubReleaseInfo | null> {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'Goffice-Updater',
+  }
+  if (channel === 'stable') {
+    const resp = await fetch(`${GITHUB_RELEASES_API}/latest`, {
+      headers,
+      signal: AbortSignal.timeout(10_000),
+    })
+    if (resp.status === 404) return null
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+    const data = (await resp.json()) as GithubReleaseInfo
+    return data.draft ? null : data
+  }
+  const resp = await fetch(`${GITHUB_RELEASES_API}?per_page=15`, {
+    headers,
+    signal: AbortSignal.timeout(10_000),
+  })
+  if (resp.status === 404) return null
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+  const list = (await resp.json()) as GithubReleaseInfo[]
+  const valid = list.filter((r) => !r.draft && Boolean(r.tag_name))
+  if (valid.length === 0) return null
+  valid.sort((a, b) => {
+    const va = String(a.tag_name ?? '')
+    const vb = String(b.tag_name ?? '')
+    if (isNewerSemver(va, vb)) return -1
+    if (isNewerSemver(vb, va)) return 1
+    return 0
+  })
+  return valid[0] ?? null
+}
 
 /// Trusted HTTPS base URL baked into resources/app-update.yml. Manual download
 /// links are always rebuilt from this base rather than trusting URLs supplied
@@ -589,7 +675,288 @@ function initialState(version: string): UpdateUiState {
   }
 }
 
+// GitHub Releases self-updater state (used under Tauri v2 where electron-updater is inactive)
+let githubUpdaterActive = false
+let githubChannel: UpdateChannel = 'stable'
+let githubAutoCheckEnabled: () => boolean = () => true
+let githubSilentInstallEnabled: () => boolean = () => false
+let githubLatestVersion: string | null = null
+let githubReleaseUrl: string = DOWNLOAD_PAGE_URL
+let githubAsset: GithubReleaseAsset | null = null
+let githubDownloadedPath: string | null = null
+let githubDownloadInFlight = false
+let githubFailedAttempts = 0
+let githubPhase: UpdatePhase = 'available'
+let githubPercent = 0
+let githubQuitHookInstalled = false
+
+function pushGithubUiState(patch?: Partial<UpdateUiState>): void {
+  if (!githubLatestVersion) {
+    publishExternalUpdateState(null)
+    return
+  }
+  if (patch?.phase) githubPhase = patch.phase
+  if (patch?.percent !== undefined) githubPercent = patch.percent
+  publishExternalUpdateState({
+    ...initialState(githubLatestVersion),
+    phase: githubPhase,
+    percent: githubPercent,
+  })
+}
+
+function launchGithubInstaller(silent: boolean): boolean {
+  if (!githubDownloadedPath || !existsSync(githubDownloadedPath)) return false
+  const target = githubDownloadedPath
+  try {
+    if (target.toLowerCase().endsWith('.exe')) {
+      const args = silent ? ['/S'] : []
+      spawn(target, args, { detached: true, stdio: 'ignore' }).unref()
+    } else {
+      shell.showItemInFolder(target)
+    }
+    return true
+  } catch (err) {
+    log('failed to launch installer:', (err as Error)?.message ?? err)
+    return false
+  }
+}
+
+function scheduleGithubInstallOnQuit(): void {
+  if (githubQuitHookInstalled) return
+  githubQuitHookInstalled = true
+  app.once('before-quit', () => {
+    if (githubPhase === 'downloaded' && githubDownloadedPath) {
+      launchGithubInstaller(true)
+    }
+  })
+}
+
+async function downloadGithubUpdate(interactive: boolean): Promise<void> {
+  if (githubDownloadInFlight) return
+  if (githubPhase === 'downloaded' && githubDownloadedPath && existsSync(githubDownloadedPath)) {
+    if (interactive) {
+      await promptInstallDownloadedGithubUpdate()
+    }
+    return
+  }
+  if (!githubAsset) {
+    void shell.openExternal(githubReleaseUrl || DOWNLOAD_PAGE_URL)
+    return
+  }
+  const updatesDir = path.join(app.getPath('userData'), 'updates')
+  mkdirSync(updatesDir, { recursive: true })
+  const safeName = path.basename(githubAsset.name).replace(/[^\w.-]+/g, '_')
+  const finalPath = path.join(updatesDir, safeName)
+  const partPath = `${finalPath}.part`
+
+  githubDownloadInFlight = true
+  pushGithubUiState({ phase: 'downloading', percent: 0 })
+  try {
+    const resp = await fetch(githubAsset.browser_download_url, {
+      headers: { 'User-Agent': 'Goffice-Updater' },
+      redirect: 'follow',
+    })
+    if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`)
+    const total = Number(resp.headers.get('content-length') || githubAsset.size || 0)
+    const ws = createWriteStream(partPath)
+    let received = 0
+    let lastPct = -1
+    const reader = resp.body.getReader()
+    try {
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        if (value) {
+          ws.write(Buffer.from(value))
+          received += value.byteLength
+          if (total > 0) {
+            const pct = Math.min(99, Math.round((received / total) * 100))
+            if (pct !== lastPct) {
+              lastPct = pct
+              pushGithubUiState({ phase: 'downloading', percent: pct })
+            }
+          }
+        }
+      }
+      await new Promise<void>((resolve, reject) => {
+        ws.end(() => resolve())
+        ws.on('error', reject)
+      })
+    } catch (err) {
+      ws.destroy()
+      try {
+        unlinkSync(partPath)
+      } catch {}
+      throw err
+    }
+    try {
+      if (existsSync(finalPath)) unlinkSync(finalPath)
+    } catch {}
+    renameSync(partPath, finalPath)
+    githubDownloadedPath = finalPath
+    githubFailedAttempts = 0
+    pushGithubUiState({ phase: 'downloaded', percent: 100 })
+    if (githubSilentInstallEnabled()) {
+      scheduleGithubInstallOnQuit()
+    }
+    if (interactive) {
+      await promptInstallDownloadedGithubUpdate()
+    }
+  } catch (err) {
+    log('github download failed:', (err as Error)?.message ?? err)
+    githubFailedAttempts += 1
+    pushGithubUiState({
+      phase: githubFailedAttempts >= MANUAL_FALLBACK_AFTER ? 'manual' : 'error',
+    })
+    if (interactive) {
+      const lang = getUiLang()
+      const { response } = await dialog.showMessageBox({
+        type: 'warning',
+        title: tUpd(lang, 'updTitle'),
+        message: tUpd(lang, 'updFailed'),
+        detail: githubFailedAttempts >= MANUAL_FALLBACK_AFTER ? tUpd(lang, 'updManual') : undefined,
+        buttons: [tUpd(lang, 'updRetry'), tUpd(lang, 'updOpenDownload'), tUpd(lang, 'updLater')],
+        defaultId: 0,
+        cancelId: 2,
+      })
+      if (response === 0) {
+        githubDownloadInFlight = false
+        await downloadGithubUpdate(true)
+        return
+      }
+      if (response === 1) {
+        void shell.openExternal(githubReleaseUrl || DOWNLOAD_PAGE_URL)
+      }
+    }
+  } finally {
+    githubDownloadInFlight = false
+  }
+}
+
+async function promptInstallDownloadedGithubUpdate(): Promise<void> {
+  const lang = getUiLang()
+  const { response } = await dialog.showMessageBox({
+    type: 'info',
+    title: tUpd(lang, 'updTitle'),
+    message: `${tUpd(lang, 'updHeadline')} (v${githubLatestVersion ?? ''})`,
+    detail: tUpd(lang, 'updDesc'),
+    buttons: [tUpd(lang, 'updInstall'), tUpd(lang, 'updLater')],
+    defaultId: 0,
+    cancelId: 1,
+  })
+  if (response === 0 && launchGithubInstaller(false)) {
+    setImmediate(() => app.quit())
+  }
+}
+
+async function checkGithubRelease(interactive: boolean): Promise<void> {
+  const lang = getUiLang()
+  const currentVersion = app.getVersion()
+  try {
+    const release = await fetchLatestGithubRelease(githubChannel)
+    const remote = String(release?.tag_name ?? '').replace(/^v/i, '').trim()
+    if (!release || !remote || !isNewerSemver(remote, currentVersion)) {
+      if (interactive) {
+        await dialog.showMessageBox({
+          type: 'info',
+          title: tUpd(lang, 'updTitle'),
+          message: tUpd(lang, 'updUpToDate', { version: currentVersion }),
+          buttons: ['OK'],
+          defaultId: 0,
+          cancelId: 0,
+        })
+      }
+      return
+    }
+
+    const isSame = remote === githubLatestVersion
+    if (!isSame) {
+      githubLatestVersion = remote
+      githubReleaseUrl = release.html_url || DOWNLOAD_PAGE_URL
+      githubAsset = pickWindowsReleaseAsset(release.assets)
+      githubDownloadedPath = null
+      githubFailedAttempts = 0
+      githubPhase = 'available'
+      githubPercent = 0
+    }
+    pushGithubUiState()
+
+    if (!interactive) {
+      if (remote === dismissedVersion) return
+      if (githubSilentInstallEnabled() && githubAsset?.name.toLowerCase().endsWith('.exe')) {
+        void downloadGithubUpdate(false)
+        return
+      }
+    }
+
+    if (githubPhase === 'downloaded' && githubDownloadedPath && existsSync(githubDownloadedPath)) {
+      await promptInstallDownloadedGithubUpdate()
+      return
+    }
+
+    if (githubAsset) {
+      const { response } = await dialog.showMessageBox({
+        type: 'info',
+        title: tUpd(lang, 'updTitle'),
+        message: `${tUpd(lang, 'updHeadline')} · Goffice v${remote}`,
+        detail: tUpd(lang, 'updDesc'),
+        buttons: [tUpd(lang, 'updDownload'), tUpd(lang, 'updOpenDownload'), tUpd(lang, 'updLater')],
+        defaultId: 0,
+        cancelId: 2,
+      })
+      if (response === 0) {
+        await downloadGithubUpdate(true)
+      } else if (response === 1) {
+        void shell.openExternal(githubReleaseUrl)
+      } else {
+        dismissedVersion = remote
+      }
+    } else {
+      const { response } = await dialog.showMessageBox({
+        type: 'info',
+        title: tUpd(lang, 'updTitle'),
+        message: `${tUpd(lang, 'updHeadline')} · Goffice v${remote}`,
+        detail: tUpd(lang, 'updDesc'),
+        buttons: [tUpd(lang, 'updOpenDownload'), tUpd(lang, 'updLater')],
+        defaultId: 0,
+        cancelId: 1,
+      })
+      if (response === 0) {
+        void shell.openExternal(githubReleaseUrl)
+      } else {
+        dismissedVersion = remote
+      }
+    }
+  } catch (err) {
+    log('github release check failed:', (err as Error)?.message ?? err)
+    if (interactive) {
+      await dialog.showMessageBox({
+        type: 'warning',
+        title: tUpd(lang, 'updTitle'),
+        message: tUpd(lang, 'updCheckFailed'),
+        buttons: ['OK'],
+        defaultId: 0,
+        cancelId: 0,
+      })
+    }
+  }
+}
+
 export function applyUpdateChannel(channel: UpdateChannel): void {
+  githubChannel = channel
+  if (githubUpdaterActive) {
+    githubLatestVersion = null
+    githubAsset = null
+    githubDownloadedPath = null
+    githubFailedAttempts = 0
+    githubPhase = 'available'
+    githubPercent = 0
+    dismissedVersion = null
+    publishExternalUpdateState(null)
+    log('github channel switched:', channel)
+    void checkGithubRelease(false)
+    return
+  }
   if (!updaterActive) return
   resetDownloadFlow?.()
   // the user asked for this channel: it gets the card, not a quiet download
@@ -619,15 +986,8 @@ export async function checkForUpdatesNow(): Promise<void> {
       return
     }
     if (!updaterActive) {
-      const { response } = await dialog.showMessageBox({
-        type: 'info',
-        title: tUpd(lang, 'updTitle'),
-        message: tUpd(lang, 'updManual'),
-        buttons: ['OK', tUpd(lang, 'updOpenDownload')],
-        defaultId: 0,
-        cancelId: 0,
-      })
-      if (response === 1) void shell.openExternal(DOWNLOAD_PAGE_URL)
+      dismissedVersion = null
+      await checkGithubRelease(true)
       return
     }
     dismissedVersion = null
@@ -683,6 +1043,38 @@ export function initAutoUpdater(
     initFakeUpdate(getWindow, process.env.GENOFFICE_FAKE_UPDATE)
     return
   }
+  // Tauri v2 standalone / dev runtime (no Electron runtime): use GitHub Releases auto-updater
+  if (!process.versions.electron) {
+    githubUpdaterActive = true
+    githubChannel = initialChannel
+    githubAutoCheckEnabled = autoCheckEnabled
+    githubSilentInstallEnabled = silentInstallEnabled
+    setExternalOpenForUpdate(async () => {
+      if (!githubLatestVersion) return false
+      if (githubPhase === 'downloaded' && githubDownloadedPath && existsSync(githubDownloadedPath)) {
+        if (launchGithubInstaller(false)) {
+          setImmediate(() => app.quit())
+        }
+        return true
+      }
+      if (githubPhase === 'manual' || !githubAsset) {
+        void shell.openExternal(githubReleaseUrl || DOWNLOAD_PAGE_URL)
+        return true
+      }
+      if (!githubDownloadInFlight) {
+        void downloadGithubUpdate(true)
+      }
+      return true
+    })
+    const runBgCheck = (): void => {
+      if (!githubAutoCheckEnabled()) return
+      void checkGithubRelease(false)
+    }
+    setTimeout(runBgCheck, FIRST_CHECK_DELAY_MS)
+    setInterval(runBgCheck, RECHECK_INTERVAL_MS)
+    return
+  }
+
   // Unpacked runs have no app-update.yml and must not hit the CDN with a
   // dev version. Windows updates via NSIS (latest.yml), macOS via the zip
   // target + latest-mac.yml (Squirrel.Mac requires a signed, notarized app

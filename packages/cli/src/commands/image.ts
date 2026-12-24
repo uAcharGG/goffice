@@ -39,13 +39,13 @@ export const imageCommand: CommandDef = {
       value: 'ratio',
       description: '1:1 | 4:3 | 16:9 | 9:16 | 3:4 | 2:3 | 3:2 | auto',
     },
-    { name: 'size', value: 'size', description: 'auto | 0.5k | 1k | 2k | 3k | 4k (Genspark only)' },
+    { name: 'size', value: 'size', description: 'auto | 0.5k | 1k | 2k | 3k | 4k (Goffice only)' },
     {
       name: 'ref',
       value: 'images',
       description: 'reference or edit-target images (paths or URLs), comma-separated',
     },
-    { name: 'model', value: 'name', description: 'Genspark model override (e.g. fal-bria-rmbg)' },
+    { name: 'model', value: 'name', description: 'Goffice model override (e.g. fal-bria-rmbg)' },
     { name: 'force', description: 'overwrite an existing output file' },
   ],
   async run(args, ctx) {
@@ -110,7 +110,7 @@ export const imageCommand: CommandDef = {
     if (!r.url)
       throw new CliError(EXIT.app, r.error ?? 'image generation failed', undefined, {
         suggestion:
-          'retry once later; if it persists, check the Genspark login in the GenOffice app, configure a BYOK image provider under Settings (AI Media), or continue without generated images',
+          'retry once later; if it persists, check the Goffice login in the Goffice app, configure a BYOK image provider under Settings (AI Media), or continue without generated images',
       })
     const image = await loadImage(r.url)
     const ext = EXTS_BY_MIME[image.mime]?.[0] ?? 'png'
@@ -160,7 +160,7 @@ export async function loadGeneratedImage(url: string): Promise<{ bytes: Uint8Arr
   return { bytes: image.bytes, ext: EXTS_BY_MIME[image.mime]?.[0] ?? 'png' }
 }
 
-/** Genspark returns an https URL, BYOK providers a file:// in the app's generated-image store; fetchRemoteImage serves both. */
+/** Goffice returns an https URL, BYOK providers a file:// in the app's generated-image store; fetchRemoteImage serves both. */
 async function loadImage(url: string): Promise<{ bytes: Uint8Array; mime: string }> {
   const response = await fetchRemoteImage(url)
   if (!response?.ok) throw new CliError(EXIT.app, `could not download the generated image: ${url}`)

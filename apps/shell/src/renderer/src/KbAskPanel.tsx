@@ -1027,9 +1027,6 @@ export function KbAskPanel({
           {t('askNoSave')}
         </p>
       )}
-      {gskEmail === null && provider === 'genspark' && (
-        <p className="kb-ask-login">{t('askNeedsLogin')}</p>
-      )}
       {attachNotice && (
         <p className="kb-ask-notice" role="status">
           {attachNotice}

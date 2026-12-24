@@ -1450,7 +1450,7 @@ export const ms = {
   ribbonPasteFormatHtml: 'Format HTML',
   ribbonPasteFormatText: 'Teks Unicode Tanpa Format',
   ribbonPasteFormatPicture: 'Gambar (PNG)',
-  ribbonPasteFormatObject: 'Objek GenOffice Slides',
+  ribbonPasteFormatObject: 'Objek Goffice Slides',
   ribbonAnimPainter: 'Pelukis Animasi',
   ribbonAnimTrigger: 'Pencetus',
   ribbonAnimTriggerOnClickOf: 'Apabila Diklik',

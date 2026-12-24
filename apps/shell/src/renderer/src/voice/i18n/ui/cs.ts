@@ -15,11 +15,11 @@ export const cs = {
   micOffState: 'Mikrofon je vypnutý — kliknutím spustíte',
   noDocument: 'Není otevřený žádný dokument',
   fastNotReady:
-    'Rychlý model není nastavený. Přihlaste se do Genspark, nebo ho vyplňte v Nastavení \u203a Obecné \u203a Modely hlasového ovládání.',
+    'Rychlý model není nastavený. Přihlaste se do Goffice, nebo ho vyplňte v Nastavení \u203a Obecné \u203a Modely hlasového ovládání.',
   asrNotReady:
-    'Rozpoznávání řeči není nastavené, takže fungují jen psané příkazy. Přihlaste se do Genspark, nebo ho vyplňte v Nastavení \u203a Obecné \u203a Modely hlasového ovládání.',
+    'Rozpoznávání řeči není nastavené, takže fungují jen psané příkazy. Přihlaste se do Goffice, nebo ho vyplňte v Nastavení \u203a Obecné \u203a Modely hlasového ovládání.',
   ttsNotReady:
-    'Mluvené odpovědi nejsou nastavené, takže se odpovědi zobrazují jen jako text. Přihlaste se do Genspark, nebo je vyplňte v Nastavení \u203a Obecné \u203a Modely hlasového ovládání.',
+    'Mluvené odpovědi nejsou nastavené, takže se odpovědi zobrazují jen jako text. Přihlaste se do Goffice, nebo je vyplňte v Nastavení \u203a Obecné \u203a Modely hlasového ovládání.',
   micDenied: 'Přístup k mikrofonu byl zamítnut.',
   micMissing: 'Nebyl nalezen žádný mikrofon. Připojte jej a zkuste to znovu.',
   micBusy: 'Mikrofon se nepodařilo otevřít. Možná jej používá jiná aplikace.',
@@ -46,26 +46,26 @@ export const cs = {
   asr: 'Rozpoznávání řeči',
   tts: 'Mluvené odpovědi',
   fast: 'Rychlý model',
-  genspark: 'Genspark',
+  genspark: 'Goffice',
   main: 'Hlavní model',
   custom: 'Vlastní (kompatibilní s OpenAI)',
   voice: 'Hlas',
-  asrGenspark: 'Rozpoznává, už když mluvíte, přes váš účet Genspark.',
-  ttsGenspark: 'Hlasy přes váš účet Genspark.',
+  asrGenspark: 'Rozpoznává, už když mluvíte, přes váš účet Goffice.',
+  ttsGenspark: 'Hlasy přes váš účet Goffice.',
   fastGenspark:
-    'DeepSeek V4.1 Flash Ultra-fast přes váš účet Genspark. Rozumí každému příkazu a vybírá akci.',
+    'DeepSeek V4.1 Flash Ultra-fast přes váš účet Goffice. Rozumí každému příkazu a vybírá akci.',
   fastMain:
     'Používá model vybraný v části „Model AI“ (nyní: {model}). Musí podporovat volání nástrojů a obrazový vstup; pomalejší model zpomalí každý příkaz.',
   fastMainNone: 'V části „Model AI“ zatím není nastavený žádný model.',
   fastMainSignIn:
-    'Model vybraný v části „Model AI“ patří Gensparku. Přihlaste se do Genspark, nebo tam vyberte jiný model.',
+    'Model vybraný v části „Model AI“ patří Gensparku. Přihlaste se do Goffice, nebo tam vyberte jiný model.',
   asrUrlHint: 'Musí poskytovat /audio/transcriptions',
   ttsUrlHint: 'Musí poskytovat /audio/speech',
   fastUrlHint: 'Musí poskytovat /chat/completions s voláním nástrojů a obrazovým vstupem',
   signedOut:
-    'Nejste přihlášeni do Genspark. Přihlaste se a používejte Genspark pro všechny tři, nebo níže vyplňte vlastní poskytovatele.',
+    'Nejste přihlášeni do Goffice. Přihlaste se a používejte Goffice pro všechny tři, nebo níže vyplňte vlastní poskytovatele.',
   notSetUp: 'Nenastaveno',
-  needsSignIn: 'Přihlaste se do Genspark',
+  needsSignIn: 'Přihlaste se do Goffice',
   needs: 'Nenastaveno: {blocks}',
   prefsTitle: 'Předvolby hlasového ovládání',
   shortcut: 'Zkratka',

@@ -58,12 +58,12 @@ export interface VoiceModelChoice {
 
 export function chosenVoiceModels(
   settings: VoiceModelSettings,
-  signedIn: boolean,
+  _signedIn: boolean,
 ): VoiceModelChoice {
   return {
-    asr: settings.asr.provider ?? (signedIn ? 'genspark' : 'custom'),
-    tts: settings.tts.provider ?? (signedIn ? 'genspark' : 'custom'),
-    fast: settings.fast.provider ?? (signedIn ? 'genspark' : 'main'),
+    asr: settings.asr.provider === 'custom' ? 'custom' : 'custom',
+    tts: settings.tts.provider === 'custom' ? 'custom' : 'custom',
+    fast: settings.fast.provider === 'custom' ? 'custom' : 'main',
   }
 }
 

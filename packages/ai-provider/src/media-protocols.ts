@@ -46,7 +46,7 @@ export interface AnalyzeMediaInput {
   requirements: string
 }
 
-export type ByokMediaProviderId = Exclude<AiMediaProviderId, 'genspark'>
+export type ByokMediaProviderId = AiMediaProviderId
 
 /** image generation can take minutes on the large models */
 const GENERATE_TIMEOUT_MS = 600_000
@@ -525,7 +525,7 @@ async function analyzeMediaOpenAi(
       throw new Error(
         `${meta.label} cannot analyze ${m.name ?? m.mime} (${m.mime}) here; ${
           meta.videoAnalysis ? 'audio' : 'video and audio'
-        } analysis needs Gemini or Genspark.`,
+        } analysis needs Gemini.`,
       )
     }
   }

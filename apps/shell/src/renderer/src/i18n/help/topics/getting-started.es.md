@@ -1,6 +1,6 @@
 # Inicio rápido: la interfaz y lo esencial
 
-GenOffice es una suite ofimática que funciona por completo en su equipo: una ventana, una fila de pestañas, con seis editores: Docs (procesamiento de texto), Sheets (hojas de cálculo), Slides (presentaciones), PDF, Markdown y HTML. Los archivos son .docx / .xlsx / .pptx / .pdf reales, totalmente intercambiables con Word, Excel y PowerPoint. No necesita red.
+Goffice es una suite ofimática que funciona por completo en su equipo: una ventana, una fila de pestañas, con seis editores: Docs (procesamiento de texto), Sheets (hojas de cálculo), Slides (presentaciones), PDF, Markdown y HTML. Los archivos son .docx / .xlsx / .pptx / .pdf reales, totalmente intercambiables con Word, Excel y PowerPoint. No necesita red.
 
 ## Descripción de la interfaz
 
@@ -19,7 +19,7 @@ Sirve cualquiera de estas vías:
 
 - Haga clic en una tarjeta de creación rápida de la sección [Inicio rápido](help://getting-started) de **Inicio** (AI Docs, AI Sheets, AI Slides, …).
 - Menú **Archivo ▸ Nuevo**: Docs (⌘N/ctrl+N), Sheets, Slides, Markdown, HTML o PDF.
-- Arrastre un archivo a la ventana, o haga doble clic en él en el explorador de archivos (si GenOffice es la aplicación predeterminada).
+- Arrastre un archivo a la ventana, o haga doble clic en él en el explorador de archivos (si Goffice es la aplicación predeterminada).
 
 Un documento nuevo se abre sin título; el archivo en el disco solo se crea al guardarlo por primera vez.
 
@@ -53,7 +53,7 @@ Los atajos dentro de cada editor (copiar formato, buscar y reemplazar, operacion
 
 ## Los atajos Option+Comando
 
-Option+Comando es la capa que Word reserva para los saltos estructurados, y GenOffice la rellena igual. Docs se queda con la mayor parte; Sheets toma dos de las suyas propias para la paridad con Excel; un atajo funciona en todas partes.
+Option+Comando es la capa que Word reserva para los saltos estructurados, y Goffice la rellena igual. Docs se queda con la mayor parte; Sheets toma dos de las suyas propias para la paridad con Excel; un atajo funciona en todas partes.
 
 **Docs**
 
@@ -82,7 +82,7 @@ Fíjate en que **⌥⌘0 significa Normal en Docs y Bordes externos en Sheets**.
 
 **Todos los editores**: **⌥⌘R / Ctrl+F1** contrae la cinta de opciones, tal como se ha descrito arriba.
 
-Eso deja ⌥⌘D libre para que GenOffice lo use en macOS si algún comando futuro lo necesita.
+Eso deja ⌥⌘D libre para que Goffice lo use en macOS si algún comando futuro lo necesita.
 
 ## Adónde ir después
 

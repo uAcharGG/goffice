@@ -20,6 +20,7 @@ const api: MarkdownApi = {
   consumePending: () => ipcRenderer.invoke(MARKDOWN_CHANNELS.consumePending),
   openSourcePath: (path: string, opts?: { page?: number }) =>
     ipcRenderer.invoke('home:open-path', path, opts),
+  openFile: () => ipcRenderer.invoke('home:browse'),
   resolveWikiLinks: (request) => ipcRenderer.invoke(MARKDOWN_CHANNELS.resolveWikiLinks, request),
   rememberWikiFragment: (path, fragment) =>
     ipcRenderer.invoke(MARKDOWN_CHANNELS.rememberWikiFragment, path, fragment),

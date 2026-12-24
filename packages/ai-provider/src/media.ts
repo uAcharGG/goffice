@@ -23,20 +23,6 @@ export const DEEPSEEK_MEDIA_BASE_URL = 'https://api.deepseek.com/v1'
 // models in step with the chat catalog in providers.ts.
 export const AI_MEDIA_PROVIDERS: AiMediaProviderMeta[] = [
   {
-    id: 'genspark',
-    label: 'Genspark',
-    description: 'Image generation, media analysis and search through your Genspark sign-in',
-    keyPlaceholder: 'Not required - sign in to Genspark',
-    defaultBaseUrl: '',
-    imageProtocol: 'openai-images',
-    imageModels: [],
-    defaultImageModel: '',
-    analysisProtocol: 'openai-chat',
-    analysisModels: [],
-    defaultAnalysisModel: '',
-    videoAnalysis: true,
-  },
-  {
     id: 'openai',
     label: 'OpenAI',
     description: 'GPT Image for generation and editing; GPT chat models for image analysis',
@@ -314,9 +300,9 @@ export function defaultAiMediaSettings(): AiMediaSettings {
     }
   }
   return {
-    imageProvider: 'genspark',
-    analysisProvider: 'genspark',
-    videoAnalysisProvider: 'genspark',
+    imageProvider: 'openai',
+    analysisProvider: 'openai',
+    videoAnalysisProvider: 'gemini',
     providers,
   }
 }
@@ -359,13 +345,26 @@ export function resolveAiMediaSettings(
           : {}),
     }
   }
+  const validMedia = (
+    id: unknown,
+    fallback: AiMediaProviderId,
+  ): AiMediaProviderId =>
+    typeof id === 'string' && AI_MEDIA_PROVIDERS.some((m) => m.id === id)
+      ? (id as AiMediaProviderId)
+      : fallback
   const legacy = stored.provider
-  const analysisProvider = stored.analysisProvider ?? legacy ?? defaults.analysisProvider
+  const analysisProvider = validMedia(
+    stored.analysisProvider ?? legacy,
+    defaults.analysisProvider,
+  )
   return {
-    imageProvider: stored.imageProvider ?? legacy ?? defaults.imageProvider,
+    imageProvider: validMedia(stored.imageProvider ?? legacy, defaults.imageProvider),
     analysisProvider,
     // a pre-split file used one vendor for all media analysis
-    videoAnalysisProvider: stored.videoAnalysisProvider ?? analysisProvider,
+    videoAnalysisProvider: validMedia(
+      stored.videoAnalysisProvider ?? analysisProvider,
+      defaults.videoAnalysisProvider,
+    ),
     providers,
   }
 }
@@ -390,29 +389,29 @@ export function mediaConfigUsable(
 export function activeMediaProvider(
   settings: Pick<AiSettings, 'media'>,
   capability: MediaCapability,
-): AiMediaProviderId {
+): AiMediaProviderId | null {
   const media = settings.media
-  if (!media) return 'genspark'
+  if (!media) return null
   const id =
     capability === 'image'
       ? media.imageProvider
       : capability === 'video'
         ? media.videoAnalysisProvider
         : media.analysisProvider
-  if (!id || id === 'genspark') return 'genspark'
+  if (!id) return null
   const meta = getMediaProviderMeta(id)
-  if (!meta || !providerHasCapability(meta, capability)) return 'genspark'
-  if (!mediaConfigUsable(meta, media.providers?.[id])) return 'genspark'
+  if (!meta || !providerHasCapability(meta, capability)) return null
+  if (!mediaConfigUsable(meta, media.providers?.[id])) return null
   return id
 }
 
-/** the active BYOK config for one capability, or null when it runs through Genspark */
+/** the active BYOK config for one capability, or null when unconfigured */
 export function activeMediaConfig(
   settings: Pick<AiSettings, 'media'>,
   capability: MediaCapability,
-): { provider: Exclude<AiMediaProviderId, 'genspark'>; config: AiMediaProviderConfig } | null {
+): { provider: AiMediaProviderId; config: AiMediaProviderConfig } | null {
   const provider = activeMediaProvider(settings, capability)
-  if (provider === 'genspark') return null
+  if (!provider) return null
   return { provider, config: settings.media!.providers[provider] }
 }
 
@@ -430,13 +429,12 @@ function byokModel(
 
 function capabilityAvailable(
   settings: Pick<AiSettings, 'media' | 'gskToolsEnabled'> | null | undefined,
-  gskLoggedIn: boolean,
+  _gskLoggedIn: boolean,
   capability: MediaCapability,
 ): boolean {
-  if (!settings) return gskLoggedIn
+  if (!settings) return false
   const model = byokModel(settings, capability)
-  if (model !== null) return model !== ''
-  return gskLoggedIn && settings.gskToolsEnabled !== false
+  return model !== null && model !== ''
 }
 
 /** live predicate for the generate_image tool: BYOK image model configured, or gsk login + cloud tools on */

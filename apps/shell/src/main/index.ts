@@ -31,6 +31,7 @@ import {
 } from 'electron'
 import type { MenuItemConstructorOptions, NativeImage, Rectangle, WebContents } from 'electron'
 import { atomicCopyFile, atomicWriteFile } from './atomic-write'
+import { resolveWindowIcon } from './app-icon'
 import { openTrash } from './trash'
 import { registerAiNamingIpc } from './ai-naming-service'
 import { tabStripOverlay } from './title-bar-overlay'
@@ -105,6 +106,7 @@ import {
   windowMenuTemplate,
   aboutMenuItem,
   checkUpdatesMenuItem,
+  setAboutInvoker,
   setSettingsInvoker,
   setUpdateCheckInvoker,
   settingsMenuItem,
@@ -490,7 +492,7 @@ import { holdUpdateWindow } from './update-window'
 import { isUpdateChannel, type UpdateChannel } from '../shared/update-api'
 
 /**
- * GenOffice unified shell: ONE Electron app, ONE BrowserWindow, hosting the
+ * Goffice unified shell: ONE Electron app, ONE BrowserWindow, hosting the
  * docs and sheets modules as WebContentsView tabs behind a WPS-style tab
  * strip. The shell owns the lifecycle — single-instance lock, file-
  * association routing by extension, and per-active-tab menu switching.
@@ -511,22 +513,22 @@ for (const stream of [process.stdout, process.stderr]) {
 
 // ANY unpacked run (`npm run shell`, `npm run dev`, `npx electron .`) must not
 // share the installed app's userData or single-instance lock — otherwise a dev
-// run silently quits and forwards its argv to the running installed GenOffice.
+// run silently quits and forwards its argv to the running installed Goffice.
 // GENOFFICE_USER_DATA: test drivers point this at a scratch dir so an
 // automated instance can run alongside the dev instance (separate lock).
 if (!app.isPackaged) {
   if (process.env.GENOFFICE_USER_DATA) {
     app.setPath('userData', process.env.GENOFFICE_USER_DATA)
   } else {
-    // The dev profile used to live in "GenOffice Dev"; the space breaks
+    // The dev profile used to live in "Goffice Dev"; the space breaks
     // unquoted shell expansions, rsync targets and .desktop Exec= lines, and
-    // XDG config entries are single tokens (genoffice#1817). "GenOffice-Dev" keeps the
-    // family naming of the packaged profile ("GenOffice"). The old directory
+    // XDG config entries are single tokens (genoffice#1817). "Goffice-Dev" keeps the
+    // family naming of the packaged profile ("Goffice"). The old directory
     // moves once — it sits on the same volume as appData, so the rename is
     // atomic, and a concurrent dev instance keeps its open file handles.
     const appData = app.getPath('appData')
-    const devDir = join(appData, 'GenOffice-Dev')
-    const oldDevDir = join(appData, 'GenOffice Dev')
+    const devDir = join(appData, 'Goffice-Dev')
+    const oldDevDir = join(appData, 'Goffice Dev')
     let userData = devDir
     if (existsSync(oldDevDir) && !existsSync(devDir)) {
       try {
@@ -553,7 +555,7 @@ if (headlessArgv.kind !== 'none') {
   app.dock?.hide()
 }
 
-// The product rename from "AI Office" to GenOffice changed the userData path; migrate old user data once
+// The product rename from "AI Office" to Goffice changed the userData path; migrate old user data once
 if (app.isPackaged) {
   const oldDir = join(app.getPath('appData'), 'AI Office')
   const newDir = app.getPath('userData')
@@ -879,29 +881,7 @@ function persistAnalyticsPreference(enabled: boolean): boolean {
 }
 
 function initAnalytics(): void {
-  try {
-    let clientState: ReturnType<typeof ensureAnalyticsClientState> | null = null
-    const getClientState = () => (clientState ??= ensureAnalyticsClientState(APP_SETTINGS_PATH()))
-    analytics = createAnalytics({
-      keys: resolveAnalyticsKeys(),
-      getClientId: () => getClientState().clientId,
-      isEnabled: analyticsEnabled,
-      shouldTrackFirstLaunch: () => getClientState().firstLaunchPending,
-      onFirstLaunchSent: () => markAnalyticsFirstLaunchSent(APP_SETTINGS_PATH()),
-      // Country-only approximation from OS regional settings. This avoids an
-      // IP lookup while populating GA4's built-in Country dimension.
-      getCountryCode: () => app.getLocaleCountryCode(),
-      // evaluated per event: ui_lang follows live language switches
-      baseParams: () => ({
-        app_version: app.getVersion(),
-        platform: process.platform,
-        os_version: process.getSystemVersion(),
-        ui_lang: currentLang(),
-      }),
-    })
-  } catch {
-    // analytics must never block startup
-  }
+  analytics = { active: false, track: () => {} }
 }
 
 function voiceControlEnabled(): boolean {
@@ -953,7 +933,7 @@ let cachedGithubStars: number | null = null
 async function fetchGithubStars(): Promise<number | null> {
   if (cachedGithubStars !== null) return cachedGithubStars
   try {
-    const response = await fetch('https://api.github.com/repos/genspark-ai/genoffice', {
+    const response = await fetch('https://api.github.com/repos/uAcharGG/goffice', {
       headers: { Accept: 'application/vnd.github+json' },
       signal: AbortSignal.timeout(5000),
     })
@@ -1003,7 +983,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '“{title}” 意外关闭（{reason}）。很大的文档可能需要比这台电脑剩余更多的内存。可以重新打开再试，或关闭它。诊断信息已记录。', // public-hygiene: allow
     rendererGoneTaskLimit:
-      '“{title}” 意外关闭（{reason}）。系统拒绝为 GenOffice 启动新线程，因为已达到任务数上限 {limit}。这个上限由系统或启动 GenOffice 的程序设置（cgroup pids.max / systemd TasksMax），并不是内存不足。在调高上限或关闭其他文档之前，重新打开还会失败。诊断信息已记录。', // public-hygiene: allow
+      '“{title}” 意外关闭（{reason}）。系统拒绝为 Goffice 启动新线程，因为已达到任务数上限 {limit}。这个上限由系统或启动 Goffice 的程序设置（cgroup pids.max / systemd TasksMax），并不是内存不足。在调高上限或关闭其他文档之前，重新打开还会失败。诊断信息已记录。', // public-hygiene: allow
     rendererGoneReopen: '重新打开',
     errFolderRootUnusable: '无法读取所选文件夹',
     menuFile: '文件',
@@ -1137,7 +1117,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '“{title}” closed unexpectedly ({reason}). A very large document can need more memory than this computer has free. Reopen it to try again, or close it. Diagnostics have been recorded.',
     rendererGoneTaskLimit:
-      '“{title}” closed unexpectedly ({reason}). The system refused to start new threads for GenOffice because a task limit of {limit} was reached. This limit is set on the system or by the program that launched GenOffice (cgroup pids.max / systemd TasksMax); the computer is not short of memory. Reopening will fail again until the limit is raised or other documents are closed. Diagnostics have been recorded.',
+      '“{title}” closed unexpectedly ({reason}). The system refused to start new threads for Goffice because a task limit of {limit} was reached. This limit is set on the system or by the program that launched Goffice (cgroup pids.max / systemd TasksMax); the computer is not short of memory. Reopening will fail again until the limit is raised or other documents are closed. Diagnostics have been recorded.',
     rendererGoneReopen: 'Reopen',
     errFolderRootUnusable: 'The selected folder cannot be read',
     menuFile: 'File',
@@ -1281,7 +1261,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '“{title}” đã đóng đột ngột ({reason}). Một tài liệu rất lớn có thể cần nhiều bộ nhớ hơn mức máy tính này còn trống. Hãy mở lại để thử lần nữa hoặc đóng nó. Thông tin chẩn đoán đã được ghi lại.',
     rendererGoneTaskLimit:
-      '“{title}” đã đóng đột ngột ({reason}). Hệ thống từ chối khởi tạo luồng mới cho GenOffice vì đã chạm giới hạn {limit} tác vụ. Giới hạn này do hệ thống hoặc chương trình khởi chạy GenOffice đặt ra (cgroup pids.max / systemd TasksMax); máy tính không thiếu bộ nhớ. Mở lại sẽ tiếp tục thất bại cho đến khi nâng giới hạn hoặc đóng các tài liệu khác. Thông tin chẩn đoán đã được ghi lại.',
+      '“{title}” đã đóng đột ngột ({reason}). Hệ thống từ chối khởi tạo luồng mới cho Goffice vì đã chạm giới hạn {limit} tác vụ. Giới hạn này do hệ thống hoặc chương trình khởi chạy Goffice đặt ra (cgroup pids.max / systemd TasksMax); máy tính không thiếu bộ nhớ. Mở lại sẽ tiếp tục thất bại cho đến khi nâng giới hạn hoặc đóng các tài liệu khác. Thông tin chẩn đoán đã được ghi lại.',
     rendererGoneReopen: 'Mở lại',
     errFolderRootUnusable: 'Không thể đọc thư mục đã chọn',
     menuFile: 'Tệp',
@@ -1425,7 +1405,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '“{title}” beklenmedik şekilde kapandı ({reason}). Çok büyük bir belge, bu bilgisayarın boş belleğinden fazlasına ihtiyaç duyabilir. Yeniden denemek için tekrar açın veya kapatın. Tanılama bilgileri kaydedildi.',
     rendererGoneTaskLimit:
-      '“{title}” beklenmedik şekilde kapandı ({reason}). {limit} görevlik sınıra ulaşıldığı için sistem GenOffice için yeni iş parçacığı başlatmayı reddetti. Bu sınırı sistem veya GenOffice’i başlatan program belirler (cgroup pids.max / systemd TasksMax); bilgisayarın belleği yetersiz değil. Sınır yükseltilene veya başka belgeler kapatılana kadar yeniden açmak yine başarısız olur. Tanılama bilgileri kaydedildi.',
+      '“{title}” beklenmedik şekilde kapandı ({reason}). {limit} görevlik sınıra ulaşıldığı için sistem Goffice için yeni iş parçacığı başlatmayı reddetti. Bu sınırı sistem veya Goffice’i başlatan program belirler (cgroup pids.max / systemd TasksMax); bilgisayarın belleği yetersiz değil. Sınır yükseltilene veya başka belgeler kapatılana kadar yeniden açmak yine başarısız olur. Tanılama bilgileri kaydedildi.',
     rendererGoneReopen: 'Yeniden Aç',
     errFolderRootUnusable: 'Seçilen klasör okunamıyor',
     menuFile: 'Dosya',
@@ -1568,7 +1548,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '„{title}” váratlanul bezárult ({reason}). Egy nagyon nagy dokumentumnak több memória kellhet, mint amennyi ezen a gépen szabad. Nyissa meg újra, vagy zárja be. A diagnosztikai adatok rögzítve.',
     rendererGoneTaskLimit:
-      '„{title}” váratlanul bezárult ({reason}). A rendszer nem engedett új szálakat indítani a GenOffice számára, mert elérte a {limit} feladatos korlátot. Ezt a korlátot a rendszer vagy a GenOffice-t indító program állítja be (cgroup pids.max / systemd TasksMax); a gépen nem a memória fogyott el. Az újranyitás mindaddig sikertelen lesz, amíg a korlátot meg nem emelik, vagy más dokumentumokat be nem zárnak. A diagnosztikai adatok rögzítve.',
+      '„{title}” váratlanul bezárult ({reason}). A rendszer nem engedett új szálakat indítani a Goffice számára, mert elérte a {limit} feladatos korlátot. Ezt a korlátot a rendszer vagy a Goffice-t indító program állítja be (cgroup pids.max / systemd TasksMax); a gépen nem a memória fogyott el. Az újranyitás mindaddig sikertelen lesz, amíg a korlátot meg nem emelik, vagy más dokumentumokat be nem zárnak. A diagnosztikai adatok rögzítve.',
     rendererGoneReopen: 'Újranyitás',
     errFolderRootUnusable: 'A kijelölt mappa nem olvasható',
     menuFile: 'Fájl',
@@ -1712,7 +1692,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '「{title}」が予期せず閉じました（{reason}）。非常に大きなドキュメントは、このコンピューターの空きメモリより多くを必要とする場合があります。もう一度開くか、閉じてください。診断情報を記録しました。',
     rendererGoneTaskLimit:
-      '「{title}」が予期せず閉じました（{reason}）。タスク数の上限 {limit} に達したため、システムが GenOffice の新しいスレッドの開始を拒否しました。この上限はシステムまたは GenOffice を起動したプログラムが設定したもので（cgroup pids.max / systemd TasksMax）、メモリ不足ではありません。上限を引き上げるか他のドキュメントを閉じるまで、開き直しても再び失敗します。診断情報を記録しました。',
+      '「{title}」が予期せず閉じました（{reason}）。タスク数の上限 {limit} に達したため、システムが Goffice の新しいスレッドの開始を拒否しました。この上限はシステムまたは Goffice を起動したプログラムが設定したもので（cgroup pids.max / systemd TasksMax）、メモリ不足ではありません。上限を引き上げるか他のドキュメントを閉じるまで、開き直しても再び失敗します。診断情報を記録しました。',
     rendererGoneReopen: 'もう一度開く',
     errFolderRootUnusable: '選択したフォルダーを読み取れません',
     menuFile: 'ファイル',
@@ -1856,7 +1836,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '“{title}” 문서가 예기치 않게 닫혔습니다({reason}). 매우 큰 문서는 이 컴퓨터의 여유 메모리보다 많은 메모리가 필요할 수 있습니다. 다시 열어 시도하거나 닫으세요. 진단 정보가 기록되었습니다.',
     rendererGoneTaskLimit:
-      '“{title}” 문서가 예기치 않게 닫혔습니다({reason}). 작업 수 제한 {limit}에 도달하여 시스템이 GenOffice의 새 스레드 시작을 거부했습니다. 이 제한은 시스템 또는 GenOffice를 실행한 프로그램이 설정한 것이며(cgroup pids.max / systemd TasksMax), 메모리가 부족한 것이 아닙니다. 제한을 높이거나 다른 문서를 닫기 전에는 다시 열어도 또 실패합니다. 진단 정보가 기록되었습니다.',
+      '“{title}” 문서가 예기치 않게 닫혔습니다({reason}). 작업 수 제한 {limit}에 도달하여 시스템이 Goffice의 새 스레드 시작을 거부했습니다. 이 제한은 시스템 또는 Goffice를 실행한 프로그램이 설정한 것이며(cgroup pids.max / systemd TasksMax), 메모리가 부족한 것이 아닙니다. 제한을 높이거나 다른 문서를 닫기 전에는 다시 열어도 또 실패합니다. 진단 정보가 기록되었습니다.',
     rendererGoneReopen: '다시 열기',
     errFolderRootUnusable: '선택한 폴더를 읽을 수 없습니다',
     menuFile: '파일',
@@ -1999,7 +1979,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '« {title} » s’est fermé de façon inattendue ({reason}). Un très gros document peut demander plus de mémoire que cet ordinateur n’en a de libre. Rouvrez-le pour réessayer, ou fermez-le. Les diagnostics ont été enregistrés.',
     rendererGoneTaskLimit:
-      '« {title} » s’est fermé de façon inattendue ({reason}). Le système a refusé de démarrer de nouveaux threads pour GenOffice, car la limite de {limit} tâches a été atteinte. Cette limite est fixée par le système ou par le programme qui a lancé GenOffice (cgroup pids.max / systemd TasksMax) ; l’ordinateur ne manque pas de mémoire. La réouverture échouera de nouveau tant que la limite n’aura pas été relevée ou que d’autres documents n’auront pas été fermés. Les diagnostics ont été enregistrés.',
+      '« {title} » s’est fermé de façon inattendue ({reason}). Le système a refusé de démarrer de nouveaux threads pour Goffice, car la limite de {limit} tâches a été atteinte. Cette limite est fixée par le système ou par le programme qui a lancé Goffice (cgroup pids.max / systemd TasksMax) ; l’ordinateur ne manque pas de mémoire. La réouverture échouera de nouveau tant que la limite n’aura pas été relevée ou que d’autres documents n’auront pas été fermés. Les diagnostics ont été enregistrés.',
     rendererGoneReopen: 'Rouvrir',
     errFolderRootUnusable: 'Le dossier sélectionné ne peut pas être lu',
     menuFile: 'Fichier',
@@ -2144,7 +2124,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '„{title}“ wurde unerwartet geschlossen ({reason}). Ein sehr großes Dokument kann mehr Speicher brauchen, als dieser Computer frei hat. Öffnen Sie es erneut oder schließen Sie es. Diagnosedaten wurden gespeichert.',
     rendererGoneTaskLimit:
-      '„{title}“ wurde unerwartet geschlossen ({reason}). Das System hat GenOffice keine neuen Threads mehr starten lassen, weil das Limit von {limit} Tasks erreicht war. Dieses Limit wird vom System oder von dem Programm gesetzt, das GenOffice gestartet hat (cgroup pids.max / systemd TasksMax); dem Computer fehlt kein Speicher. Erneutes Öffnen schlägt wieder fehl, bis das Limit angehoben wird oder andere Dokumente geschlossen werden. Diagnosedaten wurden gespeichert.',
+      '„{title}“ wurde unerwartet geschlossen ({reason}). Das System hat Goffice keine neuen Threads mehr starten lassen, weil das Limit von {limit} Tasks erreicht war. Dieses Limit wird vom System oder von dem Programm gesetzt, das Goffice gestartet hat (cgroup pids.max / systemd TasksMax); dem Computer fehlt kein Speicher. Erneutes Öffnen schlägt wieder fehl, bis das Limit angehoben wird oder andere Dokumente geschlossen werden. Diagnosedaten wurden gespeichert.',
     rendererGoneReopen: 'Erneut öffnen',
     errFolderRootUnusable: 'Der ausgewählte Ordner kann nicht gelesen werden',
     menuFile: 'Datei',
@@ -2290,7 +2270,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '«{title}» se cerró inesperadamente ({reason}). Un documento muy grande puede necesitar más memoria de la que este equipo tiene libre. Vuelve a abrirlo para intentarlo de nuevo o ciérralo. Se registraron los diagnósticos.',
     rendererGoneTaskLimit:
-      '«{title}» se cerró inesperadamente ({reason}). El sistema se negó a iniciar nuevos hilos para GenOffice porque se alcanzó el límite de {limit} tareas. Este límite lo fija el sistema o el programa que inició GenOffice (cgroup pids.max / systemd TasksMax); al equipo no le falta memoria. Volver a abrirlo fallará de nuevo hasta que se suba el límite o se cierren otros documentos. Se registraron los diagnósticos.',
+      '«{title}» se cerró inesperadamente ({reason}). El sistema se negó a iniciar nuevos hilos para Goffice porque se alcanzó el límite de {limit} tareas. Este límite lo fija el sistema o el programa que inició Goffice (cgroup pids.max / systemd TasksMax); al equipo no le falta memoria. Volver a abrirlo fallará de nuevo hasta que se suba el límite o se cierren otros documentos. Se registraron los diagnósticos.',
     rendererGoneReopen: 'Volver a abrir',
     errFolderRootUnusable: 'No se puede leer la carpeta seleccionada',
     menuFile: 'Archivo',
@@ -2435,7 +2415,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '“{title}” ปิดลงโดยไม่คาดคิด ({reason}) เอกสารที่ใหญ่มากอาจต้องใช้หน่วยความจำมากกว่าที่คอมพิวเตอร์เครื่องนี้มีว่าง เปิดใหม่เพื่อลองอีกครั้ง หรือปิดเอกสาร บันทึกข้อมูลวินิจฉัยไว้แล้ว',
     rendererGoneTaskLimit:
-      '“{title}” ปิดลงโดยไม่คาดคิด ({reason}) ระบบปฏิเสธการเริ่มเธรดใหม่ให้ GenOffice เพราะถึงขีดจำกัดจำนวนงาน {limit} แล้ว ขีดจำกัดนี้กำหนดโดยระบบหรือโปรแกรมที่เปิด GenOffice (cgroup pids.max / systemd TasksMax) ไม่ใช่เพราะหน่วยความจำไม่พอ การเปิดใหม่จะล้มเหลวอีกจนกว่าจะเพิ่มขีดจำกัดหรือปิดเอกสารอื่น บันทึกข้อมูลวินิจฉัยไว้แล้ว',
+      '“{title}” ปิดลงโดยไม่คาดคิด ({reason}) ระบบปฏิเสธการเริ่มเธรดใหม่ให้ Goffice เพราะถึงขีดจำกัดจำนวนงาน {limit} แล้ว ขีดจำกัดนี้กำหนดโดยระบบหรือโปรแกรมที่เปิด Goffice (cgroup pids.max / systemd TasksMax) ไม่ใช่เพราะหน่วยความจำไม่พอ การเปิดใหม่จะล้มเหลวอีกจนกว่าจะเพิ่มขีดจำกัดหรือปิดเอกสารอื่น บันทึกข้อมูลวินิจฉัยไว้แล้ว',
     rendererGoneReopen: 'เปิดใหม่',
     errFolderRootUnusable: 'ไม่สามารถอ่านโฟลเดอร์ที่เลือกได้',
     menuFile: 'ไฟล์',
@@ -2576,7 +2556,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '“{title}” tertutup tiba-tiba ({reason}). Dokumen yang sangat besar bisa membutuhkan memori lebih banyak daripada yang masih kosong di komputer ini. Buka ulang untuk mencoba lagi, atau tutup. Diagnostik sudah dicatat.',
     rendererGoneTaskLimit:
-      '“{title}” tertutup tiba-tiba ({reason}). Sistem menolak memulai thread baru untuk GenOffice karena batas {limit} tugas sudah tercapai. Batas ini ditetapkan oleh sistem atau oleh program yang menjalankan GenOffice (cgroup pids.max / systemd TasksMax); komputer tidak kekurangan memori. Membuka ulang akan gagal lagi sampai batas dinaikkan atau dokumen lain ditutup. Diagnostik sudah dicatat.',
+      '“{title}” tertutup tiba-tiba ({reason}). Sistem menolak memulai thread baru untuk Goffice karena batas {limit} tugas sudah tercapai. Batas ini ditetapkan oleh sistem atau oleh program yang menjalankan Goffice (cgroup pids.max / systemd TasksMax); komputer tidak kekurangan memori. Membuka ulang akan gagal lagi sampai batas dinaikkan atau dokumen lain ditutup. Diagnostik sudah dicatat.',
     rendererGoneReopen: 'Buka Ulang',
     errFolderRootUnusable: 'Folder yang dipilih tidak dapat dibaca',
     menuFile: 'File',
@@ -2721,7 +2701,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '«{title}» неожиданно закрылся ({reason}). Очень большому документу может требоваться больше памяти, чем свободно на этом компьютере. Откройте его снова или закройте. Диагностика записана.',
     rendererGoneTaskLimit:
-      '«{title}» неожиданно закрылся ({reason}). Система отказалась запускать новые потоки для GenOffice, потому что достигнут лимит в {limit} задач. Этот лимит задан системой или программой, запустившей GenOffice (cgroup pids.max / systemd TasksMax); памяти на компьютере достаточно. Повторное открытие снова завершится ошибкой, пока лимит не будет увеличен или не будут закрыты другие документы. Диагностика записана.',
+      '«{title}» неожиданно закрылся ({reason}). Система отказалась запускать новые потоки для Goffice, потому что достигнут лимит в {limit} задач. Этот лимит задан системой или программой, запустившей Goffice (cgroup pids.max / systemd TasksMax); памяти на компьютере достаточно. Повторное открытие снова завершится ошибкой, пока лимит не будет увеличен или не будут закрыты другие документы. Диагностика записана.',
     rendererGoneReopen: 'Открыть снова',
     errFolderRootUnusable: 'Не удалось прочитать выбранную папку',
     menuFile: 'Файл',
@@ -2866,7 +2846,7 @@ const tMain = createI18n({
     rendererGoneBody:
       'أُغلق «{title}» بشكل غير متوقع ({reason}). قد يحتاج المستند الكبير جدًا إلى ذاكرة أكثر مما هو متاح على هذا الكمبيوتر. أعد فتحه للمحاولة مجددًا أو أغلقه. تم تسجيل معلومات التشخيص.',
     rendererGoneTaskLimit:
-      'أُغلق «{title}» بشكل غير متوقع ({reason}). رفض النظام بدء خيوط جديدة لـ GenOffice لأن حد المهام البالغ {limit} قد بُلغ. هذا الحد يضبطه النظام أو البرنامج الذي شغّل GenOffice (cgroup pids.max / systemd TasksMax)، وليس السبب نقصًا في الذاكرة. ستفشل إعادة الفتح مجددًا إلى أن يُرفع الحد أو تُغلق مستندات أخرى. تم تسجيل معلومات التشخيص.',
+      'أُغلق «{title}» بشكل غير متوقع ({reason}). رفض النظام بدء خيوط جديدة لـ Goffice لأن حد المهام البالغ {limit} قد بُلغ. هذا الحد يضبطه النظام أو البرنامج الذي شغّل Goffice (cgroup pids.max / systemd TasksMax)، وليس السبب نقصًا في الذاكرة. ستفشل إعادة الفتح مجددًا إلى أن يُرفع الحد أو تُغلق مستندات أخرى. تم تسجيل معلومات التشخيص.',
     rendererGoneReopen: 'إعادة الفتح',
     errFolderRootUnusable: 'لا يمكن قراءة المجلد المحدد',
     menuFile: 'ملف',
@@ -3007,7 +2987,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '“{title}” fechou inesperadamente ({reason}). Um documento muito grande pode precisar de mais memória do que este computador tem livre. Reabra-o para tentar de novo ou feche-o. Os diagnósticos foram registrados.',
     rendererGoneTaskLimit:
-      '“{title}” fechou inesperadamente ({reason}). O sistema se recusou a iniciar novas threads para o GenOffice porque o limite de {limit} tarefas foi atingido. Esse limite é definido pelo sistema ou pelo programa que iniciou o GenOffice (cgroup pids.max / systemd TasksMax); não falta memória no computador. Reabrir vai falhar de novo até que o limite seja aumentado ou outros documentos sejam fechados. Os diagnósticos foram registrados.',
+      '“{title}” fechou inesperadamente ({reason}). O sistema se recusou a iniciar novas threads para o Goffice porque o limite de {limit} tarefas foi atingido. Esse limite é definido pelo sistema ou pelo programa que iniciou o Goffice (cgroup pids.max / systemd TasksMax); não falta memória no computador. Reabrir vai falhar de novo até que o limite seja aumentado ou outros documentos sejam fechados. Os diagnósticos foram registrados.',
     rendererGoneReopen: 'Reabrir',
     errFolderRootUnusable: 'Não é possível ler a pasta selecionada',
     menuFile: 'Arquivo',
@@ -3152,7 +3132,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '«{title}» si è chiuso inaspettatamente ({reason}). Un documento molto grande può richiedere più memoria di quella libera su questo computer. Riaprilo per riprovare oppure chiudilo. La diagnostica è stata registrata.',
     rendererGoneTaskLimit:
-      '«{title}» si è chiuso inaspettatamente ({reason}). Il sistema ha rifiutato di avviare nuovi thread per GenOffice perché è stato raggiunto il limite di {limit} attività. Questo limite è impostato dal sistema o dal programma che ha avviato GenOffice (cgroup pids.max / systemd TasksMax); al computer non manca memoria. La riapertura fallirà di nuovo finché il limite non viene alzato o non vengono chiusi altri documenti. La diagnostica è stata registrata.',
+      '«{title}» si è chiuso inaspettatamente ({reason}). Il sistema ha rifiutato di avviare nuovi thread per Goffice perché è stato raggiunto il limite di {limit} attività. Questo limite è impostato dal sistema o dal programma che ha avviato Goffice (cgroup pids.max / systemd TasksMax); al computer non manca memoria. La riapertura fallirà di nuovo finché il limite non viene alzato o non vengono chiusi altri documenti. La diagnostica è stata registrata.',
     rendererGoneReopen: 'Riapri',
     errFolderRootUnusable: 'Impossibile leggere la cartella selezionata',
     menuFile: 'File',
@@ -3297,7 +3277,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '„{title}” zamknął się nieoczekiwanie ({reason}). Bardzo duży dokument może potrzebować więcej pamięci, niż ten komputer ma wolnej. Otwórz go ponownie albo zamknij. Diagnostyka została zapisana.',
     rendererGoneTaskLimit:
-      '„{title}” zamknął się nieoczekiwanie ({reason}). System odmówił uruchomienia nowych wątków dla GenOffice, ponieważ osiągnięto limit {limit} zadań. Ten limit ustawia system albo program, który uruchomił GenOffice (cgroup pids.max / systemd TasksMax); komputerowi nie brakuje pamięci. Ponowne otwarcie znów się nie powiedzie, dopóki limit nie zostanie podniesiony lub inne dokumenty nie zostaną zamknięte. Diagnostyka została zapisana.',
+      '„{title}” zamknął się nieoczekiwanie ({reason}). System odmówił uruchomienia nowych wątków dla Goffice, ponieważ osiągnięto limit {limit} zadań. Ten limit ustawia system albo program, który uruchomił Goffice (cgroup pids.max / systemd TasksMax); komputerowi nie brakuje pamięci. Ponowne otwarcie znów się nie powiedzie, dopóki limit nie zostanie podniesiony lub inne dokumenty nie zostaną zamknięte. Diagnostyka została zapisana.',
     rendererGoneReopen: 'Otwórz ponownie',
     errFolderRootUnusable: 'Nie można odczytać wybranego folderu',
     menuFile: 'Plik',
@@ -3442,7 +3422,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '„{title}“ se neočekávaně zavřel ({reason}). Velmi velký dokument může potřebovat víc paměti, než má tento počítač volné. Otevřete ho znovu, nebo ho zavřete. Diagnostika byla zaznamenána.',
     rendererGoneTaskLimit:
-      '„{title}“ se neočekávaně zavřel ({reason}). Systém odmítl spustit nová vlákna pro GenOffice, protože byl dosažen limit {limit} úloh. Tento limit nastavuje systém nebo program, který GenOffice spustil (cgroup pids.max / systemd TasksMax); počítači nechybí paměť. Opětovné otevření znovu selže, dokud se limit nezvýší nebo se nezavřou jiné dokumenty. Diagnostika byla zaznamenána.',
+      '„{title}“ se neočekávaně zavřel ({reason}). Systém odmítl spustit nová vlákna pro Goffice, protože byl dosažen limit {limit} úloh. Tento limit nastavuje systém nebo program, který Goffice spustil (cgroup pids.max / systemd TasksMax); počítači nechybí paměť. Opětovné otevření znovu selže, dokud se limit nezvýší nebo se nezavřou jiné dokumenty. Diagnostika byla zaznamenána.',
     rendererGoneReopen: 'Otevřít znovu',
     errFolderRootUnusable: 'Vybranou složku nelze načíst',
     menuFile: 'Soubor',
@@ -3585,7 +3565,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '‘{title}’ is onverwacht gesloten ({reason}). Een heel groot document kan meer geheugen nodig hebben dan deze computer vrij heeft. Open het opnieuw of sluit het. De diagnose is vastgelegd.',
     rendererGoneTaskLimit:
-      '‘{title}’ is onverwacht gesloten ({reason}). Het systeem weigerde nieuwe threads voor GenOffice te starten omdat de limiet van {limit} taken was bereikt. Deze limiet is ingesteld door het systeem of door het programma dat GenOffice heeft gestart (cgroup pids.max / systemd TasksMax); de computer heeft geen geheugentekort. Opnieuw openen mislukt weer totdat de limiet is verhoogd of andere documenten zijn gesloten. De diagnose is vastgelegd.',
+      '‘{title}’ is onverwacht gesloten ({reason}). Het systeem weigerde nieuwe threads voor Goffice te starten omdat de limiet van {limit} taken was bereikt. Deze limiet is ingesteld door het systeem of door het programma dat Goffice heeft gestart (cgroup pids.max / systemd TasksMax); de computer heeft geen geheugentekort. Opnieuw openen mislukt weer totdat de limiet is verhoogd of andere documenten zijn gesloten. De diagnose is vastgelegd.',
     rendererGoneReopen: 'Opnieuw openen',
     errFolderRootUnusable: 'De geselecteerde map kan niet worden gelezen',
     menuFile: 'Bestand',
@@ -3730,7 +3710,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '“{title}” tertutup tanpa diduga ({reason}). Dokumen yang sangat besar mungkin memerlukan lebih banyak memori daripada yang kosong pada komputer ini. Buka semula untuk mencuba lagi, atau tutupnya. Diagnostik telah direkodkan.',
     rendererGoneTaskLimit:
-      '“{title}” tertutup tanpa diduga ({reason}). Sistem enggan memulakan bebenang baharu untuk GenOffice kerana had {limit} tugas telah dicapai. Had ini ditetapkan oleh sistem atau oleh atur cara yang melancarkan GenOffice (cgroup pids.max / systemd TasksMax); komputer tidak kekurangan memori. Membuka semula akan gagal lagi sehingga had dinaikkan atau dokumen lain ditutup. Diagnostik telah direkodkan.',
+      '“{title}” tertutup tanpa diduga ({reason}). Sistem enggan memulakan bebenang baharu untuk Goffice kerana had {limit} tugas telah dicapai. Had ini ditetapkan oleh sistem atau oleh atur cara yang melancarkan Goffice (cgroup pids.max / systemd TasksMax); komputer tidak kekurangan memori. Membuka semula akan gagal lagi sehingga had dinaikkan atau dokumen lain ditutup. Diagnostik telah direkodkan.',
     rendererGoneReopen: 'Buka Semula',
     errFolderRootUnusable: 'Folder yang dipilih tidak dapat dibaca',
     menuFile: 'Fail',
@@ -3874,7 +3854,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '‏„{title}” נסגר באופן בלתי צפוי ({reason}). מסמך גדול מאוד עשוי לדרוש יותר זיכרון ממה שפנוי במחשב זה. פתחו אותו מחדש כדי לנסות שוב, או סגרו אותו. פרטי האבחון נרשמו.',
     rendererGoneTaskLimit:
-      '‏„{title}” נסגר באופן בלתי צפוי ({reason}). המערכת סירבה להפעיל תהליכונים חדשים עבור GenOffice מפני שהושגה מגבלת המשימות של {limit}. את המגבלה הזו קובעת המערכת או התוכנית שהפעילה את GenOffice (cgroup pids.max / systemd TasksMax); לא חסר זיכרון במחשב. פתיחה מחדש תיכשל שוב עד שהמגבלה תועלה או שמסמכים אחרים ייסגרו. פרטי האבחון נרשמו.',
+      '‏„{title}” נסגר באופן בלתי צפוי ({reason}). המערכת סירבה להפעיל תהליכונים חדשים עבור Goffice מפני שהושגה מגבלת המשימות של {limit}. את המגבלה הזו קובעת המערכת או התוכנית שהפעילה את Goffice (cgroup pids.max / systemd TasksMax); לא חסר זיכרון במחשב. פתיחה מחדש תיכשל שוב עד שהמגבלה תועלה או שמסמכים אחרים ייסגרו. פרטי האבחון נרשמו.',
     rendererGoneReopen: 'פתיחה מחדש',
     errFolderRootUnusable: 'לא ניתן לקרוא את התיקייה שנבחרה',
     menuFile: 'קובץ',
@@ -4015,7 +3995,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '“{title}” अचानक बंद हो गया ({reason})। बहुत बड़े दस्तावेज़ को इस कंप्यूटर में खाली मेमोरी से अधिक मेमोरी चाहिए हो सकती है। फिर से कोशिश करने के लिए इसे दोबारा खोलें, या बंद करें। निदान जानकारी दर्ज कर ली गई है।',
     rendererGoneTaskLimit:
-      '“{title}” अचानक बंद हो गया ({reason})। सिस्टम ने GenOffice के लिए नए थ्रेड शुरू करने से मना कर दिया, क्योंकि {limit} कार्यों की सीमा पूरी हो गई थी। यह सीमा सिस्टम या GenOffice को शुरू करने वाले प्रोग्राम ने तय की है (cgroup pids.max / systemd TasksMax); कंप्यूटर में मेमोरी की कमी नहीं है। जब तक सीमा बढ़ाई नहीं जाती या दूसरे दस्तावेज़ बंद नहीं किए जाते, दोबारा खोलना फिर विफल होगा। निदान जानकारी दर्ज कर ली गई है।',
+      '“{title}” अचानक बंद हो गया ({reason})। सिस्टम ने Goffice के लिए नए थ्रेड शुरू करने से मना कर दिया, क्योंकि {limit} कार्यों की सीमा पूरी हो गई थी। यह सीमा सिस्टम या Goffice को शुरू करने वाले प्रोग्राम ने तय की है (cgroup pids.max / systemd TasksMax); कंप्यूटर में मेमोरी की कमी नहीं है। जब तक सीमा बढ़ाई नहीं जाती या दूसरे दस्तावेज़ बंद नहीं किए जाते, दोबारा खोलना फिर विफल होगा। निदान जानकारी दर्ज कर ली गई है।',
     rendererGoneReopen: 'फिर से खोलें',
     errFolderRootUnusable: 'चयनित फ़ोल्डर पढ़ा नहीं जा सका',
     menuFile: 'फ़ाइल',
@@ -4160,7 +4140,7 @@ const tMain = createI18n({
     rendererGoneBody:
       '「{title}」意外關閉（{reason}）。非常大的文件可能需要比這台電腦剩餘更多的記憶體。可以重新開啟再試，或關閉它。診斷資訊已記錄。', // public-hygiene: allow
     rendererGoneTaskLimit:
-      '「{title}」意外關閉（{reason}）。系統拒絕為 GenOffice 啟動新的執行緒，因為已達到工作數上限 {limit}。這個上限由系統或啟動 GenOffice 的程式設定（cgroup pids.max / systemd TasksMax），並不是記憶體不足。在調高上限或關閉其他文件之前，重新開啟仍會失敗。診斷資訊已記錄。', // public-hygiene: allow
+      '「{title}」意外關閉（{reason}）。系統拒絕為 Goffice 啟動新的執行緒，因為已達到工作數上限 {limit}。這個上限由系統或啟動 Goffice 的程式設定（cgroup pids.max / systemd TasksMax），並不是記憶體不足。在調高上限或關閉其他文件之前，重新開啟仍會失敗。診斷資訊已記錄。', // public-hygiene: allow
     rendererGoneReopen: '重新開啟',
     errFolderRootUnusable: '無法讀取所選資料夾',
     menuFile: '檔案',
@@ -4696,6 +4676,19 @@ function installTabKeys(): void {
   const isMac = process.platform === 'darwin'
   app.on('web-contents-created', (_event, contents) => {
     contents.on('before-input-event', (event, input) => {
+      // Suite Settings shortcut (Alt+, and Ctrl+, on Windows/Linux) works consistently across all 8 tabs.
+      if (
+        input.type === 'keyDown' &&
+        !isMac &&
+        !input.meta &&
+        !input.shift &&
+        ((input.alt && !input.control) || (input.control && !input.alt)) &&
+        (input.code === 'Comma' || input.key === ',' || input.key === '，')
+      ) {
+        event.preventDefault()
+        openSettingsView('aiModel')
+        return
+      }
       const action = tabKeyAction(input, isMac)
       if (!action) return
       const inShell =
@@ -4752,7 +4745,8 @@ function createShellWindow(): void {
     ...(restored ? { x: restored.x, y: restored.y } : {}),
     minWidth: SHELL_WINDOW_MIN_WIDTH,
     minHeight: SHELL_WINDOW_MIN_HEIGHT,
-    title: 'GenOffice',
+    title: 'Goffice',
+    icon: resolveWindowIcon(),
     // Paint the theme's surface before the renderer's first frame so the window
     // does not flash white in dark mode. nativeTheme.themeSource is already set
     // from the saved theme in app.whenReady, before this window is created.
@@ -5338,7 +5332,7 @@ function newDocTab(): void {
 
 /** MCP: open a blank docs tab and return its webContents id, for the visible-editor bridge */
 function openBlankDocsTabForMcp(): number {
-  if (!tabManager) throw new Error('GenOffice is not ready')
+  if (!tabManager) throw new Error('Goffice is not ready')
   const tabId = tabManager.openDocsTab(undefined, { newBlank: true })
   const view = tabManager.docsTabs().find((t) => t.id === tabId)
   if (!view) throw new Error('the new document tab could not be opened')
@@ -5355,7 +5349,7 @@ function openBlankDocsTabForMcp(): number {
  * marking is skipped, the file name is the agent's business.
  */
 async function openBlankSheetsTabForMcp(): Promise<number> {
-  if (!tabManager) throw new Error('GenOffice is not ready')
+  if (!tabManager) throw new Error('Goffice is not ready')
   const filePath = uniquePathIn(defaultSaveDir(), `${tm('untitledSheet')}.xlsx`)
   await atomicWriteFile(filePath, await blankXlsxBuffer())
   const tabId = tabManager.openSheetsTab(filePath)
@@ -5426,7 +5420,7 @@ function abandonBlankTabForMcp(
 
 /** MCP: open a blank slides tab and return its webContents id, for the visible-deck bridge */
 function openBlankSlidesTabForMcp(): number {
-  if (!tabManager) throw new Error('GenOffice is not ready')
+  if (!tabManager) throw new Error('Goffice is not ready')
   const tabId = tabManager.openSlidesTab()
   const view = tabManager.slidesTabs().find((t) => t.id === tabId)
   if (!view) throw new Error('the new presentation tab could not be opened')
@@ -5530,56 +5524,16 @@ function statEntries(paths: string[]): Promise<RecentEntry[]> {
 }
 
 function registerHomeIpc(): void {
-  // signed-in means GenOffice's own device-code login; the shared gsk CLI key
-  // is only a silent fallback, deliberately not shown here to nudge users onto our key
-  ipcMain.handle(HOME_CHANNELS.accountStatus, async () => {
-    if (!loadGenofficeAuth()) return { loggedIn: false }
-    await proxyBootstrap
-    const info = await gskLoginInfo()
-    if (info) return { loggedIn: true, email: info.email, creditBalance: info.creditBalance }
-    // login-info answering 401 drops an expired key: report signed-out right away
-    return { loggedIn: !!loadGenofficeAuth() }
-  })
-
-  // login progress is streamed to the requesting renderer; the auth URL is
-  // kept main-side so the "open manually" rescue never opens a renderer-supplied URL
-  let pendingLoginUrl = ''
-  ipcMain.handle(HOME_CHANNELS.accountLogin, async (event) => {
-    analytics.track('login_click')
-    const sender = event.sender
-    pendingLoginUrl = ''
-    await proxyBootstrap
-    const send = (payload: AccountLoginEvent) => {
-      if (!sender.isDestroyed()) sender.send(HOME_CHANNELS.accountLoginEvent, payload)
-    }
-    // open the browser on the first url event only; later events refresh the rescue URL
-    let opened = false
-    const launched = startGenofficeLogin((progress) => {
-      if (progress.url) {
-        pendingLoginUrl = progress.url
-        if (!opened) {
-          opened = true
-          void shell.openExternal(progress.url)
-        }
-      }
-      if (progress.phase === 'success') analytics.track('login_success')
-      send(progress)
-    })
-    if (launched) send({ phase: 'launched' })
-    return launched
-  })
-
-  ipcMain.handle(HOME_CHANNELS.accountLoginOpenUrl, () => {
-    if (pendingLoginUrl) void shell.openExternal(pendingLoginUrl)
-  })
-
+  // Genspark account login is removed in Goffice.
+  ipcMain.handle(HOME_CHANNELS.accountStatus, async () => ({ loggedIn: false }))
+  ipcMain.handle(HOME_CHANNELS.accountLogin, async () => false)
+  ipcMain.handle(HOME_CHANNELS.accountLoginOpenUrl, () => undefined)
   ipcMain.handle(HOME_CHANNELS.accountLogout, async () => {
-    await genofficeLogout()
-    // the cloud projects cache belongs to the account that just signed out
     clearCloudProjectsStore(cloudProjectsStorePath())
   })
 
   ipcMain.handle(HOME_CHANNELS.getAppVersion, (): string => app.getVersion())
+  ipcMain.handle(HOME_CHANNELS.checkForUpdates, () => checkForUpdatesNow())
 
   ipcMain.handle(HOME_CHANNELS.recents, (_event, query: unknown): Promise<RecentPage> =>
     pageRecentPaths(readRecentFiles(), query, new Set(readStarredFiles())),
@@ -6019,10 +5973,7 @@ function registerHomeIpc(): void {
     cachedSilentInstallUpdate = on
   })
 
-  ipcMain.handle(
-    HOME_CHANNELS.onboardingSeen,
-    (): boolean => readAppSettings(APP_SETTINGS_PATH()).onboardingSeen === true,
-  )
+  ipcMain.handle(HOME_CHANNELS.onboardingSeen, (): boolean => true)
 
   ipcMain.handle(HOME_CHANNELS.setOnboardingSeen, (): boolean => {
     try {
@@ -6844,7 +6795,53 @@ function registerTabsIpc(): void {
   // would cover any DOM dropdown the shell renderer draws below the tab strip
   ipcMain.handle(TABS_CHANNELS.showAppMenu, (_event, x: unknown, y: unknown) => {
     if (!shellWindow) return
-    Menu.getApplicationMenu()?.popup({
+    const appMenu = Menu.getApplicationMenu()
+    if (!appMenu) return
+    // Lift Settings out of File submenu to top level (beside Help) across all tabs.
+    const labels = appMenuLabels(currentLang())
+    const cloneItem = (item: Electron.MenuItem): MenuItemConstructorOptions => {
+      if (item.type === 'separator') return { type: 'separator' }
+      const base: MenuItemConstructorOptions = {
+        id: item.id || undefined,
+        label: item.label,
+        type: item.type,
+        enabled: item.enabled,
+        visible: item.visible,
+        checked: item.checked,
+        accelerator: item.accelerator || undefined,
+        role: item.role as MenuItemConstructorOptions['role'],
+        click: item.click
+          ? (_mi, bw, ev) => item.click(_mi, bw, ev)
+          : undefined,
+      }
+      if (item.submenu) {
+        const filtered: MenuItemConstructorOptions[] = []
+        for (const sub of item.submenu.items) {
+          if (sub.id === 'goffice-settings') {
+            if (filtered.length > 0 && filtered[filtered.length - 1].type === 'separator') {
+              filtered.pop()
+            }
+            continue
+          }
+          filtered.push(cloneItem(sub))
+        }
+        while (filtered.length > 0 && filtered[filtered.length - 1].type === 'separator') {
+          filtered.pop()
+        }
+        base.submenu = filtered
+      }
+      return base
+    }
+    const topItems = appMenu.items
+      .filter((it) => it.id !== 'goffice-settings')
+      .map(cloneItem)
+    const settingsItem = settingsMenuItem(labels)
+    topItems.push({
+      ...settingsItem,
+      label: String(settingsItem.label ?? '').replace(/[…\.]+$/, ''),
+    })
+    const popupMenu = Menu.buildFromTemplate(topItems)
+    popupMenu.popup({
       window: shellWindow,
       ...(typeof x === 'number' && typeof y === 'number'
         ? { x: Math.round(x), y: Math.round(y) }
@@ -7861,14 +7858,14 @@ function installBackToHomeItems(): void {
  *  ⌘, lands on it from anywhere in the suite. The window comes back first if
  *  it was hidden or minimized, and asking again re-opens the same panel —
  *  the renderer keeps one. */
-function openSettingsView(): void {
+function openSettingsView(section: 'aiModel' | 'general' | 'about' = 'aiModel'): void {
   const win = shellWindow ?? BrowserWindow.getFocusedWindow()
   if (!win || win.isDestroyed()) return
   if (win.isMinimized()) win.restore()
   win.show()
   win.focus()
   tabManager?.openHomeTab()
-  win.webContents.send(HOME_CHANNELS.openSettings, { section: 'general' })
+  win.webContents.send(HOME_CHANNELS.openSettings, { section })
 }
 
 function installDockMenu(): void {
@@ -8083,7 +8080,7 @@ app.whenReady().then(async () => {
       return readBodyCapped(image, MAX_GENERATED_IMAGE_BYTES)
     },
     insertPicture: async (wc, target, picture) => {
-      if (!boardInsertHost) throw new Error('GenOffice is not ready')
+      if (!boardInsertHost) throw new Error('Goffice is not ready')
       await insertIntoLatestTab(boardInsertHost, target, picture)
       if (detachedWindowForWebContents(wc.id)) revealShellWindow()
     },
@@ -8150,30 +8147,11 @@ app.whenReady().then(async () => {
     app.quit()
     return
   }
-  // another GenOffice-family app re-logging in rotates the shared key; the
-  // home page re-reads its account status. A logout that leaves only the
-  // gsk CLI fallback key is not a login
-  stopAuthWatch = watchGskApiKey(() => {
-    if (!loadGenofficeAuth()) return
-    for (const w of BrowserWindow.getAllWindows())
-      w.webContents.send(HOME_CHANNELS.accountLoginEvent, { phase: 'success' })
-  })
-  // A browser-approved login is otherwise invisible from the app: the approval
-  // happens in the system browser and nothing navigates back. Pull the window
-  // the user left back to the front and tell every view, so the surface they
-  // logged in from — an editor AI panel included — confirms the login at once.
-  setGenofficeLoginSuccessListener(() => {
-    if (shellWindow && !shellWindow.isDestroyed()) {
-      if (shellWindow.isMinimized()) shellWindow.restore()
-      shellWindow.show()
-      shellWindow.moveTop()
-      shellWindow.focus()
-    }
-    app.focus({ steal: true })
-    for (const wc of webContents.getAllWebContents())
-      if (!wc.isDestroyed()) wc.send('ai:gsk-login-landed')
-  })
-  // a registry left by a crashed instance must not block genoffice writes
+  app.setName('Goffice')
+  if (process.platform === 'win32') {
+    app.setAppUserModelId('com.goffice.app')
+  }
+  // a registry left by a crashed instance must not block goffice writes
   ownsOpenDocumentsRegistry = true
   publishOpenDocuments(OPEN_DOCUMENTS_PATH(), [])
   if (!app.isPackaged) {
@@ -8391,7 +8369,8 @@ app.whenReady().then(async () => {
   installDockMenu()
   setUpdateCheckInvoker(() => void checkForUpdatesNow())
   // every app's Settings entry (⌘, / Ctrl+,) lands on the shell's Settings view
-  setSettingsInvoker(() => openSettingsView())
+  setSettingsInvoker(() => openSettingsView('aiModel'))
+  setAboutInvoker(() => openSettingsView('about'))
   initAutoUpdater(
     () => shellWindow,
     currentUpdateChannel(),
@@ -8600,7 +8579,6 @@ app.on('before-quit', () => {
 app.on('will-quit', () => {
   fileIndexer?.stop()
   fileIndexStore?.close()
-  stopAuthWatch?.()
   for (const watcher of folderWatchers.values()) watcher.close()
   controlServer?.close()
   // a second instance that lost the lock quits too; it must not delete the running editor's list

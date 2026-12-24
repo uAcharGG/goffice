@@ -145,7 +145,7 @@ export const slidesCommand: CommandDef = {
     {
       name: 'force',
       description:
-        'apply: overwrite an existing --out file, or write while GenOffice has the file open',
+        'apply: overwrite an existing --out file, or write while Goffice has the file open',
     },
     {
       name: 'page',
@@ -578,7 +578,7 @@ async function imagesInto(
   const max = Math.min(MAX_CANDIDATES, resultCount(flagString(args, 'max')) ?? DEFAULT_CANDIDATES)
   await prepareCloud(ctx.env)
   const settings = aiSettingsPath(ctx.env)
-  // pictures are generated where GenOffice has image generation configured, and not planned for otherwise
+  // pictures are generated where Goffice has image generation configured, and not planned for otherwise
   const canGenerate = imageGenerationAvailable(readAiSettingsFile(settings), hasGskAuth())
   // the style of this deck is the one beside its outline, not one a folder above
   const styleFile = join(dirname(path), 'style.json')
@@ -755,7 +755,7 @@ async function replace(
   }
 }
 
-/** One PNG per slide, through the app's PDF export (hidden GenOffice process) and pdfium. */
+/** One PNG per slide, through the app's PDF export (hidden Goffice process) and pdfium. */
 async function render(
   file: string | undefined,
   args: Parameters<CommandDef['run']>[0],

@@ -10,19 +10,13 @@ import {
 } from '@genoffice/ui'
 import type { AiFontSize, AiPanelPrefs, AiPanelSide } from '@genoffice/ui'
 import { getProviderAdapter, liveModelList, thinkingShapeFor } from '@genoffice/ai-provider/browser'
-import type {
-  DecisionEndpoint,
-  DefaultAppStatus,
-  FileSearchSettings,
-  PdfDefaultZoom,
-} from '../../shared/home-api'
+import type { DefaultAppStatus, PdfDefaultZoom } from '../../shared/home-api'
+import type { UpdateUiState } from '../../shared/update-api'
 import {
   AUTHOR_NAME_MAX,
   CSV_IMPORT_DEFAULT_LIMIT_MB,
   CSV_IMPORT_LIMIT_CHOICES_MB,
-  isCloudflareEndpoint,
 } from '../../shared/home-api'
-import type { UpdateUiState } from '../../shared/update-api'
 import {
   DEFAULT_MAX_OUTPUT_TOKENS,
   MAX_MAX_OUTPUT_TOKENS,
@@ -43,11 +37,7 @@ import type {
   AiCustomModelProfile,
   AiCustomProtocol,
   AiMediaProviderId,
-  AiMediaProviderMeta,
-  AiMediaSettings,
   AiProtocol,
-  AiSearchProviderMeta,
-  AiSearchSettings,
   AiSettings,
 } from '@genoffice/ai-provider'
 import { useI18n } from './locale'
@@ -86,7 +76,7 @@ import './settings-skin.css'
 import './settings-fx.css'
 
 // ── Settings modal (opened from the account menu) ─────────
-// Genspark-style two-pane dialog: section nav on the left, fields on the right.
+// Goffice-style two-pane dialog: section nav on the left, fields on the right.
 // All values go through the existing home IPC; nothing is stored locally.
 
 // sorted by ISO 639 language code — native-script labels have no natural
@@ -204,18 +194,21 @@ function CustomFontSizeInput({
   )
 }
 
-export type SectionId =
-  'account' | 'aiModel' | 'aiMedia' | 'general' | 'integrations' | 'skills' | 'about'
+export type SectionId = 'aiModel' | 'general' | 'integrations' | 'skills' | 'about'
 
 const SECTIONS: readonly { id: SectionId; labelKey: StringKey }[] = [
-  { id: 'account', labelKey: 'setSecAccount' },
   { id: 'aiModel', labelKey: 'setSecAiModel' },
-  { id: 'aiMedia', labelKey: 'setSecAiMedia' },
   { id: 'general', labelKey: 'setSecGeneral' },
   { id: 'integrations', labelKey: 'setSecIntegrations' },
   { id: 'skills', labelKey: 'setSecSkills' },
   { id: 'about', labelKey: 'setSecAbout' },
 ]
+
+function normalizeSection(raw?: string | null): SectionId {
+  if (raw === 'aiModel' || raw === 'aiMedia') return 'aiModel'
+  if (raw === 'general' || raw === 'integrations' || raw === 'skills' || raw === 'about') return raw
+  return 'aiModel'
+}
 
 function SectionIcon({ id }: { id: SectionId }) {
   if (id === 'aiModel') {
@@ -229,34 +222,6 @@ function SectionIcon({ id }: { id: SectionId }) {
         />
         <path
           d="M12.8 11.2v3M11.3 12.7h3"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        />
-      </svg>
-    )
-  }
-  if (id === 'aiMedia') {
-    return (
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
-        <path
-          d="M2.5 11.5 6 8l2.5 2.5L10.5 9l3 2.8"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="10.5" cy="6" r="1.1" fill="currentColor" />
-      </svg>
-    )
-  }
-  if (id === 'account') {
-    return (
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <circle cx="8" cy="5.2" r="2.9" stroke="currentColor" strokeWidth="1.3" />
-        <path
-          d="M2.7 13.6a5.5 5.5 0 0 1 10.6 0"
           stroke="currentColor"
           strokeWidth="1.3"
           strokeLinecap="round"
@@ -397,14 +362,6 @@ function AiModelPane({ t }: { t: TFunc }) {
         setTesting(false)
         setTestResult(null)
         setSaved(false)
-        // The switch is disabled with genspark, so never present it stranded
-        // off. Display-only: s.provider may be the activeProvider fallback for
-        // a half-configured BYOK selection, so writing anything back here would
-        // clobber the stored choice — the main process heals a genuine legacy
-        // genspark+off file itself, judged on the raw stored provider.
-        if (s.provider === 'genspark' && s.gskToolsEnabled === false) {
-          s = { ...s, gskToolsEnabled: true }
-        }
         setSettings(s)
         const codex = s.providers.codex
         if (codex) {
@@ -426,7 +383,7 @@ function AiModelPane({ t }: { t: TFunc }) {
   // endpoint itself. Keyed on the catalog's `needsBaseUrl` flag rather than on
   // the literal 'custom' id, so it follows the slot rather than the name, and
   // stays a no-op while any other provider is selected — a local server saved
-  // months ago is never contacted while Genspark is in use. Aggregators flagged
+  // months ago is never contacted while Goffice is in use. Aggregators flagged
   // `liveModels` (OpenRouter) join in at their default address, their shipped
   // list standing in until the catalog answers.
   const liveEntry = catalog.find(
@@ -524,7 +481,6 @@ function AiModelPane({ t }: { t: TFunc }) {
     baseUrl: undefined,
     cliPath: undefined,
   }
-  const isGenspark = provider === 'genspark'
   const isCodex = provider === 'codex'
 
   const touch = () => {
@@ -626,11 +582,9 @@ function AiModelPane({ t }: { t: TFunc }) {
     touch()
   }
   const selectProvider = (id: AiSettings['provider']) => {
-    // cloud tools cannot be off with genspark (chat runs through gsk anyway)
     setSettings({
       ...settings,
       provider: id,
-      ...(id === 'genspark' ? { gskToolsEnabled: true } : {}),
     })
     touch()
   }
@@ -648,6 +602,30 @@ function AiModelPane({ t }: { t: TFunc }) {
         ...(live.length > 0 ? { models: live } : {}),
         ...(probed && probed.length > 0 ? { probedProfiles: probed } : {}),
       })
+    }
+    // Auto-sync matching media provider credentials from the main AI Model config
+    // so multimodal image generation / analysis work out of the box without a separate pane.
+    const activeProviderId = toSave.provider
+    const activeCfg = toSave.providers[activeProviderId]
+    if (toSave.media && activeCfg && activeProviderId in toSave.media.providers) {
+      const mediaId = activeProviderId as AiMediaProviderId
+      const prevMediaCfg = toSave.media.providers[mediaId]
+      toSave = {
+        ...toSave,
+        media: {
+          ...toSave.media,
+          provider: mediaId,
+          analysisProvider: mediaId,
+          providers: {
+            ...toSave.media.providers,
+            [mediaId]: {
+              ...prevMediaCfg,
+              apiKey: activeCfg.apiKey,
+              ...(activeCfg.baseUrl !== undefined ? { baseUrl: activeCfg.baseUrl } : {}),
+            },
+          },
+        },
+      }
     }
     window.aiOffice
       .setAiSettings?.(toSave)
@@ -730,7 +708,7 @@ function AiModelPane({ t }: { t: TFunc }) {
         />
       </div>
       <div className="set-field-desc set-ai-note">
-        {isGenspark ? t('setAiGensparkHint') : isCodex ? t('setAiCodexHint') : t('setAiByokNote')}
+        {isCodex ? t('setAiCodexHint') : t('setAiByokNote')}
       </div>
       {meta?.needsBaseUrl && (
         <>
@@ -864,7 +842,7 @@ function AiModelPane({ t }: { t: TFunc }) {
             }}
           />
         </div>
-      ) : !isGenspark ? (
+      ) : (
         <>
           <div className="set-field">
             <div className="set-field-text">
@@ -1113,7 +1091,7 @@ function AiModelPane({ t }: { t: TFunc }) {
             </>
           )}
         </>
-      ) : null}
+      )}
       <div className="set-field">
         <div className="set-field-text">
           <div className="set-field-stack">
@@ -1135,634 +1113,13 @@ function AiModelPane({ t }: { t: TFunc }) {
           onBlur={commitMaxTokens}
         />
       </div>
-      <div className="set-field">
-        <div className="set-field-text">
-          <div className="set-field-stack">
-            <div className="set-field-label">{t('setAiGskTools')}</div>
-            <div className="set-field-desc">{t('setAiGskToolsDesc')}</div>
-          </div>
-        </div>
-        {/* locked on with the genspark provider — chat runs through gsk anyway */}
-        <button
-          className="set-switch"
-          role="switch"
-          aria-checked={settings.gskToolsEnabled !== false}
-          aria-label={t('setAiGskTools')}
-          disabled={isGenspark}
-          onClick={() => {
-            setSettings({ ...settings, gskToolsEnabled: settings.gskToolsEnabled === false })
-            touch()
-          }}
-        />
-      </div>
     </>
   )
 }
 
-type Capability = 'image' | 'analysis' | 'video' | 'search'
-/** a tested block: the four capabilities plus the decision-model reranker of the local file search */
-type TestedBlock = Capability | 'rerank'
-/** where an outside entry point (e.g. the home list's rerank button) lands when it opens the modal */
 export interface SettingsTarget {
   section: SectionId
-  block?: TestedBlock
-}
-type TestResult = { ok: boolean; error?: string }
-
-/** Jev routes first (OpenRouter is the default), then the other decision-model servers */
-const DECISION_ENDPOINTS: { value: DecisionEndpoint; label: string }[] = [
-  { value: 'openrouter', label: 'Jev (OpenRouter)' },
-  { value: 'direct', label: 'Jev (TypeSafe API)' },
-  { value: 'perplexity', label: 'Perplexity (v1 27B)' },
-  { value: 'perplexity-v12', label: 'Perplexity (v1.2)' },
-  { value: 'perplexity-flash', label: 'Perplexity (Flash v1.2)' },
-  { value: 'liquid', label: 'Liquid AI (d1)' },
-  { value: 'liquid-ultra', label: 'Liquid AI (d1-ultra)' },
-  { value: 'openai', label: 'OpenAI (gpt-6-luna)' },
-  { value: 'gemini', label: 'Google (gemini-decision-1)' },
-  { value: 'cloudflare', label: 'Cloudflare (Clef)' },
-  { value: 'cloudflare-flash', label: 'Cloudflare (Clef-flash)' },
-  { value: 'kev', label: 'Kev (local)' },
-  { value: 'rizzo', label: 'Rizzo Flow (local)' },
-  { value: 'custom', label: 'Custom (/v1/systemone)' },
-]
-
-/**
- * AI media & search pane, one block per capability — web search, image
- * generation, image analysis, video analysis — each with the same
- * provider / model / key / base URL rows as the AI Model pane. A vendor's key
- * and base URL are stored once and shared by every block that picks it.
- * Saved into the same ai-settings.json as the chat provider.
- */
-function AiMediaPane({
-  t,
-  onFileSearchChange,
-  focusBlock,
-}: {
-  t: TFunc
-  onFileSearchChange?: () => void
-  focusBlock?: TestedBlock
-}) {
-  const [mediaCatalog] = useState<AiMediaProviderMeta[]>(
-    () => window.aiOffice.getAiMediaProviders?.() ?? [],
-  )
-  const [searchCatalog] = useState<AiSearchProviderMeta[]>(
-    () => window.aiOffice.getAiSearchProviders?.() ?? [],
-  )
-  const [settings, setSettings] = useState<AiSettings | null>(null)
-  const [fileSearch, setFileSearchState] = useState<FileSearchSettings | null>(null)
-  const [dirty, setDirty] = useState(false)
-  const [saved, setSaved] = useState(false)
-  const [testing, setTesting] = useState(false)
-  const [testResults, setTestResults] = useState<Partial<Record<TestedBlock, TestResult>> | null>(
-    null,
-  )
-  const focused = useRef(false)
-  const scrollToFocused = (el: HTMLDivElement | null) => {
-    if (!el || focused.current) return
-    focused.current = true
-    el.scrollIntoView({ block: 'start' })
-  }
-
-  const dirtyRef = useRef(dirty)
-  dirtyRef.current = dirty
-  const testSeqRef = useRef(0)
-  useEffect(() => {
-    let alive = true
-    const load = () => {
-      void window.aiOffice.getAiSettings?.().then((s) => {
-        if (!alive || !s) return
-        testSeqRef.current += 1
-        setTesting(false)
-        setTestResults(null)
-        setSaved(false)
-        setSettings(s)
-      })
-    }
-    load()
-    void window.aiOffice.getFileSearchSettings?.().then((v) => {
-      if (alive && v) setFileSearchState(v)
-    })
-    // this pane saves the whole file too: follow chip switches while clean
-    const off = window.aiOffice.onAiSettingsChanged?.(() => {
-      if (!dirtyRef.current) load()
-    })
-    return () => {
-      alive = false
-      off?.()
-    }
-  }, [])
-
-  if (!settings?.media || !settings.search) return null
-  const media: AiMediaSettings = settings.media
-  const search: AiSearchSettings = settings.search
-
-  const touch = () => {
-    setDirty(true)
-    setSaved(false)
-    setTestResults(null)
-  }
-  const setMedia = (next: AiMediaSettings) => {
-    setSettings({ ...settings, media: next })
-    touch()
-  }
-  const setSearch = (next: AiSearchSettings) => {
-    setSettings({ ...settings, search: next })
-    touch()
-  }
-  const setFileSearch = (next: FileSearchSettings) => {
-    setFileSearchState(next)
-    touch()
-  }
-  const mediaConfigOf = (id: AiMediaProviderId) => {
-    const meta = mediaCatalog.find((m) => m.id === id)
-    return (
-      media.providers[id] ?? {
-        apiKey: '',
-        imageModel: meta?.defaultImageModel ?? '',
-        analysisModel: meta?.defaultAnalysisModel ?? '',
-      }
-    )
-  }
-  const updateMediaConfig = (
-    id: AiMediaProviderId,
-    patch: Partial<AiMediaSettings['providers'][AiMediaProviderId]>,
-  ) =>
-    setMedia({
-      ...media,
-      providers: { ...media.providers, [id]: { ...mediaConfigOf(id), ...patch } },
-    })
-
-  const save = () => {
-    Promise.all([
-      window.aiOffice.setAiSettings?.(settings),
-      fileSearch ? window.aiOffice.setFileSearchSettings?.(fileSearch) : undefined,
-    ])
-      .then(() => {
-        setDirty(false)
-        setSaved(true)
-        onFileSearchChange?.()
-      })
-      .catch((error) => {
-        window.alert(error instanceof Error ? error.message : String(error))
-      })
-  }
-  // every block reports its own verdict; blocks sharing a vendor share that vendor's one check
-  const test = async () => {
-    const seq = ++testSeqRef.current
-    setTesting(true)
-    setTestResults(null)
-    const results: Partial<Record<TestedBlock, TestResult>> = {}
-    const fallback: TestResult = { ok: true }
-    const vendorChecks = new Map<AiMediaProviderId, Promise<TestResult>>()
-    const vendorCheck = (id: AiMediaProviderId) => {
-      let pending = vendorChecks.get(id)
-      if (!pending) {
-        pending =
-          window.aiOffice.testAiMediaSettings?.({ provider: id, config: mediaConfigOf(id) }) ??
-          Promise.resolve(fallback)
-        vendorChecks.set(id, pending)
-      }
-      return pending
-    }
-    const blocks: [TestedBlock, () => Promise<TestResult>][] = [
-      [
-        'search',
-        () =>
-          window.aiOffice.testAiSearchSettings?.({
-            provider: search.provider,
-            apiKey:
-              search.provider === 'genspark'
-                ? ''
-                : (search.providers[search.provider]?.apiKey ?? ''),
-          }) ?? Promise.resolve(fallback),
-      ],
-      ['image', () => vendorCheck(media.imageProvider)],
-      ['analysis', () => vendorCheck(media.analysisProvider)],
-      ['video', () => vendorCheck(media.videoAnalysisProvider)],
-    ]
-    if (fileSearch?.rerank) {
-      blocks.push([
-        'rerank',
-        () => window.aiOffice.testFileSearchRerank?.(fileSearch) ?? Promise.resolve(fallback),
-      ])
-    }
-    await Promise.all(
-      blocks.map(async ([block, run]) => {
-        try {
-          results[block] = await run()
-        } catch (error) {
-          results[block] = {
-            ok: false,
-            error: error instanceof Error ? error.message : String(error),
-          }
-        }
-      }),
-    )
-    if (seq !== testSeqRef.current) return
-    setTestResults(results)
-    setTesting(false)
-  }
-
-  const blockLabel = (block: TestedBlock) =>
-    block === 'search'
-      ? t('setAiCapSearch')
-      : block === 'image'
-        ? t('setAiCapImage')
-        : block === 'analysis'
-          ? t('setAiCapAnalysis')
-          : block === 'video'
-            ? t('setAiCapVideo')
-            : t('setAiCapFileSearch')
-  const blockProvider = (block: TestedBlock) => {
-    if (block === 'rerank')
-      return DECISION_ENDPOINTS.find((e) => e.value === fileSearch?.endpoint)?.label ?? ''
-    if (block === 'search')
-      return searchCatalog.find((m) => m.id === search.provider)?.label ?? search.provider
-    const id =
-      block === 'image'
-        ? media.imageProvider
-        : block === 'video'
-          ? media.videoAnalysisProvider
-          : media.analysisProvider
-    return mediaCatalog.find((m) => m.id === id)?.label ?? id
-  }
-  const blockStatus = (block: TestedBlock): AiStatus | null => {
-    if (testing) return { kind: 'testing', text: t('setAiTesting') }
-    const r = testResults?.[block]
-    if (!r) return null
-    return r.ok
-      ? { kind: 'ok', text: t('setAiTestOk') }
-      : { kind: 'err', text: r.error || t('setAiTestFail') }
-  }
-  const subhead = (block: TestedBlock, title: string) => (
-    <div className="set-pane-subhead" ref={block === focusBlock ? scrollToFocused : undefined}>
-      <h4 className="set-pane-subtitle">{title}</h4>
-      <AiStatusPill status={blockStatus(block)} />
-    </div>
-  )
-  const failed = testResults
-    ? (Object.keys(testResults) as TestedBlock[]).filter((b) => !testResults[b]?.ok)
-    : []
-  const headStatus: AiStatus | null = testing
-    ? { kind: 'testing', text: t('setAiTesting') }
-    : testResults
-      ? failed.length === 0
-        ? { kind: 'ok', text: t('setAiTestOk') }
-        : {
-            kind: 'err',
-            text: `${blockLabel(failed[0]!)} · ${blockProvider(failed[0]!)}: ${testResults[failed[0]!]?.error || t('setAiTestFail')}`,
-          }
-      : saved
-        ? { kind: 'ok', text: t('setAiSaved') }
-        : null
-
-  const providerRow = (
-    label: string,
-    value: string,
-    options: { id: string; label: string }[],
-    onPick: (id: string) => void,
-  ) => (
-    <div className="set-field">
-      <div className="set-field-text">
-        <label className="set-field-label">{t('setAiProvider')}</label>
-      </div>
-      <Dropdown
-        className="set-dd"
-        value={value}
-        ariaLabel={label}
-        options={options.map((c) => ({
-          value: c.id,
-          label: c.label,
-          render: (
-            <>
-              <ProviderLogo id={c.id} />
-              {c.label}
-            </>
-          ),
-        }))}
-        onPick={onPick}
-      />
-    </div>
-  )
-
-  const modelRow = (
-    id: string,
-    models: string[],
-    fallback: string,
-    value: string,
-    onChange: (v: string) => void,
-  ) => (
-    <div className="set-field">
-      <div className="set-field-text">
-        <label className="set-field-label" htmlFor={id}>
-          {t('setAiModelId')}
-        </label>
-      </div>
-      {models.length > 0 ? (
-        <Dropdown
-          className="set-dd"
-          value={value || fallback}
-          ariaLabel={t('setAiModelId')}
-          options={models.map((m) => ({ value: m, label: m }))}
-          onPick={onChange}
-        />
-      ) : (
-        <input
-          id={id}
-          className="set-input"
-          type="text"
-          value={value}
-          placeholder="model-id"
-          spellCheck={false}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      )}
-    </div>
-  )
-
-  const keyRow = (
-    id: string,
-    value: string,
-    placeholder: string,
-    onChange: (v: string) => void,
-  ) => (
-    <div className="set-field">
-      <div className="set-field-text">
-        <div className="set-field-stack">
-          <label className="set-field-label" htmlFor={id}>
-            {t('setAiApiKey')}
-          </label>
-          <div className="set-field-desc">{t('setAiKeyHint')}</div>
-        </div>
-      </div>
-      <input
-        id={id}
-        className="set-input"
-        type="password"
-        value={value}
-        placeholder={placeholder}
-        spellCheck={false}
-        autoComplete="off"
-        onChange={(e) => onChange(e.target.value.trim())}
-      />
-    </div>
-  )
-
-  /** a plain text row with an i18n label; used for the decision-endpoint extra fields */
-  const textRow = (
-    id: string,
-    labelKey: StringKey,
-    value: string,
-    placeholder: string,
-    onChange: (v: string) => void,
-  ) => (
-    <div className="set-field">
-      <div className="set-field-text">
-        <div className="set-field-stack">
-          <label className="set-field-label" htmlFor={id}>
-            {t(labelKey)}
-          </label>
-        </div>
-      </div>
-      <input
-        id={id}
-        className="set-input"
-        type="text"
-        value={value}
-        placeholder={placeholder}
-        spellCheck={false}
-        autoComplete="off"
-        onChange={(e) => onChange(e.target.value.trim())}
-      />
-    </div>
-  )
-
-  const baseUrlRow = (
-    id: string,
-    meta: AiMediaProviderMeta,
-    value: string,
-    onChange: (v: string) => void,
-  ) => (
-    <div className="set-field">
-      <div className="set-field-text">
-        <div className="set-field-stack">
-          <label className="set-field-label" htmlFor={id}>
-            {t('setAiBaseUrl')}
-          </label>
-          {!meta.needsBaseUrl && <div className="set-field-desc">{t('setAiBaseUrlHint')}</div>}
-        </div>
-      </div>
-      <input
-        id={id}
-        className="set-input"
-        type="text"
-        value={value}
-        placeholder={meta.needsBaseUrl ? 'https://…/v1' : meta.defaultBaseUrl}
-        spellCheck={false}
-        onChange={(e) => onChange(e.target.value.trim())}
-      />
-    </div>
-  )
-
-  /** one media block: provider → model → key → base URL (key/base URL shared per vendor) */
-  const mediaBlock = (cap: Exclude<Capability, 'search'>) => {
-    const title =
-      cap === 'image'
-        ? t('setAiCapImage')
-        : cap === 'analysis'
-          ? t('setAiCapAnalysis')
-          : t('setAiCapVideo')
-    const options = mediaCatalog.filter((m) =>
-      cap === 'image'
-        ? !!m.imageProtocol
-        : cap === 'video'
-          ? !!m.analysisProtocol && m.videoAnalysis
-          : !!m.analysisProtocol,
-    )
-    const current =
-      cap === 'image'
-        ? media.imageProvider
-        : cap === 'video'
-          ? media.videoAnalysisProvider
-          : media.analysisProvider
-    const meta = options.find((m) => m.id === current) ?? options[0]!
-    const id = meta.id
-    const config = mediaConfigOf(id)
-    const pick = (next: string) => {
-      const p = next as AiMediaProviderId
-      setMedia(
-        cap === 'image'
-          ? { ...media, imageProvider: p }
-          : cap === 'video'
-            ? { ...media, videoAnalysisProvider: p }
-            : { ...media, analysisProvider: p },
-      )
-    }
-    const modelField = cap === 'image' ? 'imageModel' : 'analysisModel'
-    return (
-      <section key={cap}>
-        {subhead(cap, title)}
-        {providerRow(title, id, options, pick)}
-        <div className="set-field-desc set-ai-note">
-          {id === 'genspark' ? t('setAiMediaGensparkHint') : meta.description}
-        </div>
-        {id !== 'genspark' && (
-          <>
-            {modelRow(
-              `set-ai-${cap}-model`,
-              cap === 'image' ? meta.imageModels : meta.analysisModels,
-              cap === 'image' ? meta.defaultImageModel : meta.defaultAnalysisModel,
-              config[modelField],
-              (m) => updateMediaConfig(id, { [modelField]: m }),
-            )}
-            {keyRow(`set-ai-${cap}-key`, config.apiKey, meta.keyPlaceholder, (v) =>
-              updateMediaConfig(id, { apiKey: v }),
-            )}
-            {baseUrlRow(`set-ai-${cap}-base-url`, meta, config.baseUrl ?? '', (v) =>
-              updateMediaConfig(id, { baseUrl: v }),
-            )}
-          </>
-        )}
-      </section>
-    )
-  }
-
-  const searchMeta = searchCatalog.find((m) => m.id === search.provider)
-  const searchKey =
-    search.provider === 'genspark' ? '' : (search.providers[search.provider]?.apiKey ?? '')
-
-  return (
-    <>
-      <div className="set-pane-head">
-        <h3 className="set-pane-title">{t('setSecAiMedia')}</h3>
-        <div className="set-pane-actions">
-          <AiStatusPill status={headStatus} />
-          <button className="set-btn" disabled={testing} onClick={() => void test()}>
-            {t('setAiTest')}
-          </button>
-          <button className="set-btn primary" disabled={!dirty} onClick={save}>
-            {t('setAiSave')}
-          </button>
-        </div>
-      </div>
-      <div className="set-field-desc set-ai-note">{t('setAiSharedKeyHint')}</div>
-      <section>
-        {subhead('search', t('setAiCapSearch'))}
-        {providerRow(t('setAiCapSearch'), search.provider, searchCatalog, (v) =>
-          setSearch({ ...search, provider: v as AiSearchSettings['provider'] }),
-        )}
-        <div className="set-field-desc set-ai-note">
-          {search.provider === 'genspark'
-            ? t('setAiSearchGensparkHint')
-            : search.provider === 'parallel'
-              ? t('setAiSearchParallelHint')
-              : search.provider === 'keenable'
-                ? t('setAiSearchKeenableHint')
-                : search.provider === 'serply'
-                  ? t('setAiSearchSerplyHint')
-                  : search.provider === 'searchapi'
-                    ? t('setAiSearchSearchApiHint')
-                    : searchMeta?.imageSearch
-                      ? t('setAiSearchSerperHint')
-                      : t('setAiSearchTavilyHint')}
-        </div>
-        {search.provider !== 'genspark' &&
-          keyRow('set-ai-search-key', searchKey, searchMeta?.keyPlaceholder ?? 'API Key', (v) =>
-            setSearch({
-              ...search,
-              providers: { ...search.providers, [search.provider]: { apiKey: v } },
-            }),
-          )}
-      </section>
-      {fileSearch && (
-        <section>
-          {subhead('rerank', t('setAiCapFileSearch'))}
-          <div className="set-field">
-            <div className="set-field-text">
-              <div className="set-field-stack">
-                <div className="set-field-label">{t('setSearchRerank')}</div>
-                <div className="set-field-desc">{t('setSearchRerankDesc')}</div>
-              </div>
-            </div>
-            <button
-              className="set-switch"
-              role="switch"
-              aria-checked={fileSearch.rerank}
-              aria-label={t('setSearchRerank')}
-              onClick={() => setFileSearch({ ...fileSearch, rerank: !fileSearch.rerank })}
-            />
-          </div>
-          {fileSearch.rerank && (
-            <>
-              <div className="set-field">
-                <div className="set-field-text">
-                  <label className="set-field-label">{t('setSearchRerankEndpoint')}</label>
-                </div>
-                <Dropdown
-                  className="set-dd"
-                  value={fileSearch.endpoint}
-                  ariaLabel={t('setSearchRerankEndpoint')}
-                  options={DECISION_ENDPOINTS}
-                  onPick={(v) => setFileSearch({ ...fileSearch, endpoint: v as DecisionEndpoint })}
-                />
-              </div>
-              {keyRow(
-                'set-search-jev-key',
-                fileSearch.keys[fileSearch.endpoint],
-                fileSearch.endpoint === 'openrouter' ? 'sk-or-…' : 'API Key',
-                (v) =>
-                  setFileSearch({
-                    ...fileSearch,
-                    keys: { ...fileSearch.keys, [fileSearch.endpoint]: v },
-                  }),
-              )}
-              {fileSearch.endpoint === 'custom' && (
-                <>
-                  {textRow(
-                    'set-search-jev-url',
-                    'setSearchRerankCustomUrl',
-                    fileSearch.customBaseUrl,
-                    'http://127.0.0.1:8009/v1/systemone',
-                    (v) => setFileSearch({ ...fileSearch, customBaseUrl: v }),
-                  )}
-                  {textRow(
-                    'set-search-jev-model',
-                    'setSearchRerankCustomModel',
-                    fileSearch.customModel,
-                    'kev-latest',
-                    (v) => setFileSearch({ ...fileSearch, customModel: v }),
-                  )}
-                </>
-              )}
-              {isCloudflareEndpoint(fileSearch.endpoint) &&
-                textRow(
-                  'set-search-jev-account',
-                  'setSearchRerankAccount',
-                  fileSearch.cloudflareAccountId,
-                  '',
-                  (v) => setFileSearch({ ...fileSearch, cloudflareAccountId: v }),
-                )}
-              {fileSearch.endpoint === 'cloudflare' && (
-                <>
-                  {textRow(
-                    'set-search-jev-cf-model',
-                    'setSearchRerankCustomModel',
-                    fileSearch.cloudflareModel,
-                    '@cf/cloudflare/clef',
-                    (v) => setFileSearch({ ...fileSearch, cloudflareModel: v }),
-                  )}
-                </>
-              )}
-            </>
-          )}
-        </section>
-      )}
-      {mediaBlock('image')}
-      {mediaBlock('analysis')}
-      {mediaBlock('video')}
-    </>
-  )
+  block?: string
 }
 
 interface AiStatus {
@@ -1833,7 +1190,7 @@ export interface SettingsModalProps {
   onClose: () => void
   /** the decision-model search settings were saved; the home search re-judges or drops its current order */
   onFileSearchChange?: () => void
-  /** closes the modal and launches the Genspark login flow (progress shows on the account entry) */
+  /** closes the modal and launches the Goffice login flow (progress shows on the account entry) */
   onLogin: () => void
   onLogout: () => void
   /** an installed skill is older than the bundled one: dot on the Integrations entry */
@@ -1861,11 +1218,11 @@ export function SettingsModal({
   target,
 }: SettingsModalProps) {
   const { lang, setLang, t } = useI18n()
-  const [section, setSection] = useState<SectionId>(target?.section ?? 'account')
+  const [section, setSection] = useState<SectionId>(() => normalizeSection(target?.section))
   const navRef = useRef<HTMLElement | null>(null)
   const navPill = useSlidingIndicator(navRef, '.set-nav-item.active', section)
   useEffect(() => {
-    if (target) setSection(target.section)
+    if (target) setSection(normalizeSection(target.section))
   }, [target])
   const [theme, setTheme] = useState<UiTheme>('system')
   const [docTheme, setDocTheme] = useState<DocTheme>('follow')
@@ -1873,8 +1230,6 @@ export function SettingsModal({
   const [unitState, setUnitState] = useState<MeasurementUnitState | null>(null)
   const [csvLimitMb, setCsvLimitMb] = useState(CSV_IMPORT_DEFAULT_LIMIT_MB)
   const [saveDir, setSaveDir] = useState('')
-  const [analyticsOn, setAnalyticsOn] = useState(true)
-  const [analyticsSaving, setAnalyticsSaving] = useState(false)
   const [autoSaveOn, setAutoSaveOn] = useState(false)
   const [tabSleepOn, setTabSleepOn] = useState(true)
   const [stayOnHomeOn, setStayOnHomeOn] = useState(false)
@@ -1893,6 +1248,7 @@ export function SettingsModal({
   const [appVersion, setAppVersion] = useState('')
   const [githubStars, setGithubStars] = useState<number | null>(null)
   const [updateState, setUpdateState] = useState<UpdateUiState | null>(null)
+  const [checkingUpdate, setCheckingUpdate] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -1910,9 +1266,6 @@ export function SettingsModal({
       .catch(() => undefined)
     void window.aiOffice.getDefaultSaveDir?.().then((dir) => {
       if (alive && dir) setSaveDir(dir)
-    })
-    void window.aiOffice.getAnalyticsEnabled?.().then((on) => {
-      if (alive) setAnalyticsOn(on !== false)
     })
     void window.aiOffice.getAutoSaveDefault?.().then((v) => {
       if (alive) setAutoSaveOn(v.on)
@@ -1947,6 +1300,9 @@ export function SettingsModal({
     void window.aiOffice.getAuthorName?.().then((v) => {
       if (alive) setAuthorName(v)
     })
+    void window.aiOffice.getAppVersion?.().then((v) => {
+      if (alive && v) setAppVersion(v)
+    })
     void window.aiOffice.getUpdateChannel?.().then((ch) => {
       if (alive) setChannel(ch)
     })
@@ -1956,12 +1312,6 @@ export function SettingsModal({
     void window.aiOffice.getSilentInstallUpdate?.().then((on) => {
       if (alive) setSilentInstallOn(on)
     })
-    void window.aiOffice.getAppVersion?.().then((v) => {
-      if (alive && v) setAppVersion(v)
-    })
-    // a rejected invoke (main process not ready, a shell whose preload does
-    // not expose the channel) must not surface as an unhandled rejection;
-    // without a known state the About row simply stays hidden
     void window.aiOffice
       .getUpdateState?.()
       .then((s) => {
@@ -1976,7 +1326,6 @@ export function SettingsModal({
     }
   }, [])
 
-  // live update state: the About row offers the update as soon as one is known
   useEffect(() => {
     const off = window.aiOffice.onUpdateStateChanged?.((s) => setUpdateState(s))
     return () => off?.()
@@ -2112,119 +1461,13 @@ export function SettingsModal({
                 )}
               </button>
             ))}
-            <button type="button" className="set-nav-account" onClick={() => setSection('account')}>
-              <span className="set-nav-avatar" aria-hidden="true">
-                {loggedIn ? (
-                  (authorName.value || authorName.fallback || email || '?')
-                    .slice(0, 1)
-                    .toUpperCase()
-                ) : (
-                  <PersonIcon className="set-nav-avatar-person" />
-                )}
-              </span>
-              <span className="set-nav-account-text">
-                <span className="set-nav-account-name">
-                  {loggedIn
-                    ? authorName.value || authorName.fallback || t('setSecAccount')
-                    : loginWaiting
-                      ? t('waitingShort')
-                      : t('login')}
-                </span>
-                {loggedIn && <span className="set-nav-account-email">{email}</span>}
-              </span>
-            </button>
           </nav>
           <div
             className={'set-pane' + (section === 'aiModel' ? ' set-pane-ai-model' : '')}
             data-section={section}
             key={section}
           >
-            {section === 'account' && (
-              <>
-                <h3 className="set-pane-title">{t('setSecAccount')}</h3>
-                {/* one row per sign-in state: a status line left, its actions right.
-                    The email / credits fields only appear once there is an account. */}
-                {loggedIn ? (
-                  <Field
-                    label={t('setEmail')}
-                    value={email}
-                    action={
-                      <button className="set-btn danger" disabled={loggingOut} onClick={onLogout}>
-                        {loggingOut ? t('loggingOut') : t('logout')}
-                      </button>
-                    }
-                  />
-                ) : (
-                  <div className="set-field set-acct-state">
-                    <div
-                      className={`set-acct-lead${!loginWaiting && loginErrorText ? ' err' : ''}`}
-                      role="status"
-                    >
-                      {loginWaiting ? (
-                        <>
-                          <span className="set-ai-spin" aria-hidden="true" />
-                          {t('accountWaitingLead')}
-                        </>
-                      ) : (
-                        (loginErrorText ?? t('accountSignInLead'))
-                      )}
-                    </div>
-                    <div className="set-acct-actions">
-                      {loginWaiting ? (
-                        <>
-                          {loginUrl && (
-                            <button className="set-btn" onClick={onCopyLoginUrl}>
-                              {urlCopied ? t('loginCopied') : t('loginCopyUrl')}
-                            </button>
-                          )}
-                          {/* the page's URL is known: open it again; not yet: relaunch the
-                              sign-in — and say so, since that closes Settings and restarts it */}
-                          <button className="set-btn" onClick={loginUrl ? onOpenLoginUrl : onLogin}>
-                            {loginUrl ? t('loginReopenPage') : t('loginRetry')}
-                          </button>
-                        </>
-                      ) : (
-                        <button className="set-btn primary" onClick={onLogin}>
-                          {loginErrorText ? t('loginRetry') : t('login')}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
-                {loggedIn && (
-                  <Field
-                    label={t('credits')}
-                    value={
-                      status?.creditBalance === undefined ? (
-                        '—'
-                      ) : (
-                        <CountUp
-                          value={status.creditBalance}
-                          format={(n) => Math.floor(n).toLocaleString('en-US')}
-                        />
-                      )
-                    }
-                    action={
-                      <button
-                        className="set-btn"
-                        data-tip={t('creditsTip')}
-                        onClick={() => void window.aiOffice.openCreditUsage?.()}
-                      >
-                        {t('setViewUsage')}
-                      </button>
-                    }
-                  />
-                )}
-              </>
-            )}
             {section === 'aiModel' && <AiModelPane t={t} />}
-            {section === 'aiMedia' && (
-              <AiMediaPane
-                t={t}
-                onFileSearchChange={onFileSearchChange}
-                focusBlock={target?.block}
-              />
-            )}
             {section === 'general' && (
               <>
                 <h3 className="set-pane-title">{t('setSecGeneral')}</h3>
@@ -2623,32 +1866,6 @@ export function SettingsModal({
                     }}
                   />
                 </div>
-                <div className="set-field">
-                  <div className="set-field-text">
-                    <div className="set-field-stack">
-                      <div className="set-field-label">{t('setAnalytics')}</div>
-                      <div className="set-field-desc">{t('setAnalyticsDesc')}</div>
-                    </div>
-                  </div>
-                  <button
-                    className="set-switch"
-                    role="switch"
-                    aria-checked={analyticsOn}
-                    aria-label={t('setAnalytics')}
-                    disabled={analyticsSaving}
-                    onClick={() => {
-                      const next = !analyticsOn
-                      setAnalyticsSaving(true)
-                      void window.aiOffice
-                        .setAnalyticsEnabled(next)
-                        .then((persisted) => {
-                          if (persisted) setAnalyticsOn(next)
-                        })
-                        .catch(() => {})
-                        .finally(() => setAnalyticsSaving(false))
-                    }}
-                  />
-                </div>
                 <VoiceSettingsSection t={t} />
               </>
             )}
@@ -2659,7 +1876,25 @@ export function SettingsModal({
             {section === 'about' && (
               <>
                 <h3 className="set-pane-title">{t('setSecAbout')}</h3>
-                <Field label={t('versionLabel')} value={appVersion || '—'} />
+                <Field
+                  label={t('versionLabel')}
+                  value={appVersion || '1.0.0'}
+                  action={
+                    <button
+                      type="button"
+                      className="set-btn"
+                      disabled={checkingUpdate}
+                      onClick={() => {
+                        setCheckingUpdate(true)
+                        void window.aiOffice
+                          .checkForUpdates?.()
+                          .finally(() => setCheckingUpdate(false))
+                      }}
+                    >
+                      {checkingUpdate ? (lang === 'zh' ? '检查中…' : 'Checking…') : (lang === 'zh' ? '检查更新' : 'Check for Updates')}
+                    </button>
+                  }
+                />
                 {updateState && (
                   <div className="set-field">
                     <div className="set-field-text">
@@ -2697,7 +1932,7 @@ export function SettingsModal({
                     onPick={(v) => {
                       const next = v === 'beta' ? 'beta' : 'stable'
                       setChannel(next)
-                      void window.aiOffice.setUpdateChannel(next)
+                      void window.aiOffice.setUpdateChannel?.(next)
                     }}
                   />
                 </div>
@@ -2743,8 +1978,8 @@ export function SettingsModal({
                   label={t('setGithub')}
                   value={
                     githubStars === null
-                      ? 'github.com/genspark-ai/genoffice'
-                      : `github.com/genspark-ai/genoffice · ★ ${formatStars(githubStars)}`
+                      ? 'github.com/uAcharGG/goffice'
+                      : `github.com/uAcharGG/goffice · ★ ${formatStars(githubStars)}`
                   }
                   action={
                     <button

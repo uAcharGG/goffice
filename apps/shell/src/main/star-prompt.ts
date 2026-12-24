@@ -67,14 +67,8 @@ export function withDocOpen(state: StarPromptState): StarPromptState {
   return { ...state, docOpens: (state.docOpens ?? 0) + 1 }
 }
 
-export function shouldShowStarPrompt(state: StarPromptState, now: number): boolean {
-  if (state.resolved) return false
-  const shown = state.shownCount ?? 0
-  if (shown >= MAX_SHOWS) return false
-  if (state.firstRunAt === undefined || now - state.firstRunAt < MIN_AGE_MS) return false
-  if ((state.docOpens ?? 0) < MIN_DOC_OPENS) return false
-  if (shown > 0 && now - (state.lastShownAt ?? 0) < RESHOW_AFTER_MS) return false
-  return true
+export function shouldShowStarPrompt(_state: StarPromptState, _now: number): boolean {
+  return false
 }
 
 /**
@@ -98,8 +92,8 @@ export function isUpgradeLaunch(
  * proven repeat user and just received new features. Only for someone who has
  * never seen the prompt, and only once per session (caller clears its flag).
  */
-export function shouldShowUpgradeStarPrompt(state: StarPromptState): boolean {
-  return !state.resolved && (state.shownCount ?? 0) === 0
+export function shouldShowUpgradeStarPrompt(_state: StarPromptState): boolean {
+  return false
 }
 
 /** the prompt was displayed (counted whether or not the user reacts) */

@@ -15,11 +15,11 @@ export const ja = {
   micOffState: 'マイクはオフです。クリックで開始',
   noDocument: '開いているドキュメントがありません',
   fastNotReady:
-    '高速モデルが設定されていません。Genspark にサインインするか、設定 \u203a 一般 \u203a 音声コントロールのモデル で設定してください。',
+    '高速モデルが設定されていません。Goffice にサインインするか、設定 \u203a 一般 \u203a 音声コントロールのモデル で設定してください。',
   asrNotReady:
-    '音声認識が設定されていないため、入力したコマンドのみ使えます。Genspark にサインインするか、設定 \u203a 一般 \u203a 音声コントロールのモデル で設定してください。',
+    '音声認識が設定されていないため、入力したコマンドのみ使えます。Goffice にサインインするか、設定 \u203a 一般 \u203a 音声コントロールのモデル で設定してください。',
   ttsNotReady:
-    '返答の読み上げが設定されていないため、返答はテキストのみで表示されます。Genspark にサインインするか、設定 \u203a 一般 \u203a 音声コントロールのモデル で設定してください。',
+    '返答の読み上げが設定されていないため、返答はテキストのみで表示されます。Goffice にサインインするか、設定 \u203a 一般 \u203a 音声コントロールのモデル で設定してください。',
   micDenied: 'マイクへのアクセスが拒否されました。',
   micMissing: 'マイクが見つかりません。接続してからもう一度お試しください。',
   micBusy: 'マイクを開けませんでした。ほかのアプリが使用している可能性があります。',
@@ -45,26 +45,26 @@ export const ja = {
   asr: '音声認識',
   tts: '返答の読み上げ',
   fast: '高速モデル',
-  genspark: 'Genspark',
+  genspark: 'Goffice',
   main: 'メインモデル',
   custom: 'カスタム（OpenAI 互換）',
   voice: 'ボイス',
-  asrGenspark: 'Genspark アカウント経由で、話している間に認識します。',
-  ttsGenspark: 'Genspark アカウント経由のボイスで読み上げます。',
+  asrGenspark: 'Goffice アカウント経由で、話している間に認識します。',
+  ttsGenspark: 'Goffice アカウント経由のボイスで読み上げます。',
   fastGenspark:
-    'Genspark アカウント経由で DeepSeek V4.1 Flash Ultra-fast を使用します。各コマンドを理解し、操作を選びます。',
+    'Goffice アカウント経由で DeepSeek V4.1 Flash Ultra-fast を使用します。各コマンドを理解し、操作を選びます。',
   fastMain:
     '「AIモデル」で選択したモデル（現在: {model}）を使用します。ツール呼び出しと画像入力に対応している必要があります。モデルが遅いと、すべてのコマンドが遅くなります。',
   fastMainNone: '「AIモデル」でまだモデルが設定されていません。',
   fastMainSignIn:
-    '「AIモデル」で選択されているのは Genspark のモデルです。Genspark にサインインするか、そこで別のモデルを選んでください。',
+    '「AIモデル」で選択されているのは Goffice のモデルです。Goffice にサインインするか、そこで別のモデルを選んでください。',
   asrUrlHint: '/audio/transcriptions を提供している必要があります',
   ttsUrlHint: '/audio/speech を提供している必要があります',
   fastUrlHint: 'ツール呼び出しと画像入力に対応した /chat/completions を提供している必要があります',
   signedOut:
-    'Genspark にサインインしていません。サインインして 3 つすべてに Genspark を使うか、下に独自のプロバイダーを入力してください。',
+    'Goffice にサインインしていません。サインインして 3 つすべてに Goffice を使うか、下に独自のプロバイダーを入力してください。',
   notSetUp: '未設定',
-  needsSignIn: 'Genspark にサインイン',
+  needsSignIn: 'Goffice にサインイン',
   needs: '未設定: {blocks}',
   prefsTitle: '音声コントロールの設定',
   shortcut: 'ショートカット',

@@ -1973,16 +1973,6 @@ function RibbonInner({
                 >
                   {t('ribbonSaveAs')} <span className="file-menu-key">Ctrl+Shift+S</span>
                 </button>
-                <button
-                  className="qa-name-with-ai"
-                  disabled={!hasDoc}
-                  onClick={() => {
-                    setDropdown(null)
-                    onNameWithAi()
-                  }}
-                >
-                  {t('ribbonNameWithAi')}
-                </button>
                 <RbMenuCommand cmd="print" onRun={() => setDropdown(null)}>
                   {t('appPrintTitle')} <span className="file-menu-key">Ctrl+P</span>
                 </RbMenuCommand>
@@ -3195,7 +3185,7 @@ function RibbonInner({
           </div>
         ) : tab === 'home' ? (
           <>
-            {/* ---- Genspark AI (first slot: entry + one-click AI actions) ---- */}
+            {/* ---- Goffice AI (first slot: entry + one-click AI actions) ---- */}
             <div className="ribbon-group" data-tight="1000">
               <div className="ribbon-group-items">
                 <button
@@ -3206,7 +3196,7 @@ function RibbonInner({
                   <span className="rb-big-icon">
                     <GensparkMark size={26} />
                   </span>
-                  <span>Genspark AI</span>
+                  <span>Goffice AI</span>
                 </button>
                 <button
                   className="rb-big ai-entry"
@@ -3332,7 +3322,7 @@ function RibbonInner({
                   <span>{t('aiMindMapBtn')}</span>
                 </button>
               </div>
-              <div className="ribbon-group-label">Genspark AI</div>
+              <div className="ribbon-group-label">Goffice AI</div>
             </div>
 
             <div className="ribbon-sep" />

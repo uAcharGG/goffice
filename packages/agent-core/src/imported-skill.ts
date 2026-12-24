@@ -1,11 +1,11 @@
 /**
  * Reading a third-party agent skill — a `SKILL.md` — and deciding whether it is
- * worth surfacing inside GenOffice.
+ * worth surfacing inside Goffice.
  *
  * ## Why this exists, and why it is not what it looks like
  *
  * A coding agent's skill is prose with YAML frontmatter: `name`, `description`,
- * and a body that tells a reader how to drive a shell. GenOffice ships one such
+ * and a body that tells a reader how to drive a shell. Goffice ships one such
  * skill of its own (`skills/genoffice/SKILL.md`), and its body is written
  * against `genoffice` running in a terminal.
  *
@@ -20,7 +20,7 @@
  *
  * A developer's `.agents/` and `.claude/` directories hold skills for every kind
  * of work — git, testing, deployment, databases. Most of them have nothing to do
- * with the files GenOffice opens, and listing all of them in a slash palette
+ * with the files Goffice opens, and listing all of them in a slash palette
  * would bury the two that are relevant. So the classification is a pure
  * function over the skill's own words, testable without touching the disk.
  */
@@ -36,7 +36,7 @@ export interface SkillFrontmatter {
 }
 
 /**
- * The formats GenOffice actually opens, saves and converts.
+ * The formats Goffice actually opens, saves and converts.
  *
  * Both the extensions and the product names are listed, because a skill about
  * "converting PDF to HTML" names the extension and a skill about "building a
@@ -120,7 +120,7 @@ export const SKILL_FORMAT_PHRASES: readonly string[] = [
 ]
 
 export interface SkillRelevance {
-  /** true when the skill talks about a file GenOffice can work with */
+  /** true when the skill talks about a file Goffice can work with */
   relevant: boolean
   /** the tokens that matched, lowercased and de-duplicated — for the UI's "why" */
   matched: string[]

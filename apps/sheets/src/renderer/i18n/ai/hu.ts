@@ -51,11 +51,11 @@ export const hu = {
   aiFileTooltip:
     'SHA-256: {sha}\nMentéskor csak a szerkesztett bejegyzések íródnak felül; minden más megmarad.',
   aiFileMeta: '{sheets} munkalap · {entries} bejegyzés',
-  aiGensparkAccount: 'Genspark-fiók',
+  aiGensparkAccount: 'Goffice-fiók',
   aiAccountChecking: 'Ellenőrzés…',
   aiLoggedIn: 'Bejelentkezve',
   aiLoggedInAs: 'Bejelentkezve: {email}',
-  aiNotLoggedIn: 'Nem vagy bejelentkezve (az AI-funkciókhoz Genspark-fiók szükséges)',
+  aiNotLoggedIn: 'Nem vagy bejelentkezve (az AI-funkciókhoz Goffice-fiók szükséges)',
   aiWaitingBrowserLogin: 'Várakozás a böngészős bejelentkezésre…',
   aiLoginGenspark: 'Bejelentkezés a Gensparkba',
   aiModel: 'Modell',
@@ -70,7 +70,7 @@ export const hu = {
   aiNetworkError:
     'Hálózati probléma: nem sikerült elérni az AI-szolgáltatást. Ellenőrizd a kapcsolatot, és próbáld újra',
   aiCreditsExhausted:
-    'Elfogytak a Genspark-kreditjeid. Töltsd fel az egyenlegedet a genspark.ai/pricing oldalon, majd próbáld újra',
+    'Elfogytak a Goffice-kreditjeid. Töltsd fel az egyenlegedet a genspark.ai/pricing oldalon, majd próbáld újra',
   aiToolWorkbookContext: 'Munkafüzet-információk beolvasása',
   aiToolReadRange: 'Tartomány beolvasása',
   aiToolReadRangeOf: 'Tartomány beolvasása: {range}',

@@ -15,11 +15,11 @@ export const ko = {
   micOffState: '마이크 꺼짐 — 클릭하여 시작',
   noDocument: '열려 있는 문서 없음',
   fastNotReady:
-    '빠른 모델이 설정되지 않았습니다. Genspark에 로그인하거나 설정 \u203a 일반 \u203a 음성 제어 모델에서 입력하세요.',
+    '빠른 모델이 설정되지 않았습니다. Goffice에 로그인하거나 설정 \u203a 일반 \u203a 음성 제어 모델에서 입력하세요.',
   asrNotReady:
-    '음성 인식이 설정되지 않아 입력한 명령만 사용할 수 있습니다. Genspark에 로그인하거나 설정 \u203a 일반 \u203a 음성 제어 모델에서 입력하세요.',
+    '음성 인식이 설정되지 않아 입력한 명령만 사용할 수 있습니다. Goffice에 로그인하거나 설정 \u203a 일반 \u203a 음성 제어 모델에서 입력하세요.',
   ttsNotReady:
-    '음성 응답이 설정되지 않아 응답이 텍스트로만 표시됩니다. Genspark에 로그인하거나 설정 \u203a 일반 \u203a 음성 제어 모델에서 입력하세요.',
+    '음성 응답이 설정되지 않아 응답이 텍스트로만 표시됩니다. Goffice에 로그인하거나 설정 \u203a 일반 \u203a 음성 제어 모델에서 입력하세요.',
   micDenied: '마이크 접근이 거부되었습니다.',
   micMissing: '마이크를 찾을 수 없습니다. 마이크를 연결한 후 다시 시도하세요.',
   micBusy: '마이크를 열 수 없습니다. 다른 앱에서 사용 중일 수 있습니다.',
@@ -46,26 +46,26 @@ export const ko = {
   asr: '음성 인식',
   tts: '음성 응답',
   fast: '빠른 모델',
-  genspark: 'Genspark',
+  genspark: 'Goffice',
   main: '메인 모델',
   custom: '사용자 지정(OpenAI 호환)',
   voice: '목소리',
-  asrGenspark: 'Genspark 계정을 통해 말하는 동안 바로 인식합니다.',
-  ttsGenspark: 'Genspark 계정을 통해 제공되는 목소리입니다.',
+  asrGenspark: 'Goffice 계정을 통해 말하는 동안 바로 인식합니다.',
+  ttsGenspark: 'Goffice 계정을 통해 제공되는 목소리입니다.',
   fastGenspark:
-    'Genspark 계정을 통해 DeepSeek V4.1 Flash Ultra-fast를 사용합니다. 각 명령을 이해하고 동작을 선택합니다.',
+    'Goffice 계정을 통해 DeepSeek V4.1 Flash Ultra-fast를 사용합니다. 각 명령을 이해하고 동작을 선택합니다.',
   fastMain:
     'AI 모델에서 선택한 모델을 사용합니다(현재: {model}). 도구 호출과 이미지 입력을 지원해야 하며, 모델이 느리면 모든 명령이 느려집니다.',
   fastMainNone: 'AI 모델에 아직 설정된 모델이 없습니다.',
   fastMainSignIn:
-    'AI 모델에서 선택한 모델은 Genspark 모델입니다. Genspark에 로그인하거나 거기서 다른 모델을 선택하세요.',
+    'AI 모델에서 선택한 모델은 Goffice 모델입니다. Goffice에 로그인하거나 거기서 다른 모델을 선택하세요.',
   asrUrlHint: '/audio/transcriptions를 제공해야 합니다',
   ttsUrlHint: '/audio/speech를 제공해야 합니다',
   fastUrlHint: '도구 호출과 이미지 입력을 지원하는 /chat/completions를 제공해야 합니다',
   signedOut:
-    'Genspark에 로그인되어 있지 않습니다. 로그인하여 세 항목 모두 Genspark를 사용하거나 아래에 직접 제공업체를 입력하세요.',
+    'Goffice에 로그인되어 있지 않습니다. 로그인하여 세 항목 모두 Goffice를 사용하거나 아래에 직접 제공업체를 입력하세요.',
   notSetUp: '설정 안 됨',
-  needsSignIn: 'Genspark에 로그인',
+  needsSignIn: 'Goffice에 로그인',
   needs: '설정 안 됨: {blocks}',
   prefsTitle: '음성 제어 환경설정',
   shortcut: '단축키',

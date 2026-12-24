@@ -26,7 +26,7 @@ export const MEDIUM_CLASS = 'ribbon-medium'
 export const ICONS_ONLY_CLASS = 'icons-only'
 export const COLLAPSED_CLASS = 'ribbon-collapsed'
 
-/// the group's own tall buttons: not the Genspark entry, not the fold button
+/// the group's own tall buttons: not the Goffice entry, not the fold button
 const TALL_BUTTONS = '.ribbon-tool.large:not(.ai-entry):not(.ribbon-group-fold)'
 
 const STEPS = [MEDIUM_CLASS, ICONS_ONLY_CLASS, COLLAPSED_CLASS] as const
@@ -73,7 +73,7 @@ function overflows(ribbon: FitRibbon): boolean {
 }
 
 /// A group can go medium when it holds two or more tall buttons (one tall
-/// button, like Paste or the Genspark entry, stays tall until it folds).
+/// button, like Paste or the Goffice entry, stays tall until it folds).
 function canGoMedium(group: FitGroup): boolean {
   return (group.querySelectorAll?.(TALL_BUTTONS).length ?? 0) >= 2
 }

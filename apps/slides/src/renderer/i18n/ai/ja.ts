@@ -16,9 +16,9 @@ export const ja = {
   aiQcPageFailed: 'ページ {n}:チェック失敗({error})',
   aiQcPageSkipped: 'ページ {n}:自動レイアウトチェックをスキップ',
   aiQcStopped: 'レイアウトチェックを停止しました',
-  aiGskLoginBtn: 'Genspark にサインイン',
-  aiGskLoginOk: 'Genspark にサインインしました',
-  aiPanelTitle: 'Genspark',
+  aiGskLoginBtn: 'Goffice にサインイン',
+  aiGskLoginOk: 'Goffice にサインインしました',
+  aiPanelTitle: 'Goffice',
   aiOpenAssistant: 'AI アシスタントを開く',
   aiFactCheckBtn: 'AI ファクトチェック',
   aiFactCheckPrompt:
@@ -117,7 +117,7 @@ export const ja = {
   aiErrNetwork:
     'ネットワークに問題があり、AI サービスに接続できません。接続を確認して再試行してください',
   aiCreditsExhausted:
-    'Gensparkクレジットを使い切りました。genspark.ai/pricing でチャージしてから再試行してください',
+    'Gofficeクレジットを使い切りました。genspark.ai/pricing でチャージしてから再試行してください',
   aiErrRequestFailed: 'リクエストの送信に失敗しました: {msg}',
   aiErrGenerateFailed: '生成に失敗しました',
   aiErrRegenFailed: 'ページの再生成に失敗しました',

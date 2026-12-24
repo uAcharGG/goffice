@@ -24,7 +24,7 @@ Világos / sötét / rendszer szerinti. A „rendszer szerinti” az operációs
 - **AI-panel megnyitása új dokumentumokban** — kikapcsolva az új dokumentum összecsukott panellel indul, és egy kattintással előhívható.
 - Az **Összes dokumentum automatikus mentése** minden szerkesztőben alapértelmezetten bekapcsolja az automatikus mentést; egy-egy ablakban továbbra is kikapcsolhatod.
 - **Kizárt mappák** — e mappák fájljai nem kerülnek a legutóbbiakba, a keresésbe és a munkamenet-helyreállításba.
-- **Mentési hely** egy **Módosítás** gombbal, valamint az **Alapértelmezett alkalmazás Office-dokumentumokhoz**, amellyel a .docx / .xlsx / .pptx fájlokat a GenOffice-hoz rendelheted.
+- **Mentési hely** egy **Módosítás** gombbal, valamint az **Alapértelmezett alkalmazás Office-dokumentumokhoz**, amellyel a .docx / .xlsx / .pptx fájlokat a Goffice-hoz rendelheted.
 
 ## AI média és keresés
 
@@ -40,7 +40,7 @@ Ezek nem egyszerű kapcsolók — minden képességnél kiválasztod a kiszolgá
 
 ## Alapértelmezett alkalmazástársítások
 
-A Beállításokban a GenOffice beállítható alapértelmezett kezelőként a .docx / .xlsx / .pptx / .pdf és hasonló fájltípusokhoz (ez rendszerszintű beállítás; ha a rendszer kéri, hagyd jóvá).
+A Beállításokban a Goffice beállítható alapértelmezett kezelőként a .docx / .xlsx / .pptx / .pdf és hasonló fájltípusokhoz (ez rendszerszintű beállítás; ha a rendszer kéri, hagyd jóvá).
 
 ## Harmadik felek közleményei és frissítések
 
@@ -49,13 +49,13 @@ A Beállításokban a GenOffice beállítható alapértelmezett kezelőként a .
 
 ## Bejelentkezés a Gensparkba
 
-- A bejelentkezési pont (a Beállításokban vagy a felhőbeli projektlistában) **eszközkódos** folyamatot használ: a GenOffice megjelenít egy kódot, és megnyitja a bejelentkezési oldalt a böngészőben; ha végeztél, a folyamat automatikusan folytatódik.
-- A bejelentkezésre kizárólag ezekhez van szükség: a felhőbeli projektlistához és a Genspark által üzemeltetett modellekhez. Enélkül is működik minden helyi funkció és az egyéni modellek.
-- A kijelentkezés előbb megerősítést kér, majd kijelentkeztet minden Genspark-fiókhoz kötött AI-funkcióból (felhőprojektek és tárolt modellek); a helyi funkciók tovább működnek.
+- A bejelentkezési pont (a Beállításokban vagy a felhőbeli projektlistában) **eszközkódos** folyamatot használ: a Goffice megjelenít egy kódot, és megnyitja a bejelentkezési oldalt a böngészőben; ha végeztél, a folyamat automatikusan folytatódik.
+- A bejelentkezésre kizárólag ezekhez van szükség: a felhőbeli projektlistához és a Goffice által üzemeltetett modellekhez. Enélkül is működik minden helyi funkció és az egyéni modellek.
+- A kijelentkezés előbb megerősítést kér, majd kijelentkeztet minden Goffice-fiókhoz kötött AI-funkcióból (felhőprojektek és tárolt modellek); a helyi funkciók tovább működnek.
 
 ## MCP-integráció (haladó felhasználóknak / AI-klienseknek)
 
-Az **Integrációk** az a panel, amely összeköti a GenOffice-ot egy kódoló ügynökkel, és külön cikk is szól róla: Kódoló ügynök csatlakoztatása. Röviden: válassz egy módot (parancssor vagy MCP), kövesd az adott szakaszt, majd indíts új csevegést, és kérdezz.
+Az **Integrációk** az a panel, amely összeköti a Goffice-ot egy kódoló ügynökkel, és külön cikk is szól róla: Kódoló ügynök csatlakoztatása. Röviden: válassz egy módot (parancssor vagy MCP), kövesd az adott szakaszt, majd indíts új csevegést, és kérdezz.
 
 ![Beállítások ▸ Integrációk: a három lépés, majd a képességek sorai és az MCP-beállítások](img/settings-integrations.png)
 

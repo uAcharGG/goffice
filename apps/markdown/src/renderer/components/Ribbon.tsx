@@ -10,6 +10,7 @@ import {
   useDismissablePopover,
   useRibbonCollapse,
 } from '@genoffice/ui'
+import { fileMenuLabels } from '@genoffice/i18n'
 import { useI18n } from '../i18n/locale'
 import {
   MARKDOWN_THEME_IDS,
@@ -505,7 +506,14 @@ export function Ribbon({
   redactEnabled,
   onToggleRedact,
 }: Props) {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
+  const fm = fileMenuLabels(lang)
+  const [fileOpen, setFileOpen] = useState(false)
+  const fileRef = useRef<HTMLDivElement>(null)
+  useDismissablePopover(fileOpen, () => setFileOpen(false), {
+    inside: () => [fileRef.current],
+    escape: true,
+  })
   const collapse = useRibbonCollapse('mdapp.ribbonCollapsed', {
     collapse: t('ribbonCollapse'),
     expand: t('ribbonExpand'),
@@ -602,6 +610,49 @@ export function Ribbon({
     <div className={`ribbon ${collapse.rootClass}`} ref={collapse.rootRef}>
       {/* quick-access row above the toolbar (save / undo / redo / autosave), same as the docs QAT row */}
       <div className="ribbon-tabs">
+        <div className="file-tab-wrap" ref={fileRef}>
+          <button
+            type="button"
+            className={`ribbon-tab ribbon-tab-file${fileOpen ? ' open' : ''}`}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setFileOpen((v) => !v)}
+          >
+            {fm.file}
+          </button>
+          {fileOpen && (
+            <div className="file-menu" role="menu">
+              <button
+                type="button"
+                onClick={() => {
+                  setFileOpen(false)
+                  void window.markdownApi?.openFile?.()
+                }}
+              >
+                {fm.open} <span className="file-menu-key">Ctrl+O</span>
+              </button>
+              <button
+                type="button"
+                disabled={disabled || !dirty}
+                onClick={() => {
+                  setFileOpen(false)
+                  onSave()
+                }}
+              >
+                {fm.save} <span className="file-menu-key">Ctrl+S</span>
+              </button>
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  setFileOpen(false)
+                  onSaveAs()
+                }}
+              >
+                {fm.saveAs} <span className="file-menu-key">Ctrl+Shift+S</span>
+              </button>
+            </div>
+          )}
+        </div>
         <button
           type="button"
           className="qa-btn"
@@ -612,28 +663,6 @@ export function Ribbon({
           onClick={onSave}
         >
           <IconSave size={16} />
-        </button>
-        <button
-          type="button"
-          className="qa-btn qa-save-as"
-          data-tip={t('saveAs')}
-          aria-label={t('saveAs')}
-          disabled={disabled}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={onSaveAs}
-        >
-          {t('saveAs')}
-        </button>
-        <button
-          type="button"
-          className="qa-btn qa-name-with-ai"
-          data-tip={t('aiNameFile')}
-          aria-label={t('aiNameFile')}
-          disabled={off}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={onNameWithAi}
-        >
-          {t('aiNameFile')}
         </button>
         <button
           type="button"
@@ -661,6 +690,16 @@ export function Ribbon({
         >
           <IconRedo size={16} />
         </button>
+        <label className={`autosave-toggle${autoSave ? ' on' : ''}`} data-tip={t('autoSaveTip')}>
+          <span className="autosave-knob" />
+          <span className="autosave-text">{t('autoSave')}</span>
+          <input
+            type="checkbox"
+            checked={autoSave}
+            onChange={(e) => onToggleAutoSave(e.target.checked)}
+          />
+        </label>
+        <span className="qa-sep" aria-hidden="true" />
         <button
           type="button"
           className="qa-btn qa-find"
@@ -672,15 +711,6 @@ export function Ribbon({
         >
           <IconSearch size={16} />
         </button>
-        <label className={`autosave-toggle${autoSave ? ' on' : ''}`} data-tip={t('autoSaveTip')}>
-          <span className="autosave-knob" />
-          <span className="autosave-text">{t('autoSave')}</span>
-          <input
-            type="checkbox"
-            checked={autoSave}
-            onChange={(e) => onToggleAutoSave(e.target.checked)}
-          />
-        </label>
         <RibbonExpandButton state={collapse} label={t('ribbonExpand')} />
       </div>
 
@@ -698,7 +728,7 @@ export function Ribbon({
               <span className="rb-big-icon">
                 <GensparkMark size={26} />
               </span>
-              <span>Genspark AI</span>
+              <span>Goffice AI</span>
             </button>
             {aiPresets.map(({ kind, btn, prompt }) => (
               <button

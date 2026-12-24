@@ -12,8 +12,8 @@ import type { CommandDef } from '../registry'
 import { appLaunch } from '../resources'
 
 /**
- * What the cloud commands can do on this machine, decided from GenOffice's
- * own settings without a network call: a Genspark login with cloud tools on,
+ * What the cloud commands can do on this machine, decided from Goffice's
+ * own settings without a network call: a Goffice login with cloud tools on,
  * a BYOK key, or explicitly selected free Parallel search. Unkeyed fallbacks in the
  * default chain (free Parallel MCP, DuckDuckGo) do not count as configured, but
  * `search` still answers through them: `fallback` says so, so `available: false`
@@ -25,40 +25,35 @@ const KEYLESS_FALLBACK = 'keyless'
 export const capabilitiesCommand: CommandDef = {
   name: 'capabilities',
   summary:
-    'Report which cloud features (search, image search, image generation, media analysis) are configured in GenOffice, whether the app is installed, and the font families a deck style can name. An unconfigured search or image search reports `fallback: "keyless"`: the search command still answers through free public backends, best effort.',
+    'Report which cloud features (search, image search, image generation, media analysis) are configured in Goffice, whether the app is installed, and the font families a deck style can name. An unconfigured search or image search reports `fallback: "keyless"`: the search command still answers through free public backends, best effort.',
   usage: 'capabilities',
   async run(_args, ctx) {
     await prepareCloud(ctx.env)
     const settings = readAiSettingsFile(aiSettingsPath(ctx.env))
-    const gsk = hasGskAuth() && cloudToolsEnabled(settings)
     const searchProvider = activeSearchProvider(settings)
-    const gskSearch = gsk && searchProvider === 'genspark'
-    const customSearch = searchProvider !== 'genspark'
-    const search = gskSearch || customSearch
+    const search = true
     const keyedImageSearch =
       searchProvider === 'serper' || searchProvider === 'serply' || searchProvider === 'searchapi'
-    const imageSearch = gskSearch || keyedImageSearch
-    const imageGeneration = imageGenerationAvailable(settings, hasGskAuth())
-    const mediaAnalysis = mediaAnalysisAvailable(settings, hasGskAuth())
-    const via = (byok: string | null | undefined) => (byok ? byok : gsk ? 'genspark' : null)
+    const imageSearch = keyedImageSearch
+    const imageGeneration = imageGenerationAvailable(settings, false)
+    const mediaAnalysis = mediaAnalysisAvailable(settings, false)
     const detail = {
       search: {
         available: search,
-        via: customSearch ? searchProvider : gskSearch ? 'genspark' : null,
-        ...(search ? {} : { fallback: KEYLESS_FALLBACK }),
+        via: searchProvider,
       },
       image_search: {
         available: imageSearch,
-        via: keyedImageSearch ? searchProvider : gskSearch ? 'genspark' : null,
+        via: keyedImageSearch ? searchProvider : null,
         ...(imageSearch ? {} : { fallback: KEYLESS_FALLBACK }),
       },
       image_generation: {
         available: imageGeneration,
-        via: imageGeneration ? via(activeMediaProvider(settings, 'image')) : null,
+        via: imageGeneration ? activeMediaProvider(settings, 'image') : null,
       },
       media_analysis: {
         available: mediaAnalysis,
-        via: mediaAnalysis ? via(activeMediaProvider(settings, 'analysis')) : null,
+        via: mediaAnalysis ? activeMediaProvider(settings, 'analysis') : null,
       },
       app: { available: appLaunch(ctx.env) !== null },
       fonts: installedFontMenu(),

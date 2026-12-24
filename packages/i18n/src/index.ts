@@ -226,5 +226,38 @@ export function createI18n<D extends Record<string, string>>(dicts: LangDicts<D>
   }
 }
 
+const FILE_MENU_LABELS: Record<
+  Lang,
+  { file: string; open: string; save: string; saveAs: string; print: string }
+> = {
+  zh: { file: '文件', open: '打开…', save: '保存', saveAs: '另存为…', print: '打印' },
+  en: { file: 'File', open: 'Open…', save: 'Save', saveAs: 'Save As…', print: 'Print' },
+  ja: { file: 'ファイル', open: '開く…', save: '保存', saveAs: '名前を付けて保存…', print: '印刷' },
+  ko: { file: '파일', open: '열기…', save: '저장', saveAs: '다른 이름으로 저장…', print: '인쇄' },
+  fr: { file: 'Fichier', open: 'Ouvrir…', save: 'Enregistrer', saveAs: 'Enregistrer sous…', print: 'Imprimer' },
+  de: { file: 'Datei', open: 'Öffnen…', save: 'Speichern', saveAs: 'Speichern unter…', print: 'Drucken' },
+  es: { file: 'Archivo', open: 'Abrir…', save: 'Guardar', saveAs: 'Guardar como…', print: 'Imprimir' },
+  th: { file: 'ไฟล์', open: 'เปิด…', save: 'บันทึก', saveAs: 'บันทึกเป็น…', print: 'พิมพ์' },
+  id: { file: 'File', open: 'Buka…', save: 'Simpan', saveAs: 'Simpan Sebagai…', print: 'Cetak' },
+  ru: { file: 'Файл', open: 'Открыть…', save: 'Сохранить', saveAs: 'Сохранить как…', print: 'Печать' },
+  ar: { file: 'ملف', open: 'فتح…', save: 'حفظ', saveAs: 'حفظ باسم…', print: 'طباعة' },
+  pt: { file: 'Arquivo', open: 'Abrir…', save: 'Salvar', saveAs: 'Salvar Como…', print: 'Imprimir' },
+  it: { file: 'File', open: 'Apri…', save: 'Salva', saveAs: 'Salva con nome…', print: 'Stampa' },
+  pl: { file: 'Plik', open: 'Otwórz…', save: 'Zapisz', saveAs: 'Zapisz jako…', print: 'Drukuj' },
+  cs: { file: 'Soubor', open: 'Otevřít…', save: 'Uložit', saveAs: 'Uložit jako…', print: 'Tisk' },
+  nl: { file: 'Bestand', open: 'Openen…', save: 'Opslaan', saveAs: 'Opslaan als…', print: 'Afdrukken' },
+  ms: { file: 'Fail', open: 'Buka…', save: 'Simpan', saveAs: 'Simpan Sebagai…', print: 'Cetak' },
+  he: { file: 'קובץ', open: 'פתח…', save: 'שמור', saveAs: 'שמירה בשם…', print: 'הדפס' },
+  hi: { file: 'फ़ाइल', open: 'खोलें…', save: 'सहेजें', saveAs: 'इस रूप में सहेजें…', print: 'प्रिंट' },
+  'zh-TW': { file: '檔案', open: '開啟…', save: '儲存', saveAs: '另存新檔…', print: '列印' },
+  vi: { file: 'Tệp', open: 'Mở…', save: 'Lưu', saveAs: 'Lưu dưới dạng…', print: 'In' },
+  tr: { file: 'Dosya', open: 'Aç…', save: 'Kaydet', saveAs: 'Farklı Kaydet…', print: 'Yazdır' },
+  hu: { file: 'Fájl', open: 'Megnyitás…', save: 'Mentés', saveAs: 'Mentés másként…', print: 'Nyomtatás' },
+}
+
+export function fileMenuLabels(lang: Lang) {
+  return FILE_MENU_LABELS[lang] ?? FILE_MENU_LABELS.en
+}
+
 export * from './font-names'
 export * from './common-ribbon'

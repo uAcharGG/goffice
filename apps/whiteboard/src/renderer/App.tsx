@@ -2248,8 +2248,8 @@ export function App({ initial, api }: { initial: Snapshot; api: WhiteboardApi })
               <button
                 className="icon-button"
                 type="button"
-                data-tip="Genspark AI"
-                aria-label="Genspark AI"
+                data-tip="Goffice AI"
+                aria-label="Goffice AI"
                 aria-pressed={aiOpen}
                 onClick={() => {
                   setPanel(undefined)
@@ -2591,12 +2591,14 @@ export function App({ initial, api }: { initial: Snapshot; api: WhiteboardApi })
         )}
         {panel && !present && (
           <section className={`panel popup popup-${panel}`} aria-label={heading} ref={popup}>
-            <div className="panel-heading">
-              <strong>{heading}</strong>
-              {STAYS.has(panel) && (
-                <Button icon="close" label={t('closePanel')} action={() => setPanel(undefined)} />
-              )}
-            </div>
+            {panel !== 'more' && (
+              <div className="panel-heading">
+                <strong>{heading}</strong>
+                {STAYS.has(panel) && (
+                  <Button icon="close" label={t('closePanel')} action={() => setPanel(undefined)} />
+                )}
+              </div>
+            )}
             {/* Find opens on its search box, with the filters under it. Comments is a list first:
                 its box searches the comments only and takes no focus. It is there on an empty
                 board too, so the panel looks the same before and after the first comment */}

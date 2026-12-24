@@ -39,7 +39,7 @@ import type { UniverRuntime } from './univer-state'
 ///   - the sheet's own freeze is held aside and follows the rows and columns
 ///     inserted or removed meanwhile, journaled by HELD_FREEZE_MUTATION;
 ///   - turning the split off puts back the held freeze.
-/// Excel stores a split in the file; GenOffice does not yet, so a saved
+/// Excel stores a split in the file; Goffice does not yet, so a saved
 /// workbook reopens unsplit.
 
 /** marks a set-frozen mutation as a view split, not the sheet's freeze */

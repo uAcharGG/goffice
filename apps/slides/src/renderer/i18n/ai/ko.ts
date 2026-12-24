@@ -16,9 +16,9 @@ export const ko = {
   aiQcPageFailed: '{n}페이지: 검사 실패({error})',
   aiQcPageSkipped: '{n}페이지: 자동 레이아웃 검사 건너뜀',
   aiQcStopped: '레이아웃 검사를 중지했습니다',
-  aiGskLoginBtn: 'Genspark 로그인',
-  aiGskLoginOk: 'Genspark에 로그인했습니다',
-  aiPanelTitle: 'Genspark',
+  aiGskLoginBtn: 'Goffice 로그인',
+  aiGskLoginOk: 'Goffice에 로그인했습니다',
+  aiPanelTitle: 'Goffice',
   aiOpenAssistant: 'AI 도우미 열기',
   aiFactCheckBtn: 'AI 팩트체크',
   aiFactCheckPrompt:
@@ -118,7 +118,7 @@ export const ko = {
   aiErrNetwork:
     '네트워크에 문제가 있어 AI 서비스에 연결할 수 없습니다. 연결을 확인한 후 다시 시도해 주세요',
   aiCreditsExhausted:
-    'Genspark 크레딧을 모두 사용했습니다. genspark.ai/pricing에서 충전한 후 다시 시도해 주세요',
+    'Goffice 크레딧을 모두 사용했습니다. genspark.ai/pricing에서 충전한 후 다시 시도해 주세요',
   aiErrRequestFailed: '요청 전송 실패: {msg}',
   aiErrGenerateFailed: '생성 실패',
   aiErrRegenFailed: '페이지 다시 생성 실패',

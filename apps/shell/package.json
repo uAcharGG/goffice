@@ -1,11 +1,11 @@
 {
   "name": "@genoffice/shell",
-  "productName": "GenOffice",
-  "version": "0.15.0",
+  "productName": "Goffice",
+  "version": "1.0.0",
   "license": "Apache-2.0",
-  "homepage": "https://github.com/genspark-ai/genoffice",
+  "homepage": "https://github.com/uAcharGG/goffice",
   "private": true,
-  "description": "Unified GenOffice shell: one app hosting the docs and sheets modules behind a home/launcher window",
+  "description": "Unified Goffice shell: one app hosting the docs and sheets modules behind a home/launcher window",
   "main": "out/main/index.js",
   "desktopName": "genoffice.desktop",
   "scripts": {
@@ -53,5 +53,5 @@
     "vite": "^7.3.8",
     "vitest": "^4.1.12"
   },
-  "author": "GenOffice"
+  "author": "Goffice"
 }

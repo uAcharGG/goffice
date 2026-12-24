@@ -1,6 +1,6 @@
 # Designing a deck from a spec
 
-The same workflow the GenOffice app runs when it generates a presentation, written for an agent that does the thinking itself and lets the engine do the building. In the app every stage is a separate model call; here every stage is a separate file, and the CLI checks each file before the next stage may start. The design guidance below is word for word what the app's own model calls are given. Work top-down; never start by placing elements.
+The same workflow the Goffice app runs when it generates a presentation, written for an agent that does the thinking itself and lets the engine do the building. In the app every stage is a separate model call; here every stage is a separate file, and the CLI checks each file before the next stage may start. The design guidance below is word for word what the app's own model calls are given. Work top-down; never start by placing elements.
 
 Files of one deck, in a folder of their own (`deck/`):
 
@@ -16,7 +16,7 @@ Never put more than one page in a file, and never write a page before its outlin
 
 ## 0. Check what the machine can do
 
-Run `genoffice capabilities --json` once. It reads GenOffice's own settings and reports, without a network call, whether web search, image search, image generation and media analysis are configured (a Genspark login with cloud tools on, or a key the user entered in Settings). Only when a feature is configured may the deck use it; when nothing is configured, work from the material you have and compose with typography, color and shapes instead of photos. Never ask the user to configure a key just for a deck. `detail.fonts` lists the font families this machine has, by script: every font the deck style names comes from that list, written exactly as listed. A page is measured in those fonts; a name the machine does not have under that spelling (a weight in the name, another name for a family, a family nobody installed) is settled onto one it has before anything is measured, and `slides check` and `create` say which in `detail.fonts.replaced`: write the `used` family into `style.json` when it is not the one you meant.
+Run `genoffice capabilities --json` once. It reads Goffice's own settings and reports, without a network call, whether web search, image search, image generation and media analysis are configured (a Genspark login with cloud tools on, or a key the user entered in Settings). Only when a feature is configured may the deck use it; when nothing is configured, work from the material you have and compose with typography, color and shapes instead of photos. Never ask the user to configure a key just for a deck. `detail.fonts` lists the font families this machine has, by script: every font the deck style names comes from that list, written exactly as listed. A page is measured in those fonts; a name the machine does not have under that spelling (a weight in the name, another name for a family, a family nobody installed) is settled onto one it has before anything is measured, and `slides check` and `create` say which in `detail.fonts.replaced`: write the `used` family into `style.json` when it is not the one you meant.
 
 ## 1. The style first (one per deck)
 
@@ -67,7 +67,7 @@ Two lines on a page that say the same thing (a subtitle restating the chart capt
 ## 5. Build, look, audit, fix
 
 1. `genoffice create --type pptx --spec deck/pages --outline deck/outline.json --out deck/deck.pptx --json` (`--outline` may be left out when the file sits beside the folder). Page files are taken in name order; the build refuses to run while an outline page has no file or a page file disagrees with its entry. Read `detail.issues`, `detail.imageFailures`, `detail.outline.findings` and `detail.style.offPalette`: each names the page file.
-2. `genoffice slides render deck/deck.pptx --out deck/shots --json` and look at every PNG (needs GenOffice installed). For each page, say first what is broken and where, as a person pointing at it would; a page with nothing to point at is left alone, and what you are unsure of is not a defect.
+2. `genoffice slides render deck/deck.pptx --out deck/shots --json` and look at every PNG (needs Goffice installed). For each page, say first what is broken and where, as a person pointing at it would; a page with nothing to point at is left alone, and what you are unsure of is not a defect.
 3. `genoffice slides audit deck/deck.pptx --json` for the geometry findings the eye misses. Element ids in the findings are the ones `genoffice slides read` and `genoffice slides apply` use.
 4. Fix a page in its spec file and put it back with `genoffice slides replace deck/deck.pptx --slide <n> --spec deck/pages/NN.json --json` (slide n is page file n+1; the page is checked against outline entry n first); the other slides are untouched. Small nudges can also go through `genoffice slides apply` ops (`setTransform`, `setText`, `setTextStyle`, `setFill` …). Look at a page before changing it, fix a page once, and report what remains. A fix keeps the page: no element added or removed, no new color, the copy and the figures as they are, and nothing touched that has no defect.
 

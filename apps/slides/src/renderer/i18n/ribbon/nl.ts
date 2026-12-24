@@ -1453,7 +1453,7 @@ export const nl = {
   ribbonPasteFormatHtml: 'HTML-indeling',
   ribbonPasteFormatText: 'Niet-opgemaakte Unicode-tekst',
   ribbonPasteFormatPicture: 'Afbeelding (PNG)',
-  ribbonPasteFormatObject: 'GenOffice Slides-object',
+  ribbonPasteFormatObject: 'Goffice Slides-object',
   ribbonAnimPainter: 'Animatie kopiëren/plakken',
   ribbonAnimTrigger: 'Trigger',
   ribbonAnimTriggerOnClickOf: 'Bij klikken op',

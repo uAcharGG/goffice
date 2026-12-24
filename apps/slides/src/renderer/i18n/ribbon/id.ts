@@ -1445,7 +1445,7 @@ export const id = {
   ribbonPasteFormatHtml: 'Format HTML',
   ribbonPasteFormatText: 'Teks Unicode Tanpa Format',
   ribbonPasteFormatPicture: 'Gambar (PNG)',
-  ribbonPasteFormatObject: 'Objek GenOffice Slides',
+  ribbonPasteFormatObject: 'Objek Goffice Slides',
   ribbonAnimPainter: 'Pewarna Animasi',
   ribbonAnimTrigger: 'Pemicu',
   ribbonAnimTriggerOnClickOf: 'Saat Mengklik',

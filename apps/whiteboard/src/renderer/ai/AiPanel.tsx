@@ -211,11 +211,6 @@ export function AiPanel({
     try {
       const settings = await api.getSettings()
       if (controller.signal.aborted) return
-      if (settings.provider === 'genspark' && (await refreshStatus()) === false) {
-        if (!controller.signal.aborted) fail(signInMessage, true)
-        return
-      }
-      if (controller.signal.aborted) return
       const transport = createIpcTransport({
         onStream: api.onStream,
         start: api.stream,
@@ -236,10 +231,7 @@ export function AiPanel({
       })
       if (controller.signal.aborted) return
       if (result.status !== 'complete') {
-        const stillSignedIn = settings.provider === 'genspark' ? await refreshStatus() : undefined
-        if (controller.signal.aborted) return
-        if (stillSignedIn === false) fail(signInMessage, true)
-        else fail(result.error ?? t('aiIncomplete'))
+        fail(result.error ?? t('aiIncomplete'))
         return
       }
       const reply = parseBoardReply(result.text)
@@ -319,8 +311,8 @@ export function AiPanel({
       className="whiteboard-ai"
       data-side={side}
       hidden={!open}
-      title="Genspark"
-      aria-label="Genspark AI"
+      title="Goffice"
+      aria-label="Goffice AI"
       actions={
         <>
           <AiPanelSideButton lang={lang} onMove={api.setPanelSide} />

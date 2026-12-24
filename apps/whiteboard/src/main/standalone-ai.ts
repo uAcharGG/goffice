@@ -1,5 +1,5 @@
 import { DEFAULT_AI_PANEL_PREFS, normalizeAiPanelPrefs } from '@genoffice/ui/ai-panel-prefs'
-import { ipcMain, shell } from 'electron'
+import { ipcMain } from 'electron'
 import { abortOnDestroyed } from '@genoffice/electron-utils'
 import {
   defaultAiSettings,
@@ -7,13 +7,6 @@ import {
   streamForProvider,
   type AiStreamChunk,
 } from '@genoffice/ai-provider'
-import {
-  ensureGenofficeLogin,
-  gskApiKey,
-  hasGskAuth,
-  noteGskCallFailure,
-  setGenofficeLoginOpener,
-} from '@genoffice/ai-search'
 import { z } from 'zod'
 import { AI_CHANNELS as ai } from '../shared/api'
 
@@ -23,24 +16,17 @@ const turn = z.object({
   messages: z.tuple([z.object({ role: z.literal('user'), text: z.string().max(32000) })]),
 })
 
-/** Standalone dev has no shell AI handlers. It uses the same Genspark login and default model. */
+/** Standalone dev has no shell AI handlers. Uses the configured BYOK provider. */
 export function registerStandaloneAi(): void {
   const active = new Map<string, AbortController>()
-  const openLogin = (url: string) => {
-    void shell.openExternal(url)
-  }
-  setGenofficeLoginOpener(openLogin)
   let settings = defaultAiSettings()
   let panelPrefs = DEFAULT_AI_PANEL_PREFS
   ipcMain.handle(ai.settings, () => settings)
   ipcMain.handle(ai.setSettings, ({ sender, senderFrame }, value: unknown) => {
     if (senderFrame !== sender.mainFrame) return
     const next = sanitizeAiSettings(value)
-    if (next?.provider !== 'genspark') return
-    settings = {
-      ...settings,
-      providers: { ...settings.providers, genspark: next.providers.genspark },
-    }
+    if (!next) return
+    settings = next
     sender.send(ai.settingsChanged)
   })
   ipcMain.handle(ai.panelPrefs, () => panelPrefs)
@@ -50,10 +36,8 @@ export function registerStandaloneAi(): void {
     sender.send(ai.panelPrefsChanged, panelPrefs)
     return panelPrefs
   })
-  ipcMain.handle(ai.status, () => ({ loggedIn: hasGskAuth() }))
-  ipcMain.handle(ai.login, ({ sender, senderFrame }) => {
-    if (senderFrame === sender.mainFrame) ensureGenofficeLogin(openLogin)
-  })
+  ipcMain.handle(ai.status, () => ({ loggedIn: false }))
+  ipcMain.handle(ai.login, () => undefined)
   ipcMain.handle(ai.cancel, ({ sender }, id: unknown) => {
     if (typeof id === 'string') active.get(`${sender.id}:${id}`)?.abort()
   })
@@ -64,44 +48,35 @@ export function registerStandaloneAi(): void {
     const send = (chunk: Omit<AiStreamChunk, 'requestId'>) => {
       if (!sender.isDestroyed()) sender.send(ai.chunk, { requestId, ...chunk })
     }
-    const apiKey = gskApiKey()
-    if (!apiKey) {
-      send({ type: 'error', error: 'Sign in to Genspark first.' })
+    const provider = settings.provider
+    const config = settings.providers[provider]
+    if (!config || (provider !== 'codex' && provider !== 'custom' && !config.apiKey)) {
+      send({ type: 'error', error: 'Configure an AI provider API key in Settings first.' })
       return
     }
     const controller = new AbortController()
     active.set(key, controller)
     const unwatch = abortOnDestroyed(sender, controller)
     try {
-      const { providers } = settings
       let stopReason: string | undefined
       let lastPing = 0
-      await streamForProvider(
-        'genspark',
-        { ...providers.genspark, apiKey },
-        system,
-        messages,
-        [],
-        4096,
-        {
-          signal: controller.signal,
-          onDelta: (text) => send({ type: 'delta', text }),
-          onToolCall: () => {},
-          onStopReason: (reason) => {
-            stopReason = reason
-          },
-          onActivity: () => {
-            if (Date.now() - lastPing < 5000) return
-            lastPing = Date.now()
-            send({ type: 'ping' })
-          },
+      await streamForProvider(provider, config, system, messages, [], 4096, {
+        signal: controller.signal,
+        onDelta: (text) => send({ type: 'delta', text }),
+        onToolCall: () => {},
+        onStopReason: (reason) => {
+          stopReason = reason
         },
-      )
+        onActivity: () => {
+          if (Date.now() - lastPing < 5000) return
+          lastPing = Date.now()
+          send({ type: 'ping' })
+        },
+      })
       send({ type: 'done', stopReason })
     } catch (error) {
       if (controller.signal.aborted) send({ type: 'done' })
       else {
-        noteGskCallFailure(apiKey, error)
         send({ type: 'error', error: error instanceof Error ? error.message : String(error) })
       }
     } finally {

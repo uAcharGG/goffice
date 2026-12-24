@@ -16,9 +16,9 @@ export const pt = {
   aiQcPageFailed: 'Página {n}: verificação falhou ({error})',
   aiQcPageSkipped: 'Página {n}: verificação automática de layout ignorada',
   aiQcStopped: 'Verificação de layout interrompida',
-  aiGskLoginBtn: 'Entrar no Genspark',
-  aiGskLoginOk: 'Conectado ao Genspark',
-  aiPanelTitle: 'Genspark',
+  aiGskLoginBtn: 'Entrar no Goffice',
+  aiGskLoginOk: 'Conectado ao Goffice',
+  aiPanelTitle: 'Goffice',
   aiOpenAssistant: 'Abrir assistente de IA',
   aiFactCheckBtn: 'Checagem IA',
   aiFactCheckPrompt:
@@ -119,7 +119,7 @@ export const pt = {
   aiErrNetwork:
     'Problema de rede: não foi possível conectar ao serviço de IA. Verifique sua conexão e tente novamente',
   aiCreditsExhausted:
-    'Seus créditos Genspark acabaram. Recarregue em genspark.ai/pricing e tente novamente',
+    'Seus créditos Goffice acabaram. Recarregue em genspark.ai/pricing e tente novamente',
   aiErrRequestFailed: 'Falha ao enviar a solicitação: {msg}',
   aiErrGenerateFailed: 'Falha na geração',
   aiErrRegenFailed: 'Falha ao refazer o slide',

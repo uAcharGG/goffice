@@ -21,7 +21,7 @@ const HAN_OR_KANA = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/
  * captions never wrap.
  */
 export function keepsOneLine(caption: string): boolean {
-  return caption === 'Genspark AI' || HAN_OR_KANA.test(caption)
+  return caption === 'Goffice AI' || HAN_OR_KANA.test(caption)
 }
 
 /** the narrowest width that still fits the words on two lines */

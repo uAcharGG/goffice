@@ -15,11 +15,11 @@ export const en = {
   micOffState: 'Microphone off — click to start',
   noDocument: 'No document open',
   fastNotReady:
-    'The fast model is not set up. Sign in to Genspark, or fill it in under Settings \u203a General \u203a Voice control models.',
+    'The fast model is not set up. Sign in to Goffice, or fill it in under Settings \u203a General \u203a Voice control models.',
   asrNotReady:
-    'Speech recognition is not set up, so only typed commands work. Sign in to Genspark, or fill it in under Settings \u203a General \u203a Voice control models.',
+    'Speech recognition is not set up, so only typed commands work. Sign in to Goffice, or fill it in under Settings \u203a General \u203a Voice control models.',
   ttsNotReady:
-    'Spoken replies are not set up, so replies show as text only. Sign in to Genspark, or fill them in under Settings \u203a General \u203a Voice control models.',
+    'Spoken replies are not set up, so replies show as text only. Sign in to Goffice, or fill them in under Settings \u203a General \u203a Voice control models.',
   micDenied: 'Microphone access was denied.',
   micMissing: 'No microphone was found. Connect one, then try again.',
   micBusy: 'The microphone could not be opened. Another app may be using it.',
@@ -45,26 +45,26 @@ export const en = {
   asr: 'Speech recognition',
   tts: 'Spoken replies',
   fast: 'Fast model',
-  genspark: 'Genspark',
+  genspark: 'Goffice',
   main: 'Main model',
   custom: 'Custom (OpenAI-compatible)',
   voice: 'Voice',
-  asrGenspark: 'Recognizes while you speak, through your Genspark account.',
-  ttsGenspark: 'Voices through your Genspark account.',
+  asrGenspark: 'Recognizes while you speak, through your Goffice account.',
+  ttsGenspark: 'Voices through your Goffice account.',
   fastGenspark:
-    'DeepSeek V4.1 Flash Ultra-fast through your Genspark account. Understands each command and picks the action.',
+    'DeepSeek V4.1 Flash Ultra-fast through your Goffice account. Understands each command and picks the action.',
   fastMain:
     'Uses the model chosen under AI Model (now: {model}). It must support tool calls and image input; a slower model makes every command slower.',
   fastMainNone: 'No model is set up under AI Model yet.',
   fastMainSignIn:
-    'The model chosen under AI Model is Genspark\u2019s. Sign in to Genspark, or choose another model there.',
+    'The model chosen under AI Model is Goffice\u2019s. Sign in to Goffice, or choose another model there.',
   asrUrlHint: 'Must serve /audio/transcriptions',
   ttsUrlHint: 'Must serve /audio/speech',
   fastUrlHint: 'Must serve /chat/completions with tool calls and image input',
   signedOut:
-    'You are not signed in to Genspark. Sign in to use Genspark for all three, or fill in your own providers below.',
+    'You are not signed in to Goffice. Sign in to use Goffice for all three, or fill in your own providers below.',
   notSetUp: 'Not set up',
-  needsSignIn: 'Sign in to Genspark',
+  needsSignIn: 'Sign in to Goffice',
   needs: 'Not set up: {blocks}',
   prefsTitle: 'Voice control preferences',
   shortcut: 'Shortcut',

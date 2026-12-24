@@ -1419,7 +1419,7 @@ export const he = {
   ribbonPasteFormatHtml: 'תבנית HTML',
   ribbonPasteFormatText: 'טקסט Unicode לא מעוצב',
   ribbonPasteFormatPicture: 'תמונה (PNG)',
-  ribbonPasteFormatObject: 'אובייקט GenOffice Slides',
+  ribbonPasteFormatObject: 'אובייקט Goffice Slides',
   ribbonAnimPainter: 'מברשת הנפשה',
   ribbonAnimTrigger: 'גורם מפעיל',
   ribbonAnimTriggerOnClickOf: 'בלחיצה על',

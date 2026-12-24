@@ -15,6 +15,7 @@ export {
   AI_PROVIDERS,
   activeProvider,
   cloudToolsEnabled,
+  isProviderConfigured,
   DEFAULT_MAX_OUTPUT_TOKENS,
   MAX_MAX_OUTPUT_TOKENS,
   MIN_MAX_OUTPUT_TOKENS,

@@ -15,11 +15,11 @@ export const es = {
   micOffState: 'Micrófono desactivado — haga clic para empezar',
   noDocument: 'Ningún documento abierto',
   fastNotReady:
-    'El modelo rápido no está configurado. Inicie sesión en Genspark o rellénelo en Configuración \u203a General \u203a Modelos del control por voz.',
+    'El modelo rápido no está configurado. Inicie sesión en Goffice o rellénelo en Configuración \u203a General \u203a Modelos del control por voz.',
   asrNotReady:
-    'El reconocimiento de voz no está configurado, así que solo funcionan los comandos escritos. Inicie sesión en Genspark o rellénelo en Configuración \u203a General \u203a Modelos del control por voz.',
+    'El reconocimiento de voz no está configurado, así que solo funcionan los comandos escritos. Inicie sesión en Goffice o rellénelo en Configuración \u203a General \u203a Modelos del control por voz.',
   ttsNotReady:
-    'Las respuestas habladas no están configuradas, así que las respuestas solo se muestran como texto. Inicie sesión en Genspark o rellénelas en Configuración \u203a General \u203a Modelos del control por voz.',
+    'Las respuestas habladas no están configuradas, así que las respuestas solo se muestran como texto. Inicie sesión en Goffice o rellénelas en Configuración \u203a General \u203a Modelos del control por voz.',
   micDenied: 'Se denegó el acceso al micrófono.',
   micMissing: 'No se encontró ningún micrófono. Conecta uno y vuelve a intentarlo.',
   micBusy: 'No se pudo abrir el micrófono. Puede que otra aplicación lo esté usando.',
@@ -44,26 +44,26 @@ export const es = {
   asr: 'Reconocimiento de voz',
   tts: 'Respuestas habladas',
   fast: 'Modelo rápido',
-  genspark: 'Genspark',
+  genspark: 'Goffice',
   main: 'Modelo principal',
   custom: 'Personalizado (compatible con OpenAI)',
   voice: 'Voz',
-  asrGenspark: 'Reconoce mientras habla, a través de su cuenta de Genspark.',
-  ttsGenspark: 'Voces a través de su cuenta de Genspark.',
+  asrGenspark: 'Reconoce mientras habla, a través de su cuenta de Goffice.',
+  ttsGenspark: 'Voces a través de su cuenta de Goffice.',
   fastGenspark:
-    'DeepSeek V4.1 Flash Ultra-fast a través de su cuenta de Genspark. Entiende cada comando y elige la acción.',
+    'DeepSeek V4.1 Flash Ultra-fast a través de su cuenta de Goffice. Entiende cada comando y elige la acción.',
   fastMain:
     'Usa el modelo elegido en Modelo de IA (ahora: {model}). Debe admitir llamadas a herramientas y entrada de imagen; un modelo más lento ralentiza cada comando.',
   fastMainNone: 'Aún no hay ningún modelo configurado en Modelo de IA.',
   fastMainSignIn:
-    'El modelo elegido en Modelo de IA es de Genspark. Inicie sesión en Genspark o elija allí otro modelo.',
+    'El modelo elegido en Modelo de IA es de Goffice. Inicie sesión en Goffice o elija allí otro modelo.',
   asrUrlHint: 'Debe ofrecer /audio/transcriptions',
   ttsUrlHint: 'Debe ofrecer /audio/speech',
   fastUrlHint: 'Debe ofrecer /chat/completions con llamadas a herramientas y entrada de imagen',
   signedOut:
-    'No ha iniciado sesión en Genspark. Inicie sesión para usar Genspark en los tres, o rellene abajo sus propios proveedores.',
+    'No ha iniciado sesión en Goffice. Inicie sesión para usar Goffice en los tres, o rellene abajo sus propios proveedores.',
   notSetUp: 'Sin configurar',
-  needsSignIn: 'Iniciar sesión en Genspark',
+  needsSignIn: 'Iniciar sesión en Goffice',
   needs: 'Sin configurar: {blocks}',
   prefsTitle: 'Preferencias del control por voz',
   shortcut: 'Atajo',

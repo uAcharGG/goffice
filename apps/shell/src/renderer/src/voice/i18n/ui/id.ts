@@ -15,11 +15,11 @@ export const id = {
   micOffState: 'Mikrofon mati — klik untuk memulai',
   noDocument: 'Tidak ada dokumen yang terbuka',
   fastNotReady:
-    'Model cepat belum disiapkan. Masuk ke Genspark, atau isi di Pengaturan \u203a Umum \u203a Model kontrol suara.',
+    'Model cepat belum disiapkan. Masuk ke Goffice, atau isi di Pengaturan \u203a Umum \u203a Model kontrol suara.',
   asrNotReady:
-    'Pengenalan ucapan belum disiapkan, jadi hanya perintah yang diketik yang berfungsi. Masuk ke Genspark, atau isi di Pengaturan \u203a Umum \u203a Model kontrol suara.',
+    'Pengenalan ucapan belum disiapkan, jadi hanya perintah yang diketik yang berfungsi. Masuk ke Goffice, atau isi di Pengaturan \u203a Umum \u203a Model kontrol suara.',
   ttsNotReady:
-    'Balasan suara belum disiapkan, jadi balasan hanya tampil sebagai teks. Masuk ke Genspark, atau isi di Pengaturan \u203a Umum \u203a Model kontrol suara.',
+    'Balasan suara belum disiapkan, jadi balasan hanya tampil sebagai teks. Masuk ke Goffice, atau isi di Pengaturan \u203a Umum \u203a Model kontrol suara.',
   micDenied: 'Akses mikrofon ditolak.',
   micMissing: 'Mikrofon tidak ditemukan. Sambungkan mikrofon, lalu coba lagi.',
   micBusy: 'Mikrofon tidak dapat dibuka. Mungkin sedang digunakan aplikasi lain.',
@@ -45,26 +45,26 @@ export const id = {
   asr: 'Pengenalan ucapan',
   tts: 'Balasan suara',
   fast: 'Model cepat',
-  genspark: 'Genspark',
+  genspark: 'Goffice',
   main: 'Model utama',
   custom: 'Kustom (kompatibel dengan OpenAI)',
   voice: 'Suara',
-  asrGenspark: 'Mengenali selagi Anda berbicara, melalui akun Genspark Anda.',
-  ttsGenspark: 'Suara melalui akun Genspark Anda.',
+  asrGenspark: 'Mengenali selagi Anda berbicara, melalui akun Goffice Anda.',
+  ttsGenspark: 'Suara melalui akun Goffice Anda.',
   fastGenspark:
-    'DeepSeek V4.1 Flash Ultra-fast melalui akun Genspark Anda. Memahami setiap perintah dan memilih tindakannya.',
+    'DeepSeek V4.1 Flash Ultra-fast melalui akun Goffice Anda. Memahami setiap perintah dan memilih tindakannya.',
   fastMain:
     'Menggunakan model yang dipilih di Model AI (saat ini: {model}). Model harus mendukung pemanggilan alat dan input gambar; model yang lebih lambat membuat setiap perintah lebih lambat.',
   fastMainNone: 'Belum ada model yang disiapkan di Model AI.',
   fastMainSignIn:
-    'Model yang dipilih di Model AI adalah milik Genspark. Masuk ke Genspark, atau pilih model lain di sana.',
+    'Model yang dipilih di Model AI adalah milik Goffice. Masuk ke Goffice, atau pilih model lain di sana.',
   asrUrlHint: 'Harus melayani /audio/transcriptions',
   ttsUrlHint: 'Harus melayani /audio/speech',
   fastUrlHint: 'Harus melayani /chat/completions dengan pemanggilan alat dan input gambar',
   signedOut:
-    'Anda belum masuk ke Genspark. Masuk untuk memakai Genspark bagi ketiganya, atau isi penyedia Anda sendiri di bawah.',
+    'Anda belum masuk ke Goffice. Masuk untuk memakai Goffice bagi ketiganya, atau isi penyedia Anda sendiri di bawah.',
   notSetUp: 'Belum disiapkan',
-  needsSignIn: 'Masuk ke Genspark',
+  needsSignIn: 'Masuk ke Goffice',
   needs: 'Belum disiapkan: {blocks}',
   prefsTitle: 'Preferensi kontrol suara',
   shortcut: 'Pintasan',

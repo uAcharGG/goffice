@@ -147,8 +147,8 @@ export function isTerminal(app: { app: string; plain?: string }): boolean {
 }
 
 /**
- * The other application whose window lies on top of GenOffice's, by the order of the
- * windows on screen; null when GenOffice is on top. A terminal is never worked, so it
+ * The other application whose window lies on top of Goffice's, by the order of the
+ * windows on screen; null when Goffice is on top. A terminal is never worked, so it
  * does not count, and neither does the voice window, which floats above everything.
  */
 export function appOnTop<W extends { app: string; pid: number }>(

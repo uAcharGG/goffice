@@ -17,9 +17,9 @@ export const de = {
   aiQcPageFailed: 'Seite {n}: Prüfung fehlgeschlagen ({error})',
   aiQcPageSkipped: 'Seite {n}: automatische Layoutprüfung übersprungen',
   aiQcStopped: 'Layoutprüfung gestoppt',
-  aiGskLoginBtn: 'Bei Genspark anmelden',
-  aiGskLoginOk: 'Bei Genspark angemeldet',
-  aiPanelTitle: 'Genspark',
+  aiGskLoginBtn: 'Bei Goffice anmelden',
+  aiGskLoginOk: 'Bei Goffice angemeldet',
+  aiPanelTitle: 'Goffice',
   aiOpenAssistant: 'KI-Assistenten öffnen',
   aiFactCheckBtn: 'KI-Faktencheck',
   aiFactCheckPrompt:
@@ -122,7 +122,7 @@ export const de = {
   aiErrNetwork:
     'Netzwerkproblem: Der KI-Dienst ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut',
   aiCreditsExhausted:
-    'Deine Genspark-Credits sind aufgebraucht. Lade unter genspark.ai/pricing auf und versuche es erneut',
+    'Deine Goffice-Credits sind aufgebraucht. Lade unter genspark.ai/pricing auf und versuche es erneut',
   aiErrRequestFailed: 'Senden der Anfrage fehlgeschlagen: {msg}',
   aiErrGenerateFailed: 'Generierung fehlgeschlagen',
   aiErrRegenFailed: 'Neuerstellung der Folie fehlgeschlagen',

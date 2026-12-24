@@ -128,10 +128,9 @@ describe('vision capability fallback', () => {
   })
 
   it('does not send screenshots to text-only models under a vision-capable provider', () => {
-    const settings = defaultAiSettings()
-    settings.providers.genspark.model = 'deep-seek-v4-flash'
+    const settings = { ...defaultAiSettings(), provider: 'deepseek' as AiProviderId }
     expect(settingsSupportVision(settings)).toBe(false)
-    settings.providers.genspark.model = 'claude-opus-4-7'
+    settings.providers.deepseek.model = 'deepseek-flash'
     expect(settingsSupportVision(settings)).toBe(true)
   })
 

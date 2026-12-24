@@ -6,7 +6,7 @@ Modeller ve anahtarlar Ayarlar'da yapılandırılır (Giriş ekranının sol alt
 
 ![Ayarlar penceresi](img/settings-general.png)
 
-- **Genspark barındırmalı**: oturum açın (cihaz kodu akışı) ve kullanın — sıfır yapılandırma.
+- **Goffice barındırmalı**: oturum açın (cihaz kodu akışı) ve kullanın — sıfır yapılandırma.
 - **Özel uç noktalar (BYOK)**: Ayarlar ▸ AI, her protokol için bir temel URL ve API anahtarı alır — OpenAI uyumlu, Anthropic, Gemini, DeepSeek, DashScope (qwen) ve daha fazlası. Anahtarlar bu makinedeki uygulama ayar dosyasında saklanır ve yalnızca istek başlıklarında gönderilir. Atlas Cloud yerleşik protokoller arasındadır.
 - Her yetenek için farklı bir model seçilebilir: sohbet/üretim, görsel oluşturma, görsel analizi.
 - Görsel üretim için **MiniMax H3-Image** ve **MiniMax H3-Image Highspeed**, image-01'in yanında kullanılabilir (düzenlemede en fazla 16 referans görüntü).

@@ -10,6 +10,7 @@ const api: PdfApi = {
   consumePending: () => ipcRenderer.invoke(PDF_CHANNELS.consumePending),
   openSourcePath: (path: string, opts?: { page?: number }) =>
     ipcRenderer.invoke('home:open-path', path, opts),
+  openFile: () => ipcRenderer.invoke('home:browse'),
   readFile: (path) => ipcRenderer.invoke(PDF_CHANNELS.readFile, path),
   readFileChunk: (path: string, start: number, end: number) =>
     ipcRenderer.invoke(PDF_CHANNELS.readFileChunk, path, start, end),

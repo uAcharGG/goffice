@@ -16,9 +16,9 @@ export const id = {
   aiQcPageFailed: 'Halaman {n}: pemeriksaan gagal ({error})',
   aiQcPageSkipped: 'Halaman {n}: pemeriksaan tata letak otomatis dilewati',
   aiQcStopped: 'Pemeriksaan tata letak dihentikan',
-  aiGskLoginBtn: 'Masuk ke Genspark',
-  aiGskLoginOk: 'Berhasil masuk ke Genspark',
-  aiPanelTitle: 'Genspark',
+  aiGskLoginBtn: 'Masuk ke Goffice',
+  aiGskLoginOk: 'Berhasil masuk ke Goffice',
+  aiPanelTitle: 'Goffice',
   aiOpenAssistant: 'Buka asisten AI',
   aiFactCheckBtn: 'Cek Fakta AI',
   aiFactCheckPrompt:
@@ -119,7 +119,7 @@ export const id = {
   aiErrNetwork:
     'Masalah jaringan: tidak dapat terhubung ke layanan AI. Periksa koneksi Anda lalu coba lagi',
   aiCreditsExhausted:
-    'Kredit Genspark Anda telah habis. Isi ulang di genspark.ai/pricing lalu coba lagi',
+    'Kredit Goffice Anda telah habis. Isi ulang di genspark.ai/pricing lalu coba lagi',
   aiErrRequestFailed: 'Gagal mengirim permintaan: {msg}',
   aiErrGenerateFailed: 'Pembuatan gagal',
   aiErrRegenFailed: 'Gagal membuat ulang halaman',

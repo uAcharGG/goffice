@@ -16,9 +16,9 @@ export const th = {
   aiQcPageFailed: 'หน้า {n}: ตรวจสอบไม่สำเร็จ ({error})',
   aiQcPageSkipped: 'หน้า {n}: ข้ามการตรวจสอบเลย์เอาต์อัตโนมัติ',
   aiQcStopped: 'หยุดการตรวจสอบเลย์เอาต์แล้ว',
-  aiGskLoginBtn: 'ลงชื่อเข้าใช้ Genspark',
-  aiGskLoginOk: 'ลงชื่อเข้าใช้ Genspark แล้ว',
-  aiPanelTitle: 'Genspark',
+  aiGskLoginBtn: 'ลงชื่อเข้าใช้ Goffice',
+  aiGskLoginOk: 'ลงชื่อเข้าใช้ Goffice แล้ว',
+  aiPanelTitle: 'Goffice',
   aiOpenAssistant: 'เปิดผู้ช่วย AI',
   aiFactCheckBtn: 'ตรวจสอบข้อเท็จจริง AI',
   aiFactCheckPrompt:
@@ -116,7 +116,7 @@ export const th = {
   aiErrNetwork:
     'เครือข่ายมีปัญหา ไม่สามารถเชื่อมต่อบริการ AI ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองใหม่',
   aiCreditsExhausted:
-    'เครดิต Genspark ของคุณหมดแล้ว โปรดเติมเครดิตที่ genspark.ai/pricing แล้วลองใหม่',
+    'เครดิต Goffice ของคุณหมดแล้ว โปรดเติมเครดิตที่ genspark.ai/pricing แล้วลองใหม่',
   aiErrRequestFailed: 'ส่งคำขอไม่สำเร็จ: {msg}',
   aiErrGenerateFailed: 'สร้างไม่สำเร็จ',
   aiErrRegenFailed: 'ทำหน้าใหม่ไม่สำเร็จ',

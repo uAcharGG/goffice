@@ -1,0 +1,22 @@
+{
+  "name": "@genoffice/host-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Shell-agnostic host abstraction (Window, Dialog, Print-to-PDF, Core Sidecar RPC, Runtime) decoupling Goffice from Electron so Tauri v2 / Electron shells share one contract.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./electron": "./src/electron-adapter.ts",
+    "./tauri": "./src/tauri-adapter.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

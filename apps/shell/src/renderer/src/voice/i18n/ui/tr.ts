@@ -15,11 +15,11 @@ export const tr = {
   micOffState: 'Mikrofon kapalı — başlatmak için tıklayın',
   noDocument: 'Açık belge yok',
   fastNotReady:
-    'Hızlı model ayarlanmamış. Genspark\u2019a giriş yapın veya Ayarlar \u203a Genel \u203a Sesle kontrol modelleri bölümünde doldurun.',
+    'Hızlı model ayarlanmamış. Goffice\u2019a giriş yapın veya Ayarlar \u203a Genel \u203a Sesle kontrol modelleri bölümünde doldurun.',
   asrNotReady:
-    'Konuşma tanıma ayarlanmamış, bu yüzden yalnızca yazılan komutlar çalışır. Genspark\u2019a giriş yapın veya Ayarlar \u203a Genel \u203a Sesle kontrol modelleri bölümünde doldurun.',
+    'Konuşma tanıma ayarlanmamış, bu yüzden yalnızca yazılan komutlar çalışır. Goffice\u2019a giriş yapın veya Ayarlar \u203a Genel \u203a Sesle kontrol modelleri bölümünde doldurun.',
   ttsNotReady:
-    'Sesli yanıtlar ayarlanmamış, bu yüzden yanıtlar yalnızca metin olarak gösterilir. Genspark\u2019a giriş yapın veya Ayarlar \u203a Genel \u203a Sesle kontrol modelleri bölümünde doldurun.',
+    'Sesli yanıtlar ayarlanmamış, bu yüzden yanıtlar yalnızca metin olarak gösterilir. Goffice\u2019a giriş yapın veya Ayarlar \u203a Genel \u203a Sesle kontrol modelleri bölümünde doldurun.',
   micDenied: 'Mikrofon erişimi reddedildi.',
   micMissing: 'Mikrofon bulunamadı. Bir mikrofon bağlayıp yeniden deneyin.',
   micBusy: 'Mikrofon açılamadı. Başka bir uygulama kullanıyor olabilir.',
@@ -46,26 +46,26 @@ export const tr = {
   asr: 'Konuşma tanıma',
   tts: 'Sesli yanıtlar',
   fast: 'Hızlı model',
-  genspark: 'Genspark',
+  genspark: 'Goffice',
   main: 'Ana model',
   custom: 'Özel (OpenAI uyumlu)',
   voice: 'Ses',
-  asrGenspark: 'Genspark hesabınız üzerinden, siz konuşurken tanır.',
-  ttsGenspark: 'Genspark hesabınız üzerinden sesler.',
+  asrGenspark: 'Goffice hesabınız üzerinden, siz konuşurken tanır.',
+  ttsGenspark: 'Goffice hesabınız üzerinden sesler.',
   fastGenspark:
-    'Genspark hesabınız üzerinden DeepSeek V4.1 Flash Ultra-fast. Her komutu anlar ve eylemi seçer.',
+    'Goffice hesabınız üzerinden DeepSeek V4.1 Flash Ultra-fast. Her komutu anlar ve eylemi seçer.',
   fastMain:
     'AI Modeli bölümünde seçilen modeli kullanır (şu an: {model}). Araç çağrılarını ve görüntü girdisini desteklemelidir; daha yavaş bir model her komutu yavaşlatır.',
   fastMainNone: 'AI Modeli bölümünde henüz ayarlanmış bir model yok.',
   fastMainSignIn:
-    'AI Modeli bölümünde seçilen model Genspark\u2019ın modeli. Genspark\u2019a giriş yapın veya orada başka bir model seçin.',
+    'AI Modeli bölümünde seçilen model Goffice\u2019ın modeli. Goffice\u2019a giriş yapın veya orada başka bir model seçin.',
   asrUrlHint: '/audio/transcriptions sunmalıdır',
   ttsUrlHint: '/audio/speech sunmalıdır',
   fastUrlHint: 'Araç çağrıları ve görüntü girdisiyle /chat/completions sunmalıdır',
   signedOut:
-    'Genspark\u2019a giriş yapmadınız. Üçü için de Genspark\u2019ı kullanmak üzere giriş yapın veya aşağıya kendi sağlayıcılarınızı girin.',
+    'Goffice\u2019a giriş yapmadınız. Üçü için de Goffice\u2019ı kullanmak üzere giriş yapın veya aşağıya kendi sağlayıcılarınızı girin.',
   notSetUp: 'Ayarlanmamış',
-  needsSignIn: 'Genspark\u2019a giriş yapın',
+  needsSignIn: 'Goffice\u2019a giriş yapın',
   needs: 'Ayarlanmamış: {blocks}',
   prefsTitle: 'Sesle denetim tercihleri',
   shortcut: 'Kısayol',

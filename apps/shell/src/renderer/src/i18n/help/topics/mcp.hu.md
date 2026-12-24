@@ -1,20 +1,20 @@
 # Kódoló ügynök csatlakoztatása
 
-A GenOffice támogatja a Model Context Protocolt, így egy kódoló ügynök a dokumentumaidat ugyanazokkal a motorokkal olvashatja, írhatja és renderelheti, mint maga az alkalmazás. Az ügynök nem találgatja a fájlformátumot: a típusos op-sémákat ugyanazokból a definíciókból kapja, amelyek alapján a végrehajtó is ellenőriz.
+A Goffice támogatja a Model Context Protocolt, így egy kódoló ügynök a dokumentumaidat ugyanazokkal a motorokkal olvashatja, írhatja és renderelheti, mint maga az alkalmazás. Az ügynök nem találgatja a fájlformátumot: a típusos op-sémákat ugyanazokból a definíciókból kapja, amelyek alapján a végrehajtó is ellenőriz.
 
 ## Regisztrálás az alkalmazásból
 
 Ezt a **Beállítások ▸ Integrációk** panelen teheted meg. A panelnek két fele van, és használhatod mindkettőt, vagy csak az egyiket.
 
-**A képesség.** Soronként egy kódoló ügynök, amelyet a program a gépen talált — Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, OpenCode, Windsurf —, mindegyiknél ott a **Telepítés**, a **Frissítés** és az **Eltávolítás** gomb, továbbá a **Telepítés másik mappába…**, a **Képesség letöltése (zip)** és az **Elérési út másolása**. Ha az asszisztensed nincs a listán, add meg a GenOffice-nak azt a mappát, amelyből az asszisztens a `SKILL.md` fájlt olvassa, vagy mentsd el a zip-fájlt, és az asszisztens telepítse. A képesség és az MCP egymás mellett is használható: az asszisztens az egyiket választja, és mindkettő pontosan ugyanazt tudja.
+**A képesség.** Soronként egy kódoló ügynök, amelyet a program a gépen talált — Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, OpenCode, Windsurf —, mindegyiknél ott a **Telepítés**, a **Frissítés** és az **Eltávolítás** gomb, továbbá a **Telepítés másik mappába…**, a **Képesség letöltése (zip)** és az **Elérési út másolása**. Ha az asszisztensed nincs a listán, add meg a Goffice-nak azt a mappát, amelyből az asszisztens a `SKILL.md` fájlt olvassa, vagy mentsd el a zip-fájlt, és az asszisztens telepítse. A képesség és az MCP egymás mellett is használható: az asszisztens az egyiket választja, és mindkettő pontosan ugyanazt tudja.
 
-**MCP.** Két mód közül választhatsz: **Az asszisztens indítja (ajánlott)**, ilyenkor a megjelenő konfigurációt felveszed a kliensedbe, és az asszisztens maga indítja el a kiszolgálót; vagy a **Helyi HTTP-kiszolgáló**, amelyet az alkalmazás futtat helyetted. Mindkét esetben az asszisztens a GenOffice-szal fog beszélni, és neked sosem kell parancsot begépelned.
+**MCP.** Két mód közül választhatsz: **Az asszisztens indítja (ajánlott)**, ilyenkor a megjelenő konfigurációt felveszed a kliensedbe, és az asszisztens maga indítja el a kiszolgálót; vagy a **Helyi HTTP-kiszolgáló**, amelyet az alkalmazás futtat helyetted. Mindkét esetben az asszisztens a Goffice-szal fog beszélni, és neked sosem kell parancsot begépelned.
 
 **Próbáld ki.** Nyiss új csevegést az asszisztensedben, és kérj valamit köznyelven, például:
 
 - „Alakítsd át a ~/Downloads/report.md fájlt Word-dokumentummá”
 - „Készíts egy 6 diás bemutatót a Q3-as eredményeinkről”
-- „Konvertáld a budget.xlsx fájlt PDF-be, és nyisd meg a GenOffice-ban”
+- „Konvertáld a budget.xlsx fájlt PDF-be, és nyisd meg a Goffice-ban”
 
 ## Regisztrálás a parancssorból
 
@@ -76,7 +76,7 @@ Az az ügynök, amely nem ismeri az op-szókincset, találgatni fog. A képessé
 
 ## Mihez fér hozzá az alkalmazásban
 
-A kiszolgáló nem korlátozódik a lemezen lévő fájlokra. Amíg a GenOffice fut, az ügynök az ablakon keresztül is dolgozhat:
+A kiszolgáló nem korlátozódik a lemezen lévő fájlokra. Amíg a Goffice fut, az ügynök az ablakon keresztül is dolgozhat:
 
 - **`open_in_genoffice`** megnyit egy fájlt egy új lapon, és előtérbe hozza.
 - **`open_documents`** kilistázza az összes megnyitott dokumentumot — azonosító, típus, útvonal, valamint hogy van-e mentetlen módosítása —, majd beolvassa az egyik élő tartalmát, a helyén elmenti, vagy bezárja; bezárás előtt ment, hacsak nem kéred az elvetést.

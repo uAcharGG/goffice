@@ -188,14 +188,14 @@ export const needsAccessibility = (error: unknown): boolean =>
 
 let askedAccessibility = false
 
-/** Shows the system prompt that lists GenOffice under Accessibility, once a run: a grant left by a differently signed build never passes, and the prompt would return on every read. */
+/** Shows the system prompt that lists Goffice under Accessibility, once a run: a grant left by a differently signed build never passes, and the prompt would return on every read. */
 export async function requestAccessibility(): Promise<void> {
   if (!mac || askedAccessibility) return
   askedAccessibility = true
   await sidecar(['request-access', 'accessibility']).catch(() => undefined)
 }
 
-/** Whether a helper started now may see the screen: GenOffice itself keeps the answer it got at launch. */
+/** Whether a helper started now may see the screen: Goffice itself keeps the answer it got at launch. */
 export async function screenAllowedNow(): Promise<boolean> {
   const reply = await sidecar(['perms']).catch(() => null)
   return (reply as { screenRecording?: unknown } | null)?.screenRecording === true
@@ -211,7 +211,7 @@ interface DeskWindow {
   bounds: Bounds
 }
 
-/** GenOffice's own windows on screen, front first: its dialogs are among them, which Electron does not list. */
+/** Goffice's own windows on screen, front first: its dialogs are among them, which Electron does not list. */
 export async function ownWindows(ownPid: number): Promise<Array<{ id: number; bounds: Bounds }>> {
   // its own print panel is a window of the modal panel level, which the plain list leaves out
   const reply = await sidecar(

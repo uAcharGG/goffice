@@ -15,11 +15,11 @@ export const vi = {
   micOffState: 'Micrô đang tắt — nhấp để bắt đầu',
   noDocument: 'Không có tài liệu nào đang mở',
   fastNotReady:
-    'Mô hình nhanh chưa được thiết lập. Đăng nhập Genspark, hoặc điền trong Cài đặt \u203a Chung \u203a Mô hình điều khiển bằng giọng nói.',
+    'Mô hình nhanh chưa được thiết lập. Đăng nhập Goffice, hoặc điền trong Cài đặt \u203a Chung \u203a Mô hình điều khiển bằng giọng nói.',
   asrNotReady:
-    'Nhận dạng giọng nói chưa được thiết lập nên chỉ dùng được lệnh nhập bằng bàn phím. Đăng nhập Genspark, hoặc điền trong Cài đặt \u203a Chung \u203a Mô hình điều khiển bằng giọng nói.',
+    'Nhận dạng giọng nói chưa được thiết lập nên chỉ dùng được lệnh nhập bằng bàn phím. Đăng nhập Goffice, hoặc điền trong Cài đặt \u203a Chung \u203a Mô hình điều khiển bằng giọng nói.',
   ttsNotReady:
-    'Trả lời bằng giọng nói chưa được thiết lập nên câu trả lời chỉ hiện dưới dạng văn bản. Đăng nhập Genspark, hoặc điền trong Cài đặt \u203a Chung \u203a Mô hình điều khiển bằng giọng nói.',
+    'Trả lời bằng giọng nói chưa được thiết lập nên câu trả lời chỉ hiện dưới dạng văn bản. Đăng nhập Goffice, hoặc điền trong Cài đặt \u203a Chung \u203a Mô hình điều khiển bằng giọng nói.',
   micDenied: 'Quyền truy cập micrô đã bị từ chối.',
   micMissing: 'Không tìm thấy micrô. Hãy kết nối micrô rồi thử lại.',
   micBusy: 'Không mở được micrô. Có thể ứng dụng khác đang dùng micrô.',
@@ -45,26 +45,26 @@ export const vi = {
   asr: 'Nhận dạng giọng nói',
   tts: 'Trả lời bằng giọng nói',
   fast: 'Mô hình nhanh',
-  genspark: 'Genspark',
+  genspark: 'Goffice',
   main: 'Mô hình chính',
   custom: 'Tùy chỉnh (tương thích OpenAI)',
   voice: 'Giọng đọc',
-  asrGenspark: 'Nhận dạng ngay khi bạn nói, qua tài khoản Genspark của bạn.',
-  ttsGenspark: 'Giọng đọc qua tài khoản Genspark của bạn.',
+  asrGenspark: 'Nhận dạng ngay khi bạn nói, qua tài khoản Goffice của bạn.',
+  ttsGenspark: 'Giọng đọc qua tài khoản Goffice của bạn.',
   fastGenspark:
-    'DeepSeek V4.1 Flash Ultra-fast qua tài khoản Genspark của bạn. Hiểu từng lệnh và chọn thao tác.',
+    'DeepSeek V4.1 Flash Ultra-fast qua tài khoản Goffice của bạn. Hiểu từng lệnh và chọn thao tác.',
   fastMain:
     'Dùng mô hình đã chọn trong Mô hình AI (hiện tại: {model}). Mô hình phải hỗ trợ gọi công cụ và đầu vào hình ảnh; mô hình chậm hơn sẽ làm mọi lệnh chậm hơn.',
   fastMainNone: 'Chưa có mô hình nào được thiết lập trong Mô hình AI.',
   fastMainSignIn:
-    'Mô hình đã chọn trong Mô hình AI là của Genspark. Đăng nhập Genspark, hoặc chọn mô hình khác ở đó.',
+    'Mô hình đã chọn trong Mô hình AI là của Goffice. Đăng nhập Goffice, hoặc chọn mô hình khác ở đó.',
   asrUrlHint: 'Phải cung cấp /audio/transcriptions',
   ttsUrlHint: 'Phải cung cấp /audio/speech',
   fastUrlHint: 'Phải cung cấp /chat/completions có gọi công cụ và đầu vào hình ảnh',
   signedOut:
-    'Bạn chưa đăng nhập Genspark. Đăng nhập để dùng Genspark cho cả ba mục, hoặc điền nhà cung cấp của riêng bạn bên dưới.',
+    'Bạn chưa đăng nhập Goffice. Đăng nhập để dùng Goffice cho cả ba mục, hoặc điền nhà cung cấp của riêng bạn bên dưới.',
   notSetUp: 'Chưa thiết lập',
-  needsSignIn: 'Đăng nhập Genspark',
+  needsSignIn: 'Đăng nhập Goffice',
   needs: 'Chưa thiết lập: {blocks}',
   prefsTitle: 'Tùy chọn điều khiển bằng giọng nói',
   shortcut: 'Phím tắt',

@@ -18,7 +18,7 @@ export interface ZoteroQuickCiteProps {
 
 /**
  * Quick Cite: a search bar over the document, like Zotero's own Quick Format
- * bar, without leaving GenOffice. Type part of a title, an author or a year;
+ * bar, without leaving Goffice. Type part of a title, an author or a year;
  * Enter cites the highlighted item, and ⌘-click (Ctrl-click) or ⌘-Enter picks
  * several for one citation.
  */
