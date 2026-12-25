@@ -1,6 +1,7 @@
 import { FileBadge } from './file-badge'
 import { VoiceTabButton } from './voice/shell-entry'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactElement } from 'react'
 import type { TabsApi, TabSummary } from '../../shared/tabs-api'
 import { TEAR_OFF_SLACK, insertionIndexForX, isBeyondBand } from '../../shared/tab-drag-geometry'
@@ -170,9 +171,19 @@ export function renamedFileName(currentPath: string, typedName: string): string 
 }
 
 export function TabBar() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const isZh = lang === 'zh' || lang === 'zh-TW'
   const [tabs, setTabs] = useState<TabSummary[]>([])
+  const barRef = useRef<HTMLDivElement>(null)
   const stripRef = useRef<HTMLDivElement>(null)
+  const overviewBtnRef = useRef<HTMLButtonElement>(null)
+  const overviewPopRef = useRef<HTMLDivElement>(null)
+  const overviewSearchRef = useRef<HTMLInputElement>(null)
+  const [scrollState, setScrollState] = useState({ left: false, right: false })
+  const [overviewOpen, setOverviewOpen] = useState(false)
+  const [overviewQuery, setOverviewQuery] = useState('')
+  const [overviewActiveIndex, setOverviewActiveIndex] = useState(0)
+  const [overviewPos, setOverviewPos] = useState({ top: 44, right: 12 })
 
   // Double-click a file tab to rename the underlying file inline (Home's row
   // rename, one tab over): the input prefills the base name, Enter/blur commits
@@ -252,7 +263,7 @@ export function TabBar() {
   const [dockX, setDockX] = useState<number | null>(null)
 
   const tabRects = () =>
-    Array.from(stripRef.current?.querySelectorAll<HTMLElement>('.tab-item') ?? [], (el) => {
+    Array.from(barRef.current?.querySelectorAll<HTMLElement>('.tab-item') ?? [], (el) => {
       const r = el.getBoundingClientRect()
       return { left: r.left, width: r.width }
     })
@@ -433,23 +444,43 @@ export function TabBar() {
     return () => strip.removeEventListener('wheel', onWheel)
   }, [])
 
-  // Home sticks at the strip's start (genoffice#2990): scrolling a tab into
-  // view keeps it clear of Home instead of parking it underneath. The tabs
-  // arrive after mount, so this waits for Home to be in the strip.
-  const hasHome = tabs.some((tab) => tab.kind === 'home')
+  // Track whether tabs overflow left/right so ‹ / › scroll buttons and edge
+  // masks appear only when there are actually off-screen tabs.
+  const updateScrollState = useCallback(() => {
+    const strip = stripRef.current
+    if (!strip) {
+      setScrollState({ left: false, right: false })
+      return
+    }
+    const left = strip.scrollLeft > 1
+    const right = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1
+    setScrollState((prev) =>
+      prev.left === left && prev.right === right ? prev : { left, right },
+    )
+  }, [])
+
   useEffect(() => {
     const strip = stripRef.current
-    const home = strip?.querySelector<HTMLElement>('.tab-item.tab-home')
-    if (!strip || !home) return
-    const pad = (): void => {
-      // the strip's 8px edge padding, Home, and the 3px gap after it
-      strip.style.scrollPaddingInlineStart = `${home.offsetWidth + 11}px`
+    if (!strip) return
+    updateScrollState()
+    strip.addEventListener('scroll', updateScrollState, { passive: true })
+    const ro =
+      typeof ResizeObserver === 'function' ? new ResizeObserver(updateScrollState) : null
+    ro?.observe(strip)
+    window.addEventListener('resize', updateScrollState)
+    return () => {
+      strip.removeEventListener('scroll', updateScrollState)
+      ro?.disconnect()
+      window.removeEventListener('resize', updateScrollState)
     }
-    pad()
-    const observer = new ResizeObserver(pad)
-    observer.observe(home)
-    return () => observer.disconnect()
-  }, [hasHome])
+  }, [updateScrollState, tabs])
+
+  const scrollStrip = (dir: -1 | 1) => {
+    const strip = stripRef.current
+    if (!strip) return
+    const delta = dir * Math.max(240, Math.round(strip.clientWidth * 0.65))
+    strip.scrollBy({ left: delta, behavior: 'smooth' })
+  }
 
   // keep the active tab in view — new tabs open at the far end of the strip
   const activeId = tabs.find((tab) => tab.active)?.id
@@ -460,11 +491,241 @@ export function TabBar() {
     if (dragRef.current) return
     stripRef.current
       ?.querySelector('.tab-item.active')
-      ?.scrollIntoView({ inline: 'nearest', block: 'nearest' })
-  }, [activeId])
+      ?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' })
+    updateScrollState()
+  }, [activeId, tabs.length, updateScrollState])
+
+  // ── Tab overview popover (searchable list + quick close) ──
+  const docTabs = useMemo(() => tabs.filter((tab) => tab.kind !== 'home'), [tabs])
+  const titleCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const tab of docTabs) {
+      counts.set(tab.title, (counts.get(tab.title) ?? 0) + 1)
+    }
+    return counts
+  }, [docTabs])
+
+  const filteredOverviewTabs = useMemo(() => {
+    const q = overviewQuery.trim().toLowerCase()
+    if (!q) return docTabs
+    return docTabs.filter(
+      (tab) =>
+        tab.title.toLowerCase().includes(q) || (tab.filePath ?? '').toLowerCase().includes(q),
+    )
+  }, [docTabs, overviewQuery])
+
+  const openOverview = useCallback(() => {
+    const btn = overviewBtnRef.current
+    if (btn) {
+      const rect = btn.getBoundingClientRect()
+      const right = Math.max(8, Math.round(window.innerWidth - rect.right))
+      const top = Math.max(8, Math.round(rect.bottom + 6))
+      setOverviewPos({ top, right })
+    }
+    setOverviewQuery('')
+    const activeIdx = Math.max(
+      0,
+      docTabs.findIndex((tab) => tab.active),
+    )
+    setOverviewActiveIndex(activeIdx)
+    setOverviewOpen(true)
+  }, [docTabs])
+
+  const toggleOverview = useCallback(() => {
+    if (overviewOpen) setOverviewOpen(false)
+    else openOverview()
+  }, [overviewOpen, openOverview])
+
+  useEffect(() => {
+    if (!overviewOpen) return
+    const timer = window.setTimeout(() => overviewSearchRef.current?.focus(), 0)
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null
+      if (!target) return
+      if (overviewPopRef.current?.contains(target)) return
+      if (overviewBtnRef.current?.contains(target)) return
+      setOverviewOpen(false)
+    }
+    const onBlur = () => setOverviewOpen(false)
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        setOverviewOpen(false)
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown, true)
+    window.addEventListener('blur', onBlur)
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('pointerdown', onPointerDown, true)
+      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('keydown', onKeyDown, true)
+    }
+  }, [overviewOpen])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const mod = IS_MAC ? event.metaKey : event.ctrlKey
+      if (!mod || !event.shiftKey || event.altKey) return
+      if (event.key.toLowerCase() !== 'a') return
+      event.preventDefault()
+      toggleOverview()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [toggleOverview])
+
+  useEffect(() => {
+    if (overviewActiveIndex >= filteredOverviewTabs.length) {
+      setOverviewActiveIndex(Math.max(0, filteredOverviewTabs.length - 1))
+    }
+  }, [filteredOverviewTabs.length, overviewActiveIndex])
+
+  const folderLabelOf = (filePath: string): string => {
+    const parts = filePath.split(/[\\/]/).filter(Boolean)
+    return parts.length >= 2 ? parts[parts.length - 2]! : ''
+  }
+
+  const homeTab = tabs.find((tab) => tab.kind === 'home')
+  const duplicateIndex = new Map<string, number>()
+
+  const renderTabItem = (tab: TabSummary, index: number) => {
+    // live transforms: the grabbed tab tracks the pointer; tabs between
+    // the origin and the current target slide aside by the grabbed width
+    let dragStyle: CSSProperties | undefined
+    if (dragVisual) {
+      if (dragVisual.id === tab.id) {
+        dragStyle = { transform: `translateX(${dragVisual.dx}px)` }
+      } else if (dragVisual.target <= index && index < dragVisual.from) {
+        dragStyle = { transform: `translateX(${dragVisual.width}px)` }
+      } else if (dragVisual.from < index && index <= dragVisual.target) {
+        dragStyle = { transform: `translateX(-${dragVisual.width}px)` }
+      }
+    }
+    return (
+      <div
+        key={tab.id}
+        data-docs-drop-tab-id={tab.kind === 'docs' ? tab.id : undefined}
+        className={`tab-item ${tab.kind === 'home' ? 'tab-home' : ''} ${tab.active ? 'active' : ''} ${tab.dormant ? 'tab-dormant' : ''} ${dragVisual?.id === tab.id ? 'drag-source' : ''}`}
+        // long file names ellipsize in the strip — hover reveals the
+        // full title and where the file is (the close button's own tooltip still wins there)
+        title={
+          tab.dormant
+            ? `${formatTabTooltip(tab)} (${t('tabSleeping')})`
+            : formatTabTooltip(tab)
+        }
+        style={dragStyle}
+        onContextMenu={(event) => {
+          event.preventDefault()
+          if (tab.id === 'home') return
+          void window.aiOfficeTabs.showTabMenu(
+            tab.id,
+            Math.round(event.clientX),
+            Math.round(event.clientY),
+          )
+        }}
+        onAuxClick={(event) => {
+          if (event.button !== 1 || !tab.closable) return
+          event.preventDefault()
+          void window.aiOfficeTabs.close(tab.id)
+        }}
+        onMouseDown={(event) => {
+          // middle button: stop Chromium's autoscroll on the scrollable
+          // strip so the tab is still under the pointer at auxclick
+          if (event.button === 1) {
+            event.preventDefault()
+            return
+          }
+          // the strip captures the pointer for dragging, which retargets
+          // the derived dblclick to the strip; pointer events carry no
+          // click count either, so read it off the compat mousedown
+          if (event.button !== 0 || event.detail !== 2) return
+          if (tab.id === 'home' || !tab.filePath) return
+          if ((event.target as HTMLElement).closest('.tab-close')) return
+          if ((event.target as HTMLElement).closest('.tab-rename-input')) return
+          // the input mounts and autofocuses inside this dispatch; the
+          // default mousedown focus step would blur it straight away
+          event.preventDefault()
+          beginRename(tab)
+        }}
+        onPointerDown={(event) => {
+          if (event.button !== 0) return
+          if ((event.target as HTMLElement).closest('.tab-close')) return
+          if ((event.target as HTMLElement).closest('.tab-rename-input')) return
+          // Chrome-style: pressing a tab activates it immediately, so
+          // activation never depends on the click that a drag would eat
+          if (!tab.active) void window.aiOfficeTabs.activate(tab.id)
+          if (tab.id === 'home') return
+          const strip = stripRef.current
+          if (!strip) return
+          const rects = tabRects()
+          const band = strip.getBoundingClientRect()
+          dragRef.current = {
+            pointerId: event.pointerId,
+            id: tab.id,
+            from: index,
+            startX: event.clientX,
+            lefts: rects.map((r) => r.left),
+            widths: rects.map((r) => r.width),
+            stripTop: band.top,
+            stripBottom: band.bottom,
+            target: index,
+            started: false,
+            tearing: false,
+            torn: false,
+          }
+          strip.setPointerCapture(event.pointerId)
+        }}
+      >
+        {/* highlight plate behind the content — hover capsule / active white body */}
+        <span className="tab-plate" aria-hidden="true" />
+        <span className="tab-icon">{KIND_ICON[tab.kind]}</span>
+        {renaming?.id === tab.id ? (
+          <input
+            className="tab-rename-input"
+            autoFocus
+            value={renaming.value}
+            aria-label={t('rename')}
+            spellCheck={false}
+            onClick={(event) => event.stopPropagation()}
+            onDoubleClick={(event) => event.stopPropagation()}
+            onPointerDown={(event) => event.stopPropagation()}
+            onChange={(event) => setRenaming({ id: tab.id, value: event.target.value })}
+            onKeyDown={(event) => {
+              // Enter that confirms an IME candidate is not a commit (Home's rename does the same)
+              if (event.nativeEvent.isComposing) return
+              if (event.key === 'Enter') commitRename()
+              else if (event.key === 'Escape') {
+                renamingRef.current = null
+                setRenaming(null)
+              }
+            }}
+            onBlur={commitRename}
+          />
+        ) : (
+          <span className="tab-title">{tab.title}</span>
+        )}
+        {tab.closable && (
+          <button
+            className="tab-close"
+            title={t('closeTab')}
+            aria-label={t('closeTab')}
+            onClick={(event) => {
+              event.stopPropagation()
+              void window.aiOfficeTabs.close(tab.id)
+            }}
+          >
+            ×
+          </button>
+        )}
+      </div>
+    )
+  }
 
   return (
-    <div className="tab-bar">
+    <div className="tab-bar" ref={barRef}>
       <div className="tab-bar-drag-spacer" />
       {!IS_MAC && (
         <button
@@ -486,8 +747,27 @@ export function TabBar() {
           </svg>
         </button>
       )}
+      {homeTab && renderTabItem(homeTab, 0)}
+      {scrollState.left && (
+        <button
+          type="button"
+          className="tab-scroll-btn tab-scroll-left"
+          aria-label={isZh ? '向左滚动标签' : 'Scroll tabs left'}
+          onClick={() => scrollStrip(-1)}
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10 3.5L5.5 8L10 12.5"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      )}
       <div
-        className={`tab-strip ${dragVisual ? 'dragging' : ''} ${dockX !== null ? 'dock-target' : ''}`}
+        className={`tab-strip${scrollState.left ? ' can-scroll-left' : ''}${scrollState.right ? ' can-scroll-right' : ''}${dragVisual ? ' dragging' : ''}${dockX !== null ? ' dock-target' : ''}`}
         ref={stripRef}
         // the strip, not the grabbed tab, owns the pointer capture: a torn-off
         // tab's element unmounts mid-gesture, and the moves must keep coming
@@ -499,181 +779,77 @@ export function TabBar() {
         {dockX !== null && (
           <div className="tab-dock-indicator" style={{ left: dockX }} aria-hidden="true" />
         )}
-        {tabs.map((tab, index) => {
-          // live transforms: the grabbed tab tracks the pointer; tabs between
-          // the origin and the current target slide aside by the grabbed width
-          let dragStyle: CSSProperties | undefined
-          if (dragVisual) {
-            if (dragVisual.id === tab.id) {
-              dragStyle = { transform: `translateX(${dragVisual.dx}px)` }
-            } else if (dragVisual.target <= index && index < dragVisual.from) {
-              dragStyle = { transform: `translateX(${dragVisual.width}px)` }
-            } else if (dragVisual.from < index && index <= dragVisual.target) {
-              dragStyle = { transform: `translateX(-${dragVisual.width}px)` }
-            }
-          }
-          return (
-            <div
-              key={tab.id}
-              data-docs-drop-tab-id={tab.kind === 'docs' ? tab.id : undefined}
-              className={`tab-item ${tab.kind === 'home' ? 'tab-home' : ''} ${tab.active ? 'active' : ''} ${tab.dormant ? 'tab-dormant' : ''} ${dragVisual?.id === tab.id ? 'drag-source' : ''}`}
-              // long file names ellipsize in the strip — hover reveals the
-              // full title and where the file is (the close button's own tooltip still wins there)
-              title={
-                tab.dormant
-                  ? `${formatTabTooltip(tab)} (${t('tabSleeping')})`
-                  : formatTabTooltip(tab)
-              }
-              style={dragStyle}
-              onContextMenu={(event) => {
-                event.preventDefault()
-                if (tab.id === 'home') return
-                void window.aiOfficeTabs.showTabMenu(
-                  tab.id,
-                  Math.round(event.clientX),
-                  Math.round(event.clientY),
-                )
-              }}
-              onAuxClick={(event) => {
-                if (event.button !== 1 || !tab.closable) return
-                event.preventDefault()
-                void window.aiOfficeTabs.close(tab.id)
-              }}
-              onMouseDown={(event) => {
-                // middle button: stop Chromium's autoscroll on the scrollable
-                // strip so the tab is still under the pointer at auxclick
-                if (event.button === 1) {
-                  event.preventDefault()
-                  return
-                }
-                // the strip captures the pointer for dragging, which retargets
-                // the derived dblclick to the strip; pointer events carry no
-                // click count either, so read it off the compat mousedown
-                if (event.button !== 0 || event.detail !== 2) return
-                if (tab.id === 'home' || !tab.filePath) return
-                if ((event.target as HTMLElement).closest('.tab-close')) return
-                if ((event.target as HTMLElement).closest('.tab-rename-input')) return
-                // the input mounts and autofocuses inside this dispatch; the
-                // default mousedown focus step would blur it straight away
-                event.preventDefault()
-                beginRename(tab)
-              }}
-              onPointerDown={(event) => {
-                if (event.button !== 0) return
-                if ((event.target as HTMLElement).closest('.tab-close')) return
-                if ((event.target as HTMLElement).closest('.tab-rename-input')) return
-                // Chrome-style: pressing a tab activates it immediately, so
-                // activation never depends on the click that a drag would eat
-                if (!tab.active) void window.aiOfficeTabs.activate(tab.id)
-                if (tab.id === 'home') return
-                const strip = stripRef.current
-                if (!strip) return
-                const rects = tabRects()
-                const band = strip.getBoundingClientRect()
-                dragRef.current = {
-                  pointerId: event.pointerId,
-                  id: tab.id,
-                  from: index,
-                  startX: event.clientX,
-                  lefts: rects.map((r) => r.left),
-                  widths: rects.map((r) => r.width),
-                  stripTop: band.top,
-                  stripBottom: band.bottom,
-                  target: index,
-                  started: false,
-                  tearing: false,
-                  torn: false,
-                }
-                strip.setPointerCapture(event.pointerId)
-              }}
-            >
-              {/* highlight plate behind the content — hover capsule / active white body */}
-              <span className="tab-plate" aria-hidden="true" />
-              <span className="tab-icon">{KIND_ICON[tab.kind]}</span>
-              {renaming?.id === tab.id ? (
-                <input
-                  className="tab-rename-input"
-                  autoFocus
-                  value={renaming.value}
-                  aria-label={t('rename')}
-                  spellCheck={false}
-                  onClick={(event) => event.stopPropagation()}
-                  onDoubleClick={(event) => event.stopPropagation()}
-                  onPointerDown={(event) => event.stopPropagation()}
-                  onChange={(event) => setRenaming({ id: tab.id, value: event.target.value })}
-                  onKeyDown={(event) => {
-                    // Enter that confirms an IME candidate is not a commit (Home's rename does the same)
-                    if (event.nativeEvent.isComposing) return
-                    if (event.key === 'Enter') commitRename()
-                    else if (event.key === 'Escape') {
-                      renamingRef.current = null
-                      setRenaming(null)
-                    }
-                  }}
-                  onBlur={commitRename}
-                />
-              ) : (
-                <span className="tab-title">{tab.title}</span>
-              )}
-              {tab.closable && (
-                <button
-                  className="tab-close"
-                  title={t('closeTab')}
-                  aria-label={t('closeTab')}
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    void window.aiOfficeTabs.close(tab.id)
-                  }}
-                >
-                  ×
-                </button>
-              )}
-            </div>
-          )
-        })}
+        {tabs.map((tab, index) => (tab.kind === 'home' ? null : renderTabItem(tab, index)))}
+      </div>
+      {scrollState.right && (
         <button
-          className="tab-new-btn"
-          title={t('newTab')}
-          aria-label={t('newTab')}
-          onClick={(event) => {
-            const rect = event.currentTarget.getBoundingClientRect()
-            void window.aiOfficeTabs.showNewMenu(Math.round(rect.left), Math.round(rect.bottom))
-          }}
+          type="button"
+          className="tab-scroll-btn tab-scroll-right"
+          aria-label={isZh ? '向右滚动标签' : 'Scroll tabs right'}
+          onClick={() => scrollStrip(1)}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path
-              d="M12 4.286v15.429M4.286 12h15.429"
-              fill="none"
+              d="M6 3.5L10.5 8L6 12.5"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="1.6"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           </svg>
         </button>
-      </div>
+      )}
+      <button
+        className="tab-new-btn"
+        title={t('newTab')}
+        aria-label={t('newTab')}
+        onClick={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect()
+          void window.aiOfficeTabs.showNewMenu(Math.round(rect.left), Math.round(rect.bottom))
+        }}
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 4.286v15.429M4.286 12h15.429"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
       <div className="tab-bar-drag-gutter" />
       <VoiceTabButton />
       <button
-        className="tab-overflow-btn"
-        title={t('tabList')}
+        ref={overviewBtnRef}
+        type="button"
+        className={`tab-overflow-btn${overviewOpen ? ' active' : ''}`}
+        title={isZh ? `${t('tabList')} (Ctrl+Shift+A)` : `${t('tabList')} (${IS_MAC ? 'Cmd' : 'Ctrl'}+Shift+A)`}
         aria-label={t('tabList')}
-        onClick={(event) => {
-          const rect = event.currentTarget.getBoundingClientRect()
-          void window.aiOfficeTabs.showMenu(Math.round(rect.left), Math.round(rect.bottom))
-        }}
+        aria-haspopup="listbox"
+        aria-expanded={overviewOpen}
+        onClick={toggleOverview}
       >
-        {/* window-with-tab-bar glyph: slanted tab cells above a full-width
-            header divider (from design asset tab.svg) */}
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
             d="M21 4H3C2.44772 4 2 4.44772 2 5V19C2 19.5523 2.44772 20 3 20H21C21.5523 20 22 19.5523 22 19V5C22 4.44772 21.5523 4 21 4Z"
             stroke="currentColor"
-            strokeWidth="1.5"
+            strokeWidth="1.6"
             strokeLinejoin="round"
           />
           <path
             d="M11.5 9.5H22M11.5 9.5L9.5 4M17.5 9.5L15.5 4M2 19V8.5M22 19V8.5M4.5 20H19.5"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        {docTabs.length > 0 && <span className="tab-overflow-count">{docTabs.length}</span>}
+        <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path
+            d="M3 4.5L6 7.5L9 4.5"
             stroke="currentColor"
             strokeWidth="1.5"
             strokeLinecap="round"
@@ -682,6 +858,116 @@ export function TabBar() {
         </svg>
       </button>
       <div className="tab-bar-caption-spacer" />
+      {overviewOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={overviewPopRef}
+            className="tab-overview-popover"
+            style={{ top: overviewPos.top, right: overviewPos.right }}
+            role="dialog"
+            aria-label={t('tabList')}
+          >
+            <div className="tab-overview-search">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+                <path
+                  d="M20 20L16.5 16.5"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <input
+                ref={overviewSearchRef}
+                type="search"
+                value={overviewQuery}
+                placeholder={isZh ? '搜索标签…' : 'Search tabs…'}
+                aria-label={isZh ? '搜索标签' : 'Search tabs'}
+                onChange={(event) => {
+                  setOverviewQuery(event.target.value)
+                  setOverviewActiveIndex(0)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowDown') {
+                    event.preventDefault()
+                    setOverviewActiveIndex((i) =>
+                      filteredOverviewTabs.length === 0
+                        ? 0
+                        : (i + 1) % filteredOverviewTabs.length,
+                    )
+                  } else if (event.key === 'ArrowUp') {
+                    event.preventDefault()
+                    setOverviewActiveIndex((i) =>
+                      filteredOverviewTabs.length === 0
+                        ? 0
+                        : (i - 1 + filteredOverviewTabs.length) % filteredOverviewTabs.length,
+                    )
+                  } else if (event.key === 'Enter') {
+                    const target = filteredOverviewTabs[overviewActiveIndex]
+                    if (target) {
+                      event.preventDefault()
+                      setOverviewOpen(false)
+                      void window.aiOfficeTabs.activate(target.id)
+                    }
+                  } else if (event.key === 'Escape') {
+                    event.preventDefault()
+                    setOverviewOpen(false)
+                  }
+                }}
+              />
+            </div>
+            <div className="tab-overview-list" role="listbox">
+              {filteredOverviewTabs.length === 0 ? (
+                <div className="tab-overview-empty">{isZh ? '无匹配标签' : 'No matching tabs'}</div>
+              ) : (
+                filteredOverviewTabs.map((tab, idx) => {
+                  const seen = (duplicateIndex.get(tab.title) ?? 0) + 1
+                  duplicateIndex.set(tab.title, seen)
+                  const isDup = (titleCounts.get(tab.title) ?? 0) > 1
+                  const meta = tab.filePath
+                    ? folderLabelOf(tab.filePath)
+                    : isDup
+                      ? `#${seen}`
+                      : ''
+                  return (
+                    <div
+                      key={tab.id}
+                      role="option"
+                      aria-selected={tab.active}
+                      className={`tab-overview-item${tab.active ? ' is-current' : ''}${idx === overviewActiveIndex ? ' is-highlighted' : ''}`}
+                      onMouseEnter={() => setOverviewActiveIndex(idx)}
+                      onClick={() => {
+                        setOverviewOpen(false)
+                        void window.aiOfficeTabs.activate(tab.id)
+                      }}
+                    >
+                      <span className="tab-overview-icon">{KIND_ICON[tab.kind]}</span>
+                      <span className="tab-overview-text">
+                        <span className="tab-overview-title">{tab.title}</span>
+                        {meta && <span className="tab-overview-meta">{meta}</span>}
+                      </span>
+                      {tab.closable && (
+                        <button
+                          type="button"
+                          className="tab-overview-close"
+                          aria-label={t('closeTab')}
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            void window.aiOfficeTabs.close(tab.id)
+                          }}
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  )
+                })
+              )}
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }

@@ -98,20 +98,47 @@ body.overlay-title-bar .tab-bar-drag-spacer {
 /* a full strip scrolls instead of leaving blank space, so this band is the
    one place that always drags the window */
 .tab-bar-drag-gutter {
-  flex: 0 0 48px;
+  flex: 1 0 48px;
 }
 
-/* scrollable middle section; empty space stays part of the window drag region.
+/* scrollable middle section between fixed Home and fixed "+" button.
  * Tabs are 29px blocks centered in the 40px strip, 3px apart. */
 .tab-strip {
   display: flex;
   align-items: center;
   gap: 3px;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
-  padding: 0 8px;
+  padding: 0 4px;
   overflow-x: auto;
   scrollbar-width: none;
+}
+
+.tab-strip.can-scroll-left {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%);
+}
+
+.tab-strip.can-scroll-right {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+}
+
+.tab-strip.can-scroll-left.can-scroll-right {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 18px,
+    #000 calc(100% - 18px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 18px,
+    #000 calc(100% - 18px),
+    transparent 100%
+  );
 }
 
 .tab-strip::-webkit-scrollbar {
@@ -129,9 +156,10 @@ body.overlay-title-bar .tab-bar-drag-spacer {
   /* right inset = (29px tab − 22px ×) / 2, so the close pill sits
    * equidistant from the top, bottom and right edges */
   padding: 0 3.5px 0 8px;
-  /* tabs shrink under pressure but never grow past 240px */
-  flex: 0 1 240px;
-  min-width: 104px;
+  /* compress gently under pressure so more files stay visible on one row */
+  width: 200px;
+  flex: 0 1 200px;
+  min-width: 76px;
   border-radius: 8px;
   background: var(--tab-tint);
   cursor: pointer;
@@ -158,31 +186,21 @@ body.overlay-title-bar .tab-bar-drag-spacer {
   z-index: 1;
 }
 
-/* Home carries the product name and is never closable, so it hugs its own
- * content instead of sharing the document tabs' 240px flex basis — and it
- * never shrinks, so "GenOffice" stays whole however many tabs are open.
- * ("tab-home", not "home" — home.css owns `.home` for the home page
- * container living in this same document.) */
+.tab-item.active:not(.tab-home) {
+  min-width: 132px;
+}
+
+/* Home sits outside .tab-strip on the leading edge so it never clips or overlaps
+ * scrolled document tabs. */
 .tab-item.tab-home {
+  width: auto;
   flex: 0 0 auto;
+  align-self: center;
   min-width: 0;
   gap: 6px;
+  margin: 0 3px 0 4px;
   padding: 0 12px;
-  /* same block grammar and the same 3px strip gap as the document tabs */
-  /* Home never scrolls out of the strip (genoffice#2990): it sticks at the
-   * strip's start and the other tabs pass under it. Its tint sits on an opaque
-   * strip-colored layer, and the shadows cover the 3px gap around it and the
-   * strip's 8px edge padding, so nothing shows through or beside it.
-   * The inset is 0, not 8px: Chromium measures a sticky inset from the
-   * scroller's content edge, which already sits inside that 8px padding —
-   * 8px here parked Home 8px over the first document tab. */
-  position: sticky;
-  inset-inline-start: 0;
-  z-index: 2;
   background: linear-gradient(var(--tab-tint), var(--tab-tint)), var(--tabstrip-bg);
-  box-shadow:
-    0 0 0 3px var(--tabstrip-bg),
-    -8px 0 0 3px var(--tabstrip-bg);
 }
 
 .tab-item.tab-home:not(.active):hover {
@@ -191,23 +209,7 @@ body.overlay-title-bar .tab-bar-drag-spacer {
 
 .tab-item.tab-home.active {
   background: var(--tab-active-bg);
-  box-shadow:
-    var(--tab-active-ring),
-    0 0 0 3px var(--tabstrip-bg),
-    -8px 0 0 3px var(--tabstrip-bg);
-}
-
-.tab-bar:dir(rtl) .tab-item.tab-home {
-  box-shadow:
-    0 0 0 3px var(--tabstrip-bg),
-    8px 0 0 3px var(--tabstrip-bg);
-}
-
-.tab-bar:dir(rtl) .tab-item.tab-home.active {
-  box-shadow:
-    var(--tab-active-ring),
-    0 0 0 3px var(--tabstrip-bg),
-    8px 0 0 3px var(--tabstrip-bg);
+  box-shadow: var(--tab-active-ring);
 }
 
 /* the detached blocks separate themselves — no inter-tab separators */
@@ -334,13 +336,51 @@ body.overlay-title-bar .tab-bar-drag-spacer {
   transform: scale(0.92);
 }
 
-/* "+" new tab button: lives inside the strip so it hugs the last tab */
+/* "+" new tab button sits right after .tab-strip so it never scrolls out */
 .tab-new-btn {
-  margin-left: 1px;
+  margin-left: 2px;
+}
+
+.tab-scroll-btn {
+  -webkit-app-region: no-drag;
+  flex-shrink: 0;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--tabstrip-text);
+  cursor: pointer;
+}
+
+.tab-scroll-btn:hover {
+  background: var(--tab-btn-hover);
+  color: var(--tabstrip-text-active);
 }
 
 .tab-overflow-btn {
   margin: 0 8px 0 2px;
+  gap: 4px;
+  width: auto;
+  min-width: 28px;
+  padding: 0 7px;
+}
+
+.tab-overflow-btn.active {
+  background: var(--tab-btn-hover);
+  color: var(--tabstrip-text-active);
+}
+
+.tab-overflow-count {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 /* divider between the tab strip and the tab-overview button */
@@ -365,7 +405,6 @@ body.overlay-title-bar .tab-bar-drag-spacer {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
   height: 28px;
   border: none;
   border-radius: 8px;
@@ -374,11 +413,174 @@ body.overlay-title-bar .tab-bar-drag-spacer {
   cursor: pointer;
 }
 
+.tab-new-btn,
+.tab-app-menu-btn {
+  width: 28px;
+}
+
 .tab-new-btn:hover,
 .tab-overflow-btn:hover,
 .tab-app-menu-btn:hover {
   background: var(--tab-btn-hover);
   color: var(--tabstrip-text-active);
+}
+
+/* ── Searchable tab overview popover (Portal above editor iframes) ── */
+
+.tab-overview-popover {
+  position: fixed;
+  z-index: 950;
+  width: 300px;
+  max-width: calc(100vw - 16px);
+  max-height: min(460px, calc(100vh - 60px));
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+  font-family: -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  user-select: none;
+  animation: tab-overview-in 0.12s ease-out;
+}
+
+@keyframes tab-overview-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tab-overview-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-tertiary);
+}
+
+.tab-overview-search:focus-within {
+  border-color: var(--accent);
+}
+
+.tab-overview-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+}
+
+.tab-overview-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.tab-overview-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tab-overview-empty {
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+}
+
+.tab-overview-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 6px 0 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.tab-overview-item.is-highlighted {
+  background: var(--bg-hover);
+}
+
+.tab-overview-item.is-current .tab-overview-title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tab-overview-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.tab-overview-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.tab-overview-title {
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab-overview-meta {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.tab-overview-close {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 15px;
+  line-height: 1;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tab-overview-item:hover .tab-overview-close,
+.tab-overview-item.is-highlighted .tab-overview-close {
+  opacity: 0.7;
+}
+
+.tab-overview-close:hover {
+  background: var(--bg-hover-strong);
+  color: var(--text-primary);
+  opacity: 1 !important;
 }
 
 .app-frame-content {

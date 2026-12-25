@@ -669,7 +669,7 @@ export function createElectronShim(bridge) {
     getCursorScreenPoint: () => ({ x: 500, y: 300 }),
   })
 
-  let appVersion = '1.0.2'
+  let appVersion = '1.0.3'
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(shellAppDir, 'package.json'), 'utf8'))
     if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {
@@ -691,6 +691,8 @@ export function createElectronShim(bridge) {
     getPath: resolveUserPath,
     setPath() {},
     getLocale: () => process.env.GENOFFICE_LANG || Intl.DateTimeFormat().resolvedOptions().locale || 'zh-CN',
+    getSystemLocale: () =>
+      process.env.GENOFFICE_LANG || Intl.DateTimeFormat().resolvedOptions().locale || 'zh-CN',
     getLocaleCountryCode: () => 'CN',
     getPreferredSystemLanguages: () => ['zh-CN', 'en-US'],
     isReady: () => true,
