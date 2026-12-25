@@ -669,7 +669,7 @@ export function createElectronShim(bridge) {
     getCursorScreenPoint: () => ({ x: 500, y: 300 }),
   })
 
-  let appVersion = '1.0.3'
+  let appVersion = '1.0.4'
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(shellAppDir, 'package.json'), 'utf8'))
     if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {

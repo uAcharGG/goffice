@@ -685,6 +685,7 @@ let githubReleaseUrl: string = DOWNLOAD_PAGE_URL
 let githubAsset: GithubReleaseAsset | null = null
 let githubDownloadedPath: string | null = null
 let githubDownloadInFlight = false
+let githubPromptOpen = false
 let githubFailedAttempts = 0
 let githubPhase: UpdatePhase = 'available'
 let githubPercent = 0
@@ -692,6 +693,14 @@ let githubTransferredBytes = 0
 let githubTotalBytes = 0
 let githubBytesPerSecond = 0
 let githubQuitHookInstalled = false
+
+function isGithubDownloading(): boolean {
+  return githubDownloadInFlight || githubPhase === 'downloading'
+}
+
+function isGithubPromptOrDownloading(): boolean {
+  return githubPromptOpen || isGithubDownloading()
+}
 
 function pushGithubUiState(patch?: Partial<UpdateUiState>): void {
   if (!githubLatestVersion) {
@@ -879,37 +888,63 @@ async function downloadGithubUpdate(interactive: boolean): Promise<void> {
 }
 
 async function promptInstallDownloadedGithubUpdate(): Promise<void> {
+  if (githubPromptOpen) return
   const lang = getUiLang()
-  const { response } = await dialog.showMessageBox({
-    type: 'info',
-    title: tUpd(lang, 'updTitle'),
-    message: `${tUpd(lang, 'updHeadline')} (v${githubLatestVersion ?? ''})`,
-    detail: tUpd(lang, 'updDesc'),
-    buttons: [tUpd(lang, 'updInstall'), tUpd(lang, 'updLater')],
-    defaultId: 0,
-    cancelId: 1,
-  })
+  githubPromptOpen = true
+  let response = 1
+  try {
+    const res = await dialog.showMessageBox({
+      type: 'info',
+      title: tUpd(lang, 'updTitle'),
+      message: `${tUpd(lang, 'updHeadline')} (v${githubLatestVersion ?? ''})`,
+      detail: tUpd(lang, 'updDesc'),
+      buttons: [tUpd(lang, 'updInstall'), tUpd(lang, 'updLater')],
+      defaultId: 0,
+      cancelId: 1,
+    })
+    response = res.response
+  } finally {
+    githubPromptOpen = false
+  }
   if (response === 0 && launchGithubInstaller(false)) {
     setTimeout(() => app.exit(0), 120)
+  } else if (githubLatestVersion) {
+    dismissedVersion = githubLatestVersion
   }
 }
 
 async function checkGithubRelease(interactive: boolean): Promise<void> {
+  if (githubPromptOpen) return
+  if (isGithubDownloading()) {
+    if (interactive) pushGithubUiState()
+    return
+  }
+  if (!interactive && githubPhase === 'downloaded') return
+
   const lang = getUiLang()
   const currentVersion = app.getVersion()
   try {
     const release = await fetchLatestGithubRelease(githubChannel)
+    // Re-check after the async fetch in case a download or dialog started while waiting
+    if (isGithubPromptOrDownloading()) return
+    if (!interactive && githubPhase === 'downloaded') return
+
     const remote = String(release?.tag_name ?? '').replace(/^v/i, '').trim()
     if (!release || !remote || !isNewerSemver(remote, currentVersion)) {
       if (interactive) {
-        await dialog.showMessageBox({
-          type: 'info',
-          title: tUpd(lang, 'updTitle'),
-          message: tUpd(lang, 'updUpToDate', { version: currentVersion }),
-          buttons: ['OK'],
-          defaultId: 0,
-          cancelId: 0,
-        })
+        githubPromptOpen = true
+        try {
+          await dialog.showMessageBox({
+            type: 'info',
+            title: tUpd(lang, 'updTitle'),
+            message: tUpd(lang, 'updUpToDate', { version: currentVersion }),
+            buttons: ['OK'],
+            defaultId: 0,
+            cancelId: 0,
+          })
+        } finally {
+          githubPromptOpen = false
+        }
       }
       return
     }
@@ -942,16 +977,25 @@ async function checkGithubRelease(interactive: boolean): Promise<void> {
       return
     }
 
+    if (isGithubPromptOrDownloading()) return
+
     if (githubAsset) {
-      const { response } = await dialog.showMessageBox({
-        type: 'info',
-        title: tUpd(lang, 'updTitle'),
-        message: `${tUpd(lang, 'updHeadline')} · Goffice v${remote}`,
-        detail: tUpd(lang, 'updDesc'),
-        buttons: [tUpd(lang, 'updDownload'), tUpd(lang, 'updOpenDownload'), tUpd(lang, 'updLater')],
-        defaultId: 0,
-        cancelId: 2,
-      })
+      githubPromptOpen = true
+      let response = 2
+      try {
+        const res = await dialog.showMessageBox({
+          type: 'info',
+          title: tUpd(lang, 'updTitle'),
+          message: `${tUpd(lang, 'updHeadline')} · Goffice v${remote}`,
+          detail: tUpd(lang, 'updDesc'),
+          buttons: [tUpd(lang, 'updDownload'), tUpd(lang, 'updOpenDownload'), tUpd(lang, 'updLater')],
+          defaultId: 0,
+          cancelId: 2,
+        })
+        response = res.response
+      } finally {
+        githubPromptOpen = false
+      }
       if (response === 0) {
         void downloadGithubUpdate(true)
       } else if (response === 1) {
@@ -960,15 +1004,22 @@ async function checkGithubRelease(interactive: boolean): Promise<void> {
         dismissedVersion = remote
       }
     } else {
-      const { response } = await dialog.showMessageBox({
-        type: 'info',
-        title: tUpd(lang, 'updTitle'),
-        message: `${tUpd(lang, 'updHeadline')} · Goffice v${remote}`,
-        detail: tUpd(lang, 'updDesc'),
-        buttons: [tUpd(lang, 'updOpenDownload'), tUpd(lang, 'updLater')],
-        defaultId: 0,
-        cancelId: 1,
-      })
+      githubPromptOpen = true
+      let response = 1
+      try {
+        const res = await dialog.showMessageBox({
+          type: 'info',
+          title: tUpd(lang, 'updTitle'),
+          message: `${tUpd(lang, 'updHeadline')} · Goffice v${remote}`,
+          detail: tUpd(lang, 'updDesc'),
+          buttons: [tUpd(lang, 'updOpenDownload'), tUpd(lang, 'updLater')],
+          defaultId: 0,
+          cancelId: 1,
+        })
+        response = res.response
+      } finally {
+        githubPromptOpen = false
+      }
       if (response === 0) {
         void shell.openExternal(githubReleaseUrl)
       } else {
@@ -977,15 +1028,20 @@ async function checkGithubRelease(interactive: boolean): Promise<void> {
     }
   } catch (err) {
     log('github release check failed:', (err as Error)?.message ?? err)
-    if (interactive) {
-      await dialog.showMessageBox({
-        type: 'warning',
-        title: tUpd(lang, 'updTitle'),
-        message: tUpd(lang, 'updCheckFailed'),
-        buttons: ['OK'],
-        defaultId: 0,
-        cancelId: 0,
-      })
+    if (interactive && !githubPromptOpen) {
+      githubPromptOpen = true
+      try {
+        await dialog.showMessageBox({
+          type: 'warning',
+          title: tUpd(lang, 'updTitle'),
+          message: tUpd(lang, 'updCheckFailed'),
+          buttons: ['OK'],
+          defaultId: 0,
+          cancelId: 0,
+        })
+      } finally {
+        githubPromptOpen = false
+      }
     }
   }
 }
@@ -1119,6 +1175,14 @@ export function initAutoUpdater(
     })
     const runBgCheck = (): void => {
       if (!githubAutoCheckEnabled()) return
+      if (
+        githubDownloadInFlight ||
+        githubPromptOpen ||
+        githubPhase === 'downloading' ||
+        githubPhase === 'downloaded'
+      ) {
+        return
+      }
       void checkGithubRelease(false)
     }
     setTimeout(runBgCheck, FIRST_CHECK_DELAY_MS)

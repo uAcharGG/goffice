@@ -1,6 +1,6 @@
 {
   "name": "goffice",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "AI-native office suite (docs, sheets, slides, pdf, markdown, html)",
   "license": "Apache-2.0",
