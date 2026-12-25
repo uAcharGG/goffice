@@ -101,7 +101,7 @@ export function thinkingShapeFor(model: string, protocol?: AiProtocol): Thinking
     }
     return { kind: 'anthropic-adaptive', levels: [] }
   }
-  if (/(^|\/)gemini-[3-9]/.test(id)) return { kind: 'gemini-level', levels: GEMINI_LEVELS }
+  if (/(^|\/)gemini-([3-9]|helium)/.test(id)) return { kind: 'gemini-level', levels: GEMINI_LEVELS }
   // Ant Ling 3.0/3.1: thinking.type enabled|disabled (default enabled) — the
   // API reference documents the switch, no levels
   if (/(^|\/)ling-/.test(id) || /(^|\/)ring-/.test(id))

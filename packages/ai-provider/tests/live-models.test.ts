@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isOpenAiChatModel, liveModelList } from '../src/live-models'
+import { isGeminiChatModel, isOpenAiChatModel, liveModelList } from '../src/live-models'
 import { AI_PROVIDERS } from '../src/providers'
 
 // genspark-ai/genoffice#3038: the OpenAI picker adds the chat models the key can reach
@@ -53,5 +53,24 @@ describe('liveModelList', () => {
     const openai = AI_PROVIDERS.find((p) => p.id === 'openai')!
     expect(openai.liveModels).toBe(true)
     expect(openai.models.filter((id) => !isOpenAiChatModel(id))).toEqual([])
+  })
+
+  it('keeps the shipped Gemini list first and appends only non-legacy chat models', () => {
+    const gemini = AI_PROVIDERS.find((p) => p.id === 'gemini')!
+    expect(gemini.liveModels).toBe(true)
+    expect(gemini.models.filter((id) => !isGeminiChatModel(id))).toEqual([])
+    const out = liveModelList('gemini', gemini.models, [
+      'gemini-2.5-flash',
+      'gemini-embedding-2',
+      'gemini-nano-banana-3',
+      'gemini-3.8-flash-tts',
+      'gemini-transcribe-1',
+      'gemini-decision-2',
+      'gemini-omni-1.2-flash',
+      'gemini-helium',
+      'gemini-4-future-pro',
+    ])
+    expect(out.keepsShipped).toBe(true)
+    expect(out.models).toEqual([...gemini.models, 'gemini-4-future-pro'])
   })
 })

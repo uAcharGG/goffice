@@ -64,25 +64,23 @@ export const AI_MEDIA_PROVIDERS: AiMediaProviderMeta[] = [
     keyPlaceholder: 'AIza...',
     defaultBaseUrl: GEMINI_MEDIA_BASE_URL,
     imageProtocol: 'gemini',
-    // per the Google models page 2026-10-28: Nano Banana 2.1 leads the family
-    // and Imagen 4 is shut down, so no Imagen id is listed
+    // Nano Banana 3 leads native image generation and editing; keep 2.1, Pro and 2 Lite available
     imageModels: [
+      'gemini-nano-banana-3',
       'gemini-nano-banana-2.1',
-      'gemini-3.1-flash-image',
       'gemini-3-pro-image',
       'gemini-3.1-flash-lite-image',
-      'gemini-2.5-flash-image',
     ],
-    defaultImageModel: 'gemini-nano-banana-2.1',
+    defaultImageModel: 'gemini-nano-banana-3',
     analysisProtocol: 'gemini',
     analysisModels: [
-      'gemini-4-argon',
-      'gemini-3.8-flash',
-      'gemini-3.7-flash',
-      'gemini-3.1-pro-preview',
-      'gemini-3.6-flash',
+      'gemini-4-carbon',
+      'gemini-4-neon',
+      'gemini-helium',
+      'gemini-4-hydrogen',
+      'gemini-3.5-flash-lite',
     ],
-    defaultAnalysisModel: 'gemini-3.8-flash',
+    defaultAnalysisModel: 'gemini-helium',
     videoAnalysis: true,
   },
   {

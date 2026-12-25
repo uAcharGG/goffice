@@ -82,12 +82,16 @@ describe('thinkingShapeFor', () => {
     expect(thinkingShapeFor('claude-sonnet-4-6').kind).toBe('anthropic-adaptive')
   })
 
-  it('gemini 3/4: low, medium and high', () => {
-    expect(thinkingShapeFor('gemini-4-argon')).toEqual({
+  it('gemini 3/4 and helium: low, medium and high', () => {
+    expect(thinkingShapeFor('gemini-4-carbon')).toEqual({
       kind: 'gemini-level',
       levels: ['low', 'medium', 'high'],
     })
-    expect(thinkingShapeFor('gemini-3.8-flash').levels).toEqual(['low', 'medium', 'high'])
+    expect(thinkingShapeFor('gemini-helium')).toEqual({
+      kind: 'gemini-level',
+      levels: ['low', 'medium', 'high'],
+    })
+    expect(thinkingShapeFor('gemini-3.5-flash-lite').levels).toEqual(['low', 'medium', 'high'])
   })
 
   it('families whose surface is still documentation-only carry no knob', () => {

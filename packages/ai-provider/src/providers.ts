@@ -85,20 +85,18 @@ export const AI_PROVIDERS: AiProviderMeta[] = [
   {
     id: 'gemini',
     label: 'Gemini',
-    // Lineup per ai.google.dev/gemini-api/docs/models (2026-10-27). 4 Argon is
-    // the stable flagship (1M context, image/video/audio/PDF input); 3.8 Flash
-    // stays default as the model Google recommends for new projects; 3.1 Pro
-    // is still preview-only.
+    // Live list from GET /v1beta/models supplements this curated order once an
+    // API key is set, so new Gemini releases appear without a client rebuild.
+    liveModels: true,
     models: [
-      'gemini-4-argon',
-      'gemini-3.8-flash',
-      'gemini-3.7-flash',
-      'gemini-3.1-pro-preview',
-      'gemini-3.6-flash',
+      'gemini-4-carbon',
+      'gemini-4-neon',
+      'gemini-helium',
+      'gemini-4-hydrogen',
       'gemini-3.5-flash-lite',
       'gemini-3.1-flash-lite',
     ],
-    defaultModel: 'gemini-3.8-flash',
+    defaultModel: 'gemini-helium',
     keyPlaceholder: 'AIza...',
   },
   {
@@ -631,6 +629,14 @@ const RETIRED_MODELS: Partial<Record<AiProviderId, Record<string, string>>> = {
   // Opus, the provider default of that day, since no gemini id is served at all
   // 5-Turbo left the Z.ai price card late 2026-08; 5.3 Flash is the cheap tier now
   glm: { 'glm-5-turbo': 'glm-5.3-flash' },
+  // Retired / superseded Gemini ids remap to the current lineup on load
+  gemini: {
+    'gemini-4-argon': 'gemini-4-carbon',
+    'gemini-3.8-flash': 'gemini-helium',
+    'gemini-3.7-flash': 'gemini-helium',
+    'gemini-3.6-flash': 'gemini-helium',
+    'gemini-3.1-pro-preview': 'gemini-4-neon',
+  },
 }
 
 /**

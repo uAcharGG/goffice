@@ -13,13 +13,24 @@ export const isOpenAiChatModel = (id: string): boolean =>
   OPENAI_CHAT_ID.test(id) && !OPENAI_NOT_CHAT.test(id)
 
 /**
+ * Gemini's `GET /v1beta/models` mixes chat models with embedding, TTS,
+ * transcription, image, video, live, decision, and deprecated 1.x/2.x ids.
+ */
+const GEMINI_NOT_CHAT =
+  /(?:embed|tts|transcribe|live|audio|image|nano-banana|omni|decision|robotics|computer-use|aqa|vision|deep-research)/i
+const GEMINI_LEGACY = /^gemini-(?:1\.|2\.)/i
+
+export const isGeminiChatModel = (id: string): boolean =>
+  /^gemini-/i.test(id) && !GEMINI_LEGACY.test(id) && !GEMINI_NOT_CHAT.test(id)
+
+/**
  * The model picker's list once a provider's own /models route has answered
  * (genspark-ai/genoffice#3038).
  *
- * OpenAI: the shipped list stays first and in its order (the models the app is
- * tuned and tool-tested for), followed by the other chat models the key can
- * use, so a newer release is pickable before the app ships it. `keepsShipped`
- * tells the caller the shipped default is still the right one.
+ * OpenAI & Gemini: the shipped list stays first and in its order (the models
+ * the app is tuned and tool-tested for), followed by the other chat models the
+ * key can use, so a newer release is pickable before the app ships it.
+ * `keepsShipped` tells the caller the shipped default is still the right one.
  *
  * Any other provider (OpenRouter): the live list replaces the shipped one.
  */
@@ -28,8 +39,15 @@ export function liveModelList(
   shipped: readonly string[],
   live: readonly string[],
 ): { models: string[]; keepsShipped: boolean } {
-  if (providerId !== 'openai') return { models: [...live], keepsShipped: false }
-  const known = new Set(shipped)
-  const extra = [...new Set(live)].filter((id) => !known.has(id) && isOpenAiChatModel(id)).sort()
-  return { models: [...shipped, ...extra], keepsShipped: true }
+  if (providerId === 'openai') {
+    const known = new Set(shipped)
+    const extra = [...new Set(live)].filter((id) => !known.has(id) && isOpenAiChatModel(id)).sort()
+    return { models: [...shipped, ...extra], keepsShipped: true }
+  }
+  if (providerId === 'gemini') {
+    const known = new Set(shipped)
+    const extra = [...new Set(live)].filter((id) => !known.has(id) && isGeminiChatModel(id)).sort()
+    return { models: [...shipped, ...extra], keepsShipped: true }
+  }
+  return { models: [...live], keepsShipped: false }
 }

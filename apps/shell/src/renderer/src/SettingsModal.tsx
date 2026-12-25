@@ -402,7 +402,8 @@ function AiModelPane({ t }: { t: TFunc }) {
   // The probe speaks the endpoint's declared protocol: an Anthropic- or
   // Gemini-shaped gateway answers a different route, and the list it returns
   // is the only model source the picker has.
-  const endpointApi = endpointConfig?.profile?.api
+  const endpointApi =
+    endpointConfig?.profile?.api ?? (endpointProvider === 'gemini' ? 'gemini' : undefined)
   // The stored model decides where the pin goes below, but changing it must not
   // send another request, so it is read when the reply lands rather than keyed on.
   const selectedModelRef = useRef('')
@@ -433,6 +434,9 @@ function AiModelPane({ t }: { t: TFunc }) {
       )
     }
     if (!endpointBaseUrl || !window.aiOffice.getCustomModels) return
+    if ((endpointProvider === 'gemini' || endpointProvider === 'openai') && !endpointApiKey.trim()) {
+      return
+    }
     let cancelled = false
     const timer = setTimeout(() => {
       void window.aiOffice
