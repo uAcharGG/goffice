@@ -280,8 +280,13 @@ function resolveStaticFile(pathname) {
 }
 
 function servePreloadWrapper(appName, res) {
-  const preloadPath = path.resolve(REPO_ROOT, 'apps', appName, 'out', 'preload', 'index.js')
+  const preloadPath = IS_PACKAGED
+    ? appName === 'shell'
+      ? path.resolve(RESOURCES_DIR, 'app', 'out', 'preload', 'index.js')
+      : path.resolve(RESOURCES_DIR, 'modules', appName, 'preload', 'index.js')
+    : path.resolve(REPO_ROOT, 'apps', appName, 'out', 'preload', 'index.js')
   if (!fs.existsSync(preloadPath)) {
+    console.error('[core-host] preload not found:', appName, preloadPath)
     res.writeHead(404)
     res.end('// preload not found')
     return

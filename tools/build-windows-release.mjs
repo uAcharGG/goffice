@@ -163,6 +163,14 @@ function packageArch(arch) {
   if (fs.existsSync(path.join(cliSrc, 'genoffice.cjs'))) {
     fs.mkdirSync(cliDst, { recursive: true })
     fs.copyFileSync(path.join(cliSrc, 'genoffice.cjs'), path.join(cliDst, 'genoffice.cjs'))
+    const cliPkgSrc = path.join(REPO_ROOT, 'packages', 'cli', 'package.json')
+    if (fs.existsSync(cliPkgSrc)) {
+      fs.copyFileSync(cliPkgSrc, path.join(cliDst, 'package.json'))
+    }
+    const skillsSrc = path.join(REPO_ROOT, 'skills')
+    if (fs.existsSync(skillsSrc)) {
+      copyDir(skillsSrc, path.join(cliDst, 'skills'))
+    }
     if (fs.existsSync(path.join(cliSrc, 'node_modules'))) {
       copyDir(cliSrc + path.sep + 'node_modules', path.join(cliDst, 'node_modules'), (p) => {
         if (p.endsWith('.map')) return false
