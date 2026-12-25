@@ -55,6 +55,7 @@ beforeEach(async () => {
     recents: page(false),
     starred: page(true),
     starredGroups: async () => [],
+    openPath: vi.fn(async () => {}),
     accountStatus: async () => ({ loggedIn: false }),
     onOpenSettings: () => () => {},
     onAccountLogin: () => () => {},
@@ -125,5 +126,57 @@ describe('Home sidebar navigation', () => {
     expect(window.aiOffice.recents).toHaveBeenLastCalledWith(
       expect.objectContaining({ ext: 'docx' }),
     )
+  })
+})
+
+describe('Home row checkbox hit target', () => {
+  it('selects without opening when clicking the label area or checkbox, and opens on row name click', async () => {
+    const label = container.querySelector<HTMLLabelElement>('.recent-item label.col-check')!
+    const input = label.querySelector<HTMLInputElement>('input.row-check')!
+    expect(label).toBeTruthy()
+    expect(input).toBeTruthy()
+
+    // 1. Clicking the label padding area selects the row without opening the file
+    await act(async () => label.click())
+    expect(input.checked).toBe(true)
+    expect(container.querySelector('.selection-bar')).not.toBeNull()
+    expect(window.aiOffice.openPath).not.toHaveBeenCalled()
+
+    // 2. Clicking the checkbox input directly unselects without opening the file
+    await act(async () => input.click())
+    expect(input.checked).toBe(false)
+    expect(container.querySelector('.selection-bar')).toBeNull()
+    expect(window.aiOffice.openPath).not.toHaveBeenCalled()
+
+    // 3. Clicking the header label selects all and unselects all without opening
+    const headerLabel = container.querySelector<HTMLLabelElement>(
+      '.recent-columns label.col-check',
+    )!
+    const headerInput = headerLabel.querySelector<HTMLInputElement>('input[type="checkbox"]')!
+    await act(async () => headerLabel.click())
+    expect(headerInput.checked).toBe(true)
+    expect(
+      [...container.querySelectorAll<HTMLInputElement>('.recent-item input.row-check')].every(
+        (el) => el.checked,
+      ),
+    ).toBe(true)
+    expect(window.aiOffice.openPath).not.toHaveBeenCalled()
+
+    await act(async () => headerLabel.click())
+    expect(headerInput.checked).toBe(false)
+    expect(
+      [...container.querySelectorAll<HTMLInputElement>('.recent-item input.row-check')].every(
+        (el) => !el.checked,
+      ),
+    ).toBe(true)
+    expect(window.aiOffice.openPath).not.toHaveBeenCalled()
+
+    // 4. Clicking the file name still opens the file
+    const firstName = [...container.querySelectorAll<HTMLElement>('.recent-name')].find(
+      (el) => el.textContent === 'brief.docx',
+    )!
+    await act(async () => firstName.click())
+    expect(window.aiOffice.openPath).toHaveBeenCalledTimes(1)
+    expect(window.aiOffice.openPath).toHaveBeenCalledWith('/fixtures/brief.docx')
   })
 })

@@ -428,7 +428,7 @@ fn host_runtime_info(state: tauri::State<'_, LaunchState>) -> RuntimeInfo {
         kind: "tauri-webview2",
         app_name: "Goffice",
         app_id: "com.goffice.app",
-        version: "1.0.0",
+        version: env!("CARGO_PKG_VERSION"),
         platform: std::env::consts::OS,
         arch: std::env::consts::ARCH,
         boot_ms: state.started_at.elapsed().as_millis(),

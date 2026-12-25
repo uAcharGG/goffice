@@ -826,24 +826,72 @@ body.vib .home {
 .col-check {
   display: flex;
   align-items: center;
+  justify-content: center;
+}
+
+label.col-check {
+  align-self: stretch;
+  margin-inline-start: -16px;
+  padding-inline-start: 16px;
+  margin-inline-end: -10px;
+  padding-inline-end: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.recent-columns label.col-check {
+  margin-block: -11px;
+  padding-block: 11px;
+}
+
+.recent-item label.col-check {
+  margin-block: -14px;
+  padding-block: 14px;
+}
+
+label.col-check:has(input:disabled) {
+  cursor: default;
 }
 
 .col-check input {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   margin: 0;
   appearance: none;
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   border-radius: 4px;
   background: var(--surface);
   cursor: pointer;
+  transition:
+    border-color 0.12s,
+    background-color 0.12s,
+    box-shadow 0.12s;
+}
+
+.col-check input:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+label.col-check:hover input:not(:disabled) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+label.col-check:hover input:not(:disabled):not(:checked) {
+  background: var(--accent-soft);
 }
 
 .col-check input:checked {
   border-color: var(--accent);
   background: var(--accent)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.4 2.4 4.6-5' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 10px 10px no-repeat;
+    center / 11px 11px no-repeat;
+}
+
+label.col-check:hover input:checked {
+  border-color: var(--accent-hover);
+  background-color: var(--accent-hover);
 }
 
 /* checkboxes are always visible (mock: every row shows its checkbox) */
@@ -875,8 +923,9 @@ body.vib .home {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
+  margin: -3px;
   padding: 0;
   border: none;
   border-radius: 6px;

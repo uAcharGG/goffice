@@ -2444,8 +2444,9 @@ export function Home() {
           tabIndex={0}
           draggable={!isRenaming && !entry.missing}
           onDragStart={(e) => onRowDragStart(e, dragPathsFor(entry.path, context))}
-          onClick={() => {
+          onClick={(event) => {
             if (isRenaming) return
+            if ((event.target as HTMLElement | null)?.closest('.col-check')) return
             if (entry.missing) setConfirmMissing(entry)
             else void window.aiOffice.openPath(entry.path)
           }}
@@ -2456,7 +2457,15 @@ export function Home() {
             }
           }}
         >
-          <span className="col-check" onClick={(event) => event.stopPropagation()}>
+          <label
+            className="col-check"
+            onClick={(event) => event.stopPropagation()}
+            onMouseDown={(event) => event.stopPropagation()}
+            onDragStart={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+            }}
+          >
             <input
               type="checkbox"
               className="row-check"
@@ -2464,7 +2473,7 @@ export function Home() {
               onChange={(event) => toggleSelect(entry.path, event.target.checked)}
               aria-label={t('selectFile', { name: entry.name })}
             />
-          </span>
+          </label>
           <span className="recent-icon">
             <FileBadge ext={entry.ext} size={24} />
           </span>
@@ -3007,7 +3016,7 @@ export function Home() {
               className={`recent-table${folderSelectedPaths.length > 0 ? ' has-selection' : ''}`}
             >
               <div className="recent-columns">
-                <span className="col-check">
+                <label className="col-check">
                   <input
                     type="checkbox"
                     checked={folderAllSelected}
@@ -3015,7 +3024,7 @@ export function Home() {
                     onChange={toggleSelectAllFolder}
                     aria-label={t('selectAll')}
                   />
-                </span>
+                </label>
                 <span className="col-name">{t('colName')}</span>
                 <span className="col-path">{t('colLocation')}</span>
                 {renderModifiedHeader()}
@@ -3153,14 +3162,14 @@ export function Home() {
           ) : (
             <div className={`recent-table${selectedPaths.length > 0 ? ' has-selection' : ''}`}>
               <div className="recent-columns">
-                <span className="col-check">
+                <label className="col-check">
                   <input
                     type="checkbox"
                     checked={allSelected}
                     onChange={toggleSelectAll}
                     aria-label={t('selectAll')}
                   />
-                </span>
+                </label>
                 <span className="col-name">{t('colName')}</span>
                 <span className="col-path">{t('colLocation')}</span>
                 {renderModifiedHeader()}

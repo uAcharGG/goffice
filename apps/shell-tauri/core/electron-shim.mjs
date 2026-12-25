@@ -668,6 +668,14 @@ export function createElectronShim(bridge) {
     getCursorScreenPoint: () => ({ x: 500, y: 300 }),
   })
 
+  let appVersion = '1.0.1'
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(shellAppDir, 'package.json'), 'utf8'))
+    if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {
+      appVersion = pkg.version.trim()
+    }
+  } catch {}
+
   const app = Object.assign(new EventEmitter(), {
     isPackaged: Boolean(isPackaged),
     name: 'Goffice',
@@ -677,7 +685,7 @@ export function createElectronShim(bridge) {
     setName(n) {
       this.name = String(n)
     },
-    getVersion: () => '1.0.0',
+    getVersion: () => appVersion,
     getAppPath: () => shellAppDir,
     getPath: resolveUserPath,
     setPath() {},
