@@ -1,6 +1,6 @@
 [package]
 name = "goffice-tauri"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2024"
 license = "Apache-2.0"
 description = "Goffice lightweight desktop shell on Tauri v2 (Windows WebView2) + Node Core Host"

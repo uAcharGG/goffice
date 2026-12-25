@@ -1905,9 +1905,24 @@ export function SettingsModal({
                       <label className="set-field-label">{t('setUpdateAvailableLabel')}</label>
                     </div>
                     {updateState.phase === 'downloading' ? (
-                      <span className="set-field-value">
-                        {t('setUpdateDownloading', { percent: Math.round(updateState.percent) })}
-                      </span>
+                      <div className="set-update-progress">
+                        <div className="set-update-progress-row">
+                          <span>
+                            {updateState.totalBytes && updateState.totalBytes > 0
+                              ? `${((updateState.transferredBytes ?? 0) / (1024 * 1024)).toFixed(1)} / ${(updateState.totalBytes / (1024 * 1024)).toFixed(1)} MB`
+                              : t('setUpdateDownloading', { percent: Math.round(updateState.percent) })}
+                          </span>
+                          <span>{Math.max(0, Math.min(100, Math.round(updateState.percent)))}%</span>
+                        </div>
+                        <div className="set-update-progress-track">
+                          <div
+                            className={`set-update-progress-bar${(updateState.totalBytes ?? 0) <= 0 && (updateState.percent ?? 0) <= 0 ? ' is-indeterminate' : ''}`}
+                            style={{
+                              width: `${Math.max(0, Math.min(100, Math.round(updateState.percent)))}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
                     ) : (
                       <button
                         type="button"

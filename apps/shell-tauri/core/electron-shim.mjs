@@ -602,6 +602,7 @@ export function createElectronShim(bridge) {
       if (allWindows.size === 0) {
         app.emit('window-all-closed')
         void callNativeHost('window_close', {}).catch(() => {})
+        setTimeout(() => process.exit(0), 250)
       }
     }
   }
@@ -668,7 +669,7 @@ export function createElectronShim(bridge) {
     getCursorScreenPoint: () => ({ x: 500, y: 300 }),
   })
 
-  let appVersion = '1.0.1'
+  let appVersion = '1.0.2'
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(shellAppDir, 'package.json'), 'utf8'))
     if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {
@@ -730,7 +731,8 @@ export function createElectronShim(bridge) {
       }
     },
     exit(code = 0) {
-      process.exit(code)
+      void callNativeHost('window_close', {}).catch(() => {})
+      setTimeout(() => process.exit(code), 80)
     },
     relaunch() {},
     commandLine: {

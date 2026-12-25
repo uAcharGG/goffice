@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Home } from './Home'
 import { TabBar } from './TabBar'
+import { UpdateToast } from './UpdateToast'
 
 export function AppFrame() {
   const [homeActive, setHomeActive] = useState(true)
@@ -22,6 +23,7 @@ export function AppFrame() {
       <div className="app-frame-content" style={{ visibility: homeActive ? 'visible' : 'hidden' }}>
         <Home />
       </div>
+      <UpdateToast />
     </div>
   )
 }

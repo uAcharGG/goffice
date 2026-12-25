@@ -41,6 +41,12 @@ export interface UpdateUiState {
   currentVersion: string
   /** 0-100, meaningful while downloading */
   percent: number
+  /** bytes downloaded so far (when known) */
+  transferredBytes?: number
+  /** total package size in bytes (when known) */
+  totalBytes?: number
+  /** smoothed download speed in bytes/sec (when known) */
+  bytesPerSecond?: number
   /** BCP-47 tag for documentElement.lang (drives CJK font selection) */
   lang: string
   strings: UpdateUiStrings

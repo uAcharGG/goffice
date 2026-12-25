@@ -89,12 +89,22 @@ ShowUnInstDetails show
   WriteRegStr HKCU "Software\Classes\Directory\Background\shell\GofficeNew\shell\${KEY}\command" "" '"$INSTDIR\${APP_EXE}" --new-file ${EXT} "%V"'
 !macroend
 
-Section "Install" SecMain
-  ; Close any running instances before overwriting files (essential for auto-update)
+; Stop any running Goffice processes (including bundled node.exe) scoped to $INSTDIR and wait for file locks
+!macro GofficeStopRunning
+  InitPluginsDir
+  File /oname=$PLUGINSDIR\stop-goffice.ps1 "stop-goffice.ps1"
   nsExec::ExecToStack 'cmd.exe /C taskkill /F /IM Goffice.exe /T >NUL 2>&1 & taskkill /F /IM xlsx-sidecar.exe /T >NUL 2>&1'
   Pop $0
   Pop $1
-  Sleep 400
+  nsExec::ExecToStack 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "$PLUGINSDIR\stop-goffice.ps1" -InstallDir "$INSTDIR"'
+  Pop $0
+  Pop $1
+  Sleep 200
+!macroend
+
+Section "Install" SecMain
+  ; Close any running instances before overwriting files (essential for auto-update)
+  !insertmacro GofficeStopRunning
 
   SetOutPath "$INSTDIR"
   File /r "${STAGE_DIR}\*.*"
@@ -190,10 +200,7 @@ Section "Install" SecMain
 SectionEnd
 
 Section "Uninstall"
-  nsExec::ExecToStack 'cmd.exe /C taskkill /F /IM Goffice.exe /T >NUL 2>&1 & taskkill /F /IM xlsx-sidecar.exe /T >NUL 2>&1'
-  Pop $0
-  Pop $1
-  Sleep 400
+  !insertmacro GofficeStopRunning
 
   ; Remove context menu, ShellNew, and file association registrations cleanly
   DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\GofficeNew"

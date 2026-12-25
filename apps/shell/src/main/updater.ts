@@ -688,6 +688,9 @@ let githubDownloadInFlight = false
 let githubFailedAttempts = 0
 let githubPhase: UpdatePhase = 'available'
 let githubPercent = 0
+let githubTransferredBytes = 0
+let githubTotalBytes = 0
+let githubBytesPerSecond = 0
 let githubQuitHookInstalled = false
 
 function pushGithubUiState(patch?: Partial<UpdateUiState>): void {
@@ -697,10 +700,16 @@ function pushGithubUiState(patch?: Partial<UpdateUiState>): void {
   }
   if (patch?.phase) githubPhase = patch.phase
   if (patch?.percent !== undefined) githubPercent = patch.percent
+  if (patch?.transferredBytes !== undefined) githubTransferredBytes = patch.transferredBytes
+  if (patch?.totalBytes !== undefined) githubTotalBytes = patch.totalBytes
+  if (patch?.bytesPerSecond !== undefined) githubBytesPerSecond = patch.bytesPerSecond
   publishExternalUpdateState({
     ...initialState(githubLatestVersion),
     phase: githubPhase,
     percent: githubPercent,
+    transferredBytes: githubTransferredBytes,
+    totalBytes: githubTotalBytes,
+    bytesPerSecond: githubBytesPerSecond,
   })
 }
 
@@ -750,7 +759,13 @@ async function downloadGithubUpdate(interactive: boolean): Promise<void> {
   const partPath = `${finalPath}.part`
 
   githubDownloadInFlight = true
-  pushGithubUiState({ phase: 'downloading', percent: 0 })
+  pushGithubUiState({
+    phase: 'downloading',
+    percent: 0,
+    transferredBytes: 0,
+    totalBytes: githubAsset.size || 0,
+    bytesPerSecond: 0,
+  })
   try {
     const resp = await fetch(githubAsset.browser_download_url, {
       headers: { 'User-Agent': 'Goffice-Updater' },
@@ -758,9 +773,20 @@ async function downloadGithubUpdate(interactive: boolean): Promise<void> {
     })
     if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`)
     const total = Number(resp.headers.get('content-length') || githubAsset.size || 0)
+    pushGithubUiState({
+      phase: 'downloading',
+      percent: 0,
+      transferredBytes: 0,
+      totalBytes: total,
+      bytesPerSecond: 0,
+    })
     const ws = createWriteStream(partPath)
     let received = 0
     let lastPct = -1
+    let lastPushAt = Date.now()
+    let lastSpeedAt = lastPushAt
+    let lastSpeedBytes = 0
+    let currentSpeed = 0
     const reader = resp.body.getReader()
     try {
       while (true) {
@@ -769,12 +795,25 @@ async function downloadGithubUpdate(interactive: boolean): Promise<void> {
         if (value) {
           ws.write(Buffer.from(value))
           received += value.byteLength
-          if (total > 0) {
-            const pct = Math.min(99, Math.round((received / total) * 100))
-            if (pct !== lastPct) {
-              lastPct = pct
-              pushGithubUiState({ phase: 'downloading', percent: pct })
-            }
+          const now = Date.now()
+          const speedDt = (now - lastSpeedAt) / 1000
+          if (speedDt >= 0.4) {
+            const inst = (received - lastSpeedBytes) / speedDt
+            currentSpeed = currentSpeed > 0 ? currentSpeed * 0.4 + inst * 0.6 : inst
+            lastSpeedAt = now
+            lastSpeedBytes = received
+          }
+          const pct = total > 0 ? Math.min(99, Math.round((received / total) * 100)) : 0
+          if (pct !== lastPct || now - lastPushAt >= 120) {
+            lastPct = pct
+            lastPushAt = now
+            pushGithubUiState({
+              phase: 'downloading',
+              percent: pct,
+              transferredBytes: received,
+              totalBytes: total,
+              bytesPerSecond: currentSpeed,
+            })
           }
         }
       }
@@ -795,7 +834,13 @@ async function downloadGithubUpdate(interactive: boolean): Promise<void> {
     renameSync(partPath, finalPath)
     githubDownloadedPath = finalPath
     githubFailedAttempts = 0
-    pushGithubUiState({ phase: 'downloaded', percent: 100 })
+    pushGithubUiState({
+      phase: 'downloaded',
+      percent: 100,
+      transferredBytes: received,
+      totalBytes: total || received,
+      bytesPerSecond: 0,
+    })
     if (githubSilentInstallEnabled()) {
       scheduleGithubInstallOnQuit()
     }
@@ -845,7 +890,7 @@ async function promptInstallDownloadedGithubUpdate(): Promise<void> {
     cancelId: 1,
   })
   if (response === 0 && launchGithubInstaller(false)) {
-    setImmediate(() => app.quit())
+    setTimeout(() => app.exit(0), 120)
   }
 }
 
@@ -878,6 +923,9 @@ async function checkGithubRelease(interactive: boolean): Promise<void> {
       githubFailedAttempts = 0
       githubPhase = 'available'
       githubPercent = 0
+      githubTransferredBytes = 0
+      githubTotalBytes = 0
+      githubBytesPerSecond = 0
     }
     pushGithubUiState()
 
@@ -905,7 +953,7 @@ async function checkGithubRelease(interactive: boolean): Promise<void> {
         cancelId: 2,
       })
       if (response === 0) {
-        await downloadGithubUpdate(true)
+        void downloadGithubUpdate(true)
       } else if (response === 1) {
         void shell.openExternal(githubReleaseUrl)
       } else {
@@ -951,6 +999,9 @@ export function applyUpdateChannel(channel: UpdateChannel): void {
     githubFailedAttempts = 0
     githubPhase = 'available'
     githubPercent = 0
+    githubTransferredBytes = 0
+    githubTotalBytes = 0
+    githubBytesPerSecond = 0
     dismissedVersion = null
     publishExternalUpdateState(null)
     log('github channel switched:', channel)
@@ -1053,7 +1104,7 @@ export function initAutoUpdater(
       if (!githubLatestVersion) return false
       if (githubPhase === 'downloaded' && githubDownloadedPath && existsSync(githubDownloadedPath)) {
         if (launchGithubInstaller(false)) {
-          setImmediate(() => app.quit())
+          setTimeout(() => app.exit(0), 120)
         }
         return true
       }
