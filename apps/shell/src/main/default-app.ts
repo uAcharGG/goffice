@@ -223,7 +223,12 @@ export function createDefaultAppService(deps: DefaultAppDeps): DefaultAppService
       }
       if (deps.platform === 'win32') {
         const owners = await Promise.all(OFFICE_TYPES.map((t) => windowsOwner(t)))
-        const st = summarize(owners, (id) => OFFICE_TYPES.some((t) => t.progId === id))
+        const st = summarize(
+          owners,
+          (id) =>
+            OFFICE_TYPES.some((t) => t.progId === id) ||
+            OFFICE_TYPES.some((t) => `Goffice.${t.ext}` === id),
+        )
         const names = await Promise.all(st.others.map((id) => windowsProgIdName(id)))
         return { ...st, others: [...new Set(names)], manualOnly: true }
       }

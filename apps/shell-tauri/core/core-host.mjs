@@ -479,6 +479,16 @@ const server = http.createServer(async (req, res) => {
       return
     }
 
+    if (req.method === 'POST' && pathname === '/api/native/open-files') {
+      const raw = await readRequestBody(req)
+      const body = JSON.parse(raw.toString('utf8'))
+      const paths = Array.isArray(body.paths) ? body.paths.filter((p) => typeof p === 'string' && p.length > 0) : []
+      shim.emitSecondInstance(paths)
+      res.writeHead(200, { 'Content-Type': 'application/json' })
+      res.end('{"ok":true}')
+      return
+    }
+
     if (req.method === 'POST' && pathname === '/api/native/close-requested') {
       const win = shim.getShellWindow()
       if (win && !win.isDestroyed()) {

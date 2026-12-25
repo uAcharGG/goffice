@@ -558,10 +558,12 @@ export function createElectronShim(bridge) {
     }
     restore() {
       this._minimized = false
+      void callNativeHost('window_focus', {}).catch(() => {})
       this.emit('restore')
     }
     show() {
       this._visible = true
+      void callNativeHost('window_focus', {}).catch(() => {})
       this.emit('show')
     }
     showInactive() {
@@ -570,7 +572,9 @@ export function createElectronShim(bridge) {
     hide() {
       this._visible = false
     }
-    focus() {}
+    focus() {
+      void callNativeHost('window_focus', {}).catch(() => {})
+    }
     moveTop() {}
     loadURL(url) {
       return this.webContents.loadURL(url)
@@ -1123,12 +1127,20 @@ export function createElectronShim(bridge) {
     return false
   }
 
+  function emitSecondInstance(paths) {
+    const clean = Array.isArray(paths) ? paths.filter((p) => typeof p === 'string' && p.length > 0) : []
+    app.emit('second-instance', {}, ['Goffice.exe', ...clean], process.cwd(), {
+      launchPaths: clean,
+    })
+  }
+
   return {
     electronModule,
     dispatchInvoke,
     dispatchSend,
     dispatchKeyInput,
     listMenuAccelerators,
+    emitSecondInstance,
     notifyViewLifecycle,
     snapshotViews,
     updateShellViewport,

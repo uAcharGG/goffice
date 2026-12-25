@@ -180,9 +180,26 @@ function packageArch(arch) {
     }
   }
 
+  // 8. Blank templates for Windows ShellNew & "Goffice 新建" context menu
+  const shellNewSrc = path.join(REPO_ROOT, 'apps', 'shell', 'build', 'shell-new')
+  const shellNewDst = path.join(stageDir, 'resources', 'shell-new')
+  if (fs.existsSync(shellNewSrc)) {
+    copyDir(shellNewSrc, shellNewDst)
+  }
+
+  // 9. Document format icons for Windows file associations & context menu
+  const iconsDst = path.join(stageDir, 'resources', 'icons')
+  fs.mkdirSync(iconsDst, { recursive: true })
+  for (const name of ['docx', 'xlsx', 'pptx', 'pdf', 'md', 'html', 'txt', 'json', 'whiteboard']) {
+    const icoSrc = path.join(REPO_ROOT, 'apps', 'shell', 'build', `${name}.ico`)
+    if (fs.existsSync(icoSrc)) {
+      fs.copyFileSync(icoSrc, path.join(iconsDst, `${name}.ico`))
+    }
+  }
+
   const artifacts = []
 
-  // 8. Build portable .zip
+  // 10. Build portable .zip
   const zipPath = path.join(RELEASE_DIR, `Goffice-${VERSION}-win-${arch}-portable.zip`)
   if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath)
   console.log(`[pack:${arch}] Creating portable zip -> ${path.basename(zipPath)}`)

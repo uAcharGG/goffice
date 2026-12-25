@@ -200,6 +200,14 @@ fn start_native_callback_server(app: AppHandle) -> Result<(String, String), Stri
                     }
                     json!({ "ok": true })
                 }
+                "/native/window_focus" => {
+                    if let Some(win) = app.get_webview_window("main") {
+                        let _ = win.unminimize();
+                        let _ = win.show();
+                        let _ = win.set_focus();
+                    }
+                    json!({ "ok": true })
+                }
                 "/native/window_close" => {
                     if let Some(state) = app.try_state::<LaunchState>() {
                         state.allow_close.store(true, Ordering::SeqCst);
@@ -453,11 +461,200 @@ fn find_packaged_resources() -> Option<PathBuf> {
     }
 }
 
+#[cfg(target_os = "windows")]
+#[link(name = "shell32")]
+unsafe extern "system" {
+    fn SHChangeNotify(
+        w_event_id: i32,
+        u_flags: u32,
+        dw_item1: *const std::ffi::c_void,
+        dw_item2: *const std::ffi::c_void,
+    );
+}
+
+#[cfg(target_os = "windows")]
+fn notify_shell_created(path: &Path) {
+    use std::os::windows::ffi::OsStrExt;
+    const SHCNE_CREATE: i32 = 0x0000_0002;
+    const SHCNF_PATHW: u32 = 0x0005;
+    let wide: Vec<u16> = path.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+    unsafe {
+        SHChangeNotify(
+            SHCNE_CREATE,
+            SHCNF_PATHW,
+            wide.as_ptr() as *const std::ffi::c_void,
+            std::ptr::null(),
+        );
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn notify_shell_created(_path: &Path) {}
+
+fn new_file_base_name(ext: &str) -> Option<&'static str> {
+    match ext {
+        "docx" => Some("新建 Word 文档"),
+        "xlsx" => Some("新建 Excel 表格"),
+        "pptx" => Some("新建 PPT 演示"),
+        "pdf" => Some("新建 PDF 文档"),
+        "md" => Some("新建 Markdown 文档"),
+        "html" => Some("新建 HTML 网页"),
+        "whiteboard" => Some("新建白板"),
+        _ => None,
+    }
+}
+
+fn find_blank_template(ext: &str) -> Option<PathBuf> {
+    let filename = format!("blank.{ext}");
+    if let Some(res_dir) = find_packaged_resources() {
+        let p = res_dir.join("shell-new").join(&filename);
+        if p.exists() {
+            return Some(p);
+        }
+    }
+    let dev_p = find_repo_root()
+        .join("apps")
+        .join("shell")
+        .join("build")
+        .join("shell-new")
+        .join(&filename);
+    if dev_p.exists() {
+        Some(dev_p)
+    } else {
+        None
+    }
+}
+
+fn create_new_document(ext: &str, raw_dir: &str) -> Option<PathBuf> {
+    let ext_lower = ext.trim().trim_start_matches('.').to_ascii_lowercase();
+    let base = new_file_base_name(&ext_lower)?;
+    let cleaned_dir = raw_dir.trim().trim_matches('"');
+    let dir = PathBuf::from(cleaned_dir);
+    if !dir.is_dir() {
+        return None;
+    }
+    let template = find_blank_template(&ext_lower)?;
+    let mut target = dir.join(format!("{base}.{ext_lower}"));
+    let mut idx = 2usize;
+    while target.exists() {
+        target = dir.join(format!("{base} ({idx}).{ext_lower}"));
+        idx += 1;
+        if idx > 999 {
+            return None;
+        }
+    }
+    if std::fs::copy(&template, &target).is_ok() {
+        notify_shell_created(&target);
+        Some(target)
+    } else {
+        None
+    }
+}
+
+fn parse_launch_paths() -> Vec<String> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut paths = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        if args[i] == "--new-file" && i + 2 < args.len() {
+            if let Some(created) = create_new_document(&args[i + 1], &args[i + 2]) {
+                paths.push(created.to_string_lossy().to_string());
+            }
+            i += 3;
+            continue;
+        }
+        let arg = args[i].trim().trim_matches('"');
+        if !arg.is_empty() && !arg.starts_with('-') && Path::new(arg).is_file() {
+            paths.push(arg.to_string());
+        }
+        i += 1;
+    }
+    paths
+}
+
+fn instance_lock_path() -> PathBuf {
+    if let Ok(appdata) = std::env::var("APPDATA") {
+        let dir = PathBuf::from(appdata).join("Goffice");
+        let _ = std::fs::create_dir_all(&dir);
+        return dir.join("tauri-instance.json");
+    }
+    std::env::temp_dir().join("goffice-tauri-instance.json")
+}
+
+fn write_instance_lock(port: u16, token: &str) {
+    let path = instance_lock_path();
+    let data = json!({
+        "port": port,
+        "token": token,
+        "pid": std::process::id(),
+    });
+    if let Ok(text) = serde_json::to_vec(&data) {
+        let _ = std::fs::write(path, text);
+    }
+}
+
+fn remove_instance_lock_if_owned() {
+    let path = instance_lock_path();
+    let Ok(bytes) = std::fs::read(&path) else {
+        return;
+    };
+    let Ok(val) = serde_json::from_slice::<Value>(&bytes) else {
+        return;
+    };
+    if val.get("pid").and_then(Value::as_u64) == Some(std::process::id() as u64) {
+        let _ = std::fs::remove_file(path);
+    }
+}
+
+fn try_forward_to_running_instance(launch_paths: &[String]) -> bool {
+    use std::io::{Read, Write};
+    use std::net::{SocketAddr, TcpStream};
+    use std::time::Duration;
+
+    let Ok(bytes) = std::fs::read(instance_lock_path()) else {
+        return false;
+    };
+    let Ok(val) = serde_json::from_slice::<Value>(&bytes) else {
+        return false;
+    };
+    let (Some(port), Some(token)) = (
+        val.get("port").and_then(Value::as_u64),
+        val.get("token").and_then(Value::as_str),
+    ) else {
+        return false;
+    };
+    let addr = SocketAddr::from(([127, 0, 0, 1], port as u16));
+    let timeout = Duration::from_millis(800);
+    let Ok(mut stream) = TcpStream::connect_timeout(&addr, timeout) else {
+        return false;
+    };
+    let _ = stream.set_read_timeout(Some(timeout));
+    let _ = stream.set_write_timeout(Some(timeout));
+
+    let body = serde_json::to_vec(&json!({ "paths": launch_paths })).unwrap_or_else(|_| b"{}".to_vec());
+    let req = format!(
+        "POST /api/native/open-files HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\nX-Goffice-Token: {token}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        body.len()
+    );
+    if stream.write_all(req.as_bytes()).is_err() || stream.write_all(&body).is_err() {
+        return false;
+    }
+    let mut resp = [0u8; 256];
+    match stream.read(&mut resp) {
+        Ok(n) if n > 0 => {
+            let head = String::from_utf8_lossy(&resp[..n]);
+            head.contains("200 OK")
+        }
+        _ => false,
+    }
+}
+
 fn spawn_core_and_navigate(
     app: AppHandle,
     guard: Arc<Mutex<Option<Child>>>,
     native_url: String,
     native_token: String,
+    launch_paths: Vec<String>,
 ) {
     std::thread::spawn(move || {
         use std::io::Write;
@@ -483,8 +680,11 @@ fn spawn_core_and_navigate(
         let log_file = Arc::new(Mutex::new(open_core_log_file()));
 
         let mut cmd = Command::new(&node_bin);
-        cmd.arg(&entry)
-            .current_dir(&work_dir)
+        cmd.arg(&entry);
+        for p in &launch_paths {
+            cmd.arg(p);
+        }
+        cmd.current_dir(&work_dir)
             .env("GOFFICE_NATIVE_HOST_URL", &native_url)
             .env("GOFFICE_NATIVE_HOST_TOKEN", &native_token)
             .stdin(Stdio::null())
@@ -563,6 +763,7 @@ fn spawn_core_and_navigate(
                                         if let Ok(mut ep) = state.core_endpoint.lock() {
                                             *ep = Some((p as u16, tok.to_string()));
                                         }
+                                        write_instance_lock(p as u16, tok);
                                     }
                                 }
                                 if let (Some(win), Ok(parsed)) =
@@ -581,10 +782,16 @@ fn spawn_core_and_navigate(
 }
 
 fn main() {
+    let launch_paths = parse_launch_paths();
+    if try_forward_to_running_instance(&launch_paths) {
+        return;
+    }
+
     let started_at = Instant::now();
     let core_child = Arc::new(Mutex::new(None));
     let core_child_for_setup = Arc::clone(&core_child);
     let core_child_for_exit = Arc::clone(&core_child);
+    let launch_paths_for_setup = launch_paths.clone();
 
     let app = tauri::Builder::default()
         .manage(LaunchState {
@@ -599,7 +806,13 @@ fn main() {
             let handle = app.handle().clone();
             let (native_url, native_token) = start_native_callback_server(handle.clone())
                 .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
-            spawn_core_and_navigate(handle, core_child_for_setup, native_url, native_token);
+            spawn_core_and_navigate(
+                handle,
+                core_child_for_setup,
+                native_url,
+                native_token,
+                launch_paths_for_setup,
+            );
             Ok(())
         })
         .on_window_event(move |window, event| {
@@ -636,6 +849,7 @@ fn main() {
                     }
                 }
                 WindowEvent::Destroyed => {
+                    remove_instance_lock_if_owned();
                     CoreChildGuard(Arc::clone(&core_child_for_exit)).kill();
                 }
                 WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) => {
@@ -668,6 +882,7 @@ fn main() {
 
     app.run(move |_handle, event| {
         if matches!(event, tauri::RunEvent::Exit) {
+            remove_instance_lock_if_owned();
             CoreChildGuard(Arc::clone(&core_child)).kill();
         }
     });
