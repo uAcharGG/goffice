@@ -797,7 +797,30 @@ export function createElectronShim(bridge) {
       }
     },
     async trashItem(fullPath) {
-      fs.rmSync(fullPath, { recursive: true, force: true })
+      const resolved = path.resolve(String(fullPath ?? ''))
+      if (!resolved || !fs.existsSync(resolved)) return
+      try {
+        const res = await callNativeHost('shell_trash', { path: resolved })
+        if (res?.ok) return
+        if (res?.error) throw new Error(String(res.error))
+      } catch (err) {
+        if (process.platform !== 'win32') throw err
+      }
+      if (process.platform === 'win32') {
+        const isDir = fs.statSync(resolved).isDirectory()
+        const method = isDir ? 'DeleteDirectory' : 'DeleteFile'
+        const ps = [
+          'Add-Type -AssemblyName Microsoft.VisualBasic',
+          `[Microsoft.VisualBasic.FileIO.FileSystem]::${method}($env:GOFFICE_TRASH_PATH, 'OnlyErrorDialogs', 'SendToRecycleBin')`,
+        ].join('; ')
+        await execFileAsync(
+          'powershell.exe',
+          ['-NoProfile', '-NonInteractive', '-Command', ps],
+          { windowsHide: true, env: { ...process.env, GOFFICE_TRASH_PATH: resolved } },
+        )
+        return
+      }
+      throw new Error(`Failed to move item to Recycle Bin: ${resolved}`)
     },
     beep() {},
   }

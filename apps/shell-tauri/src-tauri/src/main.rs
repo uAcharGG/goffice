@@ -173,6 +173,7 @@ fn start_native_callback_server(app: AppHandle) -> Result<(String, String), Stri
                 "/native/dialog_open" => handle_dialog_open(&payload),
                 "/native/dialog_save" => handle_dialog_save(&payload),
                 "/native/dialog_message" => handle_dialog_message(&payload),
+                "/native/shell_trash" => handle_shell_trash(&payload),
                 "/native/window_set_title" => {
                     if let (Some(win), Some(t)) = (
                         app.get_webview_window("main"),
@@ -462,6 +463,20 @@ fn find_packaged_resources() -> Option<PathBuf> {
 }
 
 #[cfg(target_os = "windows")]
+#[cfg_attr(target_arch = "x86", repr(C, packed(1)))]
+#[cfg_attr(not(target_arch = "x86"), repr(C))]
+struct SHFILEOPSTRUCTW {
+    hwnd: *mut std::ffi::c_void,
+    w_func: u32,
+    p_from: *const u16,
+    p_to: *const u16,
+    f_flags: u16,
+    f_any_operations_aborted: i32,
+    h_name_mappings: *mut std::ffi::c_void,
+    lpsz_progress_title: *const u16,
+}
+
+#[cfg(target_os = "windows")]
 #[link(name = "shell32")]
 unsafe extern "system" {
     fn SHChangeNotify(
@@ -470,6 +485,68 @@ unsafe extern "system" {
         dw_item1: *const std::ffi::c_void,
         dw_item2: *const std::ffi::c_void,
     );
+    fn SHFileOperationW(lp_file_op: *mut SHFILEOPSTRUCTW) -> i32;
+}
+
+#[cfg(target_os = "windows")]
+fn handle_shell_trash(payload: &Value) -> Value {
+    use std::os::windows::ffi::OsStrExt;
+    const FO_DELETE: u32 = 0x0003;
+    const FOF_SILENT: u16 = 0x0004;
+    const FOF_NOCONFIRMATION: u16 = 0x0010;
+    const FOF_ALLOWUNDO: u16 = 0x0040;
+    const FOF_NOERRORUI: u16 = 0x0400;
+
+    let Some(raw) = payload.get("path").and_then(Value::as_str) else {
+        return json!({ "ok": false, "error": "missing path" });
+    };
+    let mut normalized = raw.trim().replace('/', "\\");
+    if let Some(stripped) = normalized.strip_prefix(r"\\?\") {
+        normalized = stripped.to_string();
+    }
+    // Strip trailing backslashes except for drive roots like "C:\"
+    while normalized.ends_with('\\')
+        && !(normalized.len() == 3 && normalized.as_bytes()[1] == b':')
+    {
+        normalized.pop();
+    }
+    if normalized.is_empty() {
+        return json!({ "ok": false, "error": "empty path" });
+    }
+    if !Path::new(&normalized).exists() {
+        return json!({ "ok": true });
+    }
+
+    let mut from_wide: Vec<u16> = std::ffi::OsStr::new(&normalized)
+        .encode_wide()
+        .collect();
+    // Double null-terminated list required by SHFileOperationW
+    from_wide.push(0);
+    from_wide.push(0);
+
+    let mut op = SHFILEOPSTRUCTW {
+        hwnd: std::ptr::null_mut(),
+        w_func: FO_DELETE,
+        p_from: from_wide.as_ptr(),
+        p_to: std::ptr::null(),
+        f_flags: FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI,
+        f_any_operations_aborted: 0,
+        h_name_mappings: std::ptr::null_mut(),
+        lpsz_progress_title: std::ptr::null(),
+    };
+
+    let code = unsafe { SHFileOperationW(&mut op) };
+    let aborted = { op.f_any_operations_aborted };
+    if code == 0 && aborted == 0 {
+        json!({ "ok": true })
+    } else {
+        json!({ "ok": false, "error": format!("SHFileOperationW failed: code={code}, aborted={aborted}") })
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn handle_shell_trash(_payload: &Value) -> Value {
+    json!({ "ok": false, "error": "unsupported platform" })
 }
 
 #[cfg(target_os = "windows")]
